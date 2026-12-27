@@ -19,6 +19,8 @@ Turns your phone or tablet into a button panel for your Windows PC, much like a 
 
 </div>
 
+---
+
 ![AirDeck in landscape with buttons for programs, PC load, and volume](bilder/deck-quer.jpg)
 
 ## Get started

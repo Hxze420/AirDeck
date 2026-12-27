@@ -19,6 +19,8 @@ Macht dein Handy oder Tablet zum Tastenfeld für den Windows-PC, ähnlich wie ei
 
 </div>
 
+---
+
 ![AirDeck im Querformat mit Tasten für Programme, PC-Leistung und Lautstärke](bilder/deck-quer.jpg)
 
 ## Starten
