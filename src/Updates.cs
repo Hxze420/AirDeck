@@ -148,13 +148,11 @@ static class Updates
         lock (gate)
         {
             if (state != "") throw new Bad(Lang.T("Das läuft gerade schon."));
-            if (newest != null && newest.Number > Current && newest.Number.ToString() == version) { r = newest; address = Feed + File1; }
-            else if (older != null)
-            {
-                r = older.Find(delegate(Release x) { return x.Number.ToString() == version; });
-                address = GitHub ? Home + "releases/download/v" + version + "/" + File1 : Feed + "v" + version + "/" + File1;
-            }
+            if (newest != null && newest.Number > Current && newest.Number.ToString() == version) r = newest;
+            else if (older != null) r = older.Find(delegate(Release x) { return x.Number.ToString() == version; });
             if (r == null) throw new Bad(Lang.T("Diese Version gibt es nicht."));
+            // Das Setup kommt über die genaue Version: „latest“ zeigt bei GitHub kurz nach einem Release teils noch auf die alte.
+            address = (GitHub ? Home + "releases/download/v" + version + "/" : r == newest ? Feed : Feed + "v" + version + "/") + File1;
             state = "load"; percent = 0; tell = "";
         }
         ThreadPool.QueueUserWorkItem(delegate { Fetch(address, r.Sha); });
