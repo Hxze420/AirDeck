@@ -52,8 +52,11 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--gold)}
 .dot.off{background:#8D96A1}.dot.bad{background:#F0656B}
 
 /* Leiste links */
-#app{height:100%;display:grid;grid-template-columns:228px minmax(0,1fr)}
-.nav{display:flex;flex-direction:column;gap:4px;padding:18px 12px 12px;background:var(--pane);border-right:1px solid var(--line);min-height:0;overflow:auto}
+/* Die Seiten liegen über der Leiste und gleiten beim Umschalten zur Seite, siehe slim(). */
+#app{position:relative;height:100%;overflow:hidden;display:grid;grid-template-columns:228px minmax(0,1fr);background:var(--pane)}
+#app.slim{grid-template-columns:64px minmax(0,1fr)}
+.nav{display:flex;flex-direction:column;gap:4px;padding:18px 12px 12px;min-height:0;overflow:auto}
+.nav.ghost{position:absolute;left:0;top:0;bottom:0;overflow:hidden;pointer-events:none}
 .logo{display:flex;align-items:center;gap:11px;padding:0 8px 16px;font-size:21px;font-weight:700}
 .logo svg{width:36px;height:36px}
 .nav .to{display:flex;align-items:center;gap:12px;flex:none;min-height:44px;padding:0 12px;border-radius:10px;font-weight:600;color:var(--dim)}
@@ -82,8 +85,18 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--gold)}
 .links [aria-current=page]{color:var(--gold);background:var(--up)}
 .spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 
+/* Schmale Leiste: nur Symbole */
+.nav.slim{padding:18px 8px 12px;scrollbar-width:none}
+.slim .logo{padding:0 6px 16px}
+.slim .logo span,.nav.slim .to span,.slim .state,.slim #openPair span,.slim .ver .t{display:none}
+.slim .ver{flex-direction:column;padding:6px 0}
+.slim .links{flex-direction:column;align-items:center;margin:4px 0 0}
+.slim .links .ico:last-child{margin:0}
+.nav.slim .to{justify-content:center;padding:0}
+.slim #openPair{margin-top:auto;padding:0}
+
 /* Seiten */
-#pages{position:relative;min-width:0;min-height:0}
+#pages{position:relative;z-index:1;min-width:0;min-height:0;background:var(--bg);box-shadow:-1px 0 0 var(--line)}
 /* Die Deck-Seite bleibt immer in voller Größe, sonst hielte sich das Deck darin für gedreht. */
 #deckPage{position:absolute;inset:0}
 #deckPage.away{visibility:hidden}
@@ -221,15 +234,6 @@ dialog.slim{width:min(440px,calc(100vw - 32px))}
 .drop{display:flex;align-items:center;gap:14px;padding:18px;margin-bottom:16px;border:2px dashed #434A54;border-radius:16px}
 .dropping .drop{border-color:var(--gold);background:var(--card)}
 @media (max-width:1080px){
-  #app{grid-template-columns:64px minmax(0,1fr)}
-  .nav{padding:14px 8px;scrollbar-width:none}
-  .logo{padding:0 6px 12px}
-  .logo span,.nav .to span,.state,#openPair span,.ver .t{display:none}
-  .ver{flex-direction:column;padding:6px 0}
-  .links{flex-direction:column;align-items:center;margin:4px 0 0}
-  .links .ico:last-child{margin:0}
-  .nav .to{justify-content:center;padding:0}
-  #openPair{margin-top:auto;padding:0}
   #deckPage{grid-template-columns:minmax(0,1fr) 300px}
   .page{padding:22px 20px}
 }
@@ -407,6 +411,22 @@ function fitPreview() {
   f.style.width = w + 'px'; f.style.height = t + 'px'; f.style.transform = `scale(${k})`;
 }
 new ResizeObserver(fitPreview).observe($('box'));
+// Schmale Leiste in kleinen Fenstern. Die Seiten gleiten an ihren neuen Platz, die alte Leiste blendet als Kopie aus.
+const narrow = matchMedia('(max-width:1080px)');
+function slim(move) {
+  const nav = $('nav'), pages = $('pages'), from = pages.getBoundingClientRect().left, old = nav.cloneNode(true), width = nav.offsetWidth;
+  $('app').querySelectorAll('.ghost').forEach((g) => g.remove());
+  [nav, pages].forEach((e) => e.getAnimations().forEach((a) => a.cancel()));
+  $('app').classList.toggle('slim', narrow.matches); nav.classList.toggle('slim', narrow.matches);
+  if (!move || calm.matches) return;
+  old.classList.add('ghost'); old.inert = true; old.style.width = width + 'px';
+  nav.after(old);
+  const o = { duration: 280, easing: 'cubic-bezier(.2,.8,.3,1)' };
+  pages.animate([{ transform: `translateX(${from - pages.getBoundingClientRect().left}px)` }, { transform: 'none' }], o);
+  nav.animate([{ opacity: 0 }, { opacity: 1 }], o);
+  old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).onfinish = () => old.remove();
+}
+narrow.addEventListener('change', () => slim(true));
 // Dreht die Vorschau wie ein echtes Handy: Quer gelegt hat sie anfangs genau die alte Form.
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 function turn90(v) {
@@ -921,7 +941,7 @@ addEventListener('drop', (e) => { if (!files(e)) return; e.preventDefault(); $('
 // Das Deck zeigt beim ersten Zeichnen das aktive Layout, danach das oben gewählte.
 $('frame').addEventListener('load', () => { const wait = setInterval(() => { const d = dk(); if (d && d.now() && cur) { clearInterval(wait); d.show(cur); } }, 60); });
 $('app').style.visibility = 'hidden';
-drawNav(); drawViews(); fitPreview(); refresh(); setInterval(refresh, 3000);
+slim(); drawNav(); drawViews(); fitPreview(); refresh(); setInterval(refresh, 3000);
 </script>
 </body>
 </html>
