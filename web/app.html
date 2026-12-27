@@ -1,0 +1,1376 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Mein Deck</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0F1113">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Deck">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:thin;scrollbar-color:#59616B transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#0F1113;color:#F4F5F6;font:500 16px/1.4 Barlow,system-ui,sans-serif;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+h1,h2,p{margin:0}
+h1{font-size:26px;line-height:32px;font-weight:700}
+#deck,#pair{height:100dvh;padding:14px 14px 12px;display:flex;flex-direction:column;gap:12px}
+#pair{justify-content:center;gap:18px;max-width:440px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#pc{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#C3C8CE;min-width:0;white-space:nowrap}
+#pc::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#5FD38D}
+#pc.off{color:#FFB4B4}
+#pc.off::before{background:#F08A8A}
+.side{display:contents}
+#grid{order:2}#msg{order:3}.foot{order:4}
+#tabs{display:flex;gap:4px;padding:4px;border-radius:16px;background:#1D2024;overflow-x:auto}
+#tabs button{flex:1 0 auto;min-height:44px;padding:0 10px;border-radius:12px;background:none;color:#B4BAC2;font-weight:600}
+#tabs .now{background:#363B43;color:#fff}
+#tabs [aria-pressed=true]{background:#F2C14E;color:#17191C}
+#grid{position:relative;flex:1;min-height:0;display:grid;gap:10px;touch-action:none}
+#grid *{touch-action:none}
+.cell{position:relative;min-width:0;min-height:0;overflow:hidden;border-radius:20px;border:2px solid transparent;padding:6px;background:#1D2024;color:#F4F5F6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.look .cell{background:rgb(29 32 36/var(--key,1))}
+.look .key:active{background:#363B43}
+.look #tabs,.look .foot .btn:not(.pri){background:rgb(29 32 36/var(--key,1))}
+.look #tabs .now:not([aria-pressed=true]),.look .ctl button{background:rgb(74 81 92/var(--key,1))}
+.look.clear :is(header,#tabs button,.foot .btn){color:#F4F5F6;text-shadow:0 1px 3px #000}
+.look.clear #tabs [aria-pressed=true],.look.clear #foot .pri{color:#17191C;text-shadow:none}
+.look .empty{background:#0F1113B3}
+.look.clear .cell{text-shadow:0 1px 3px #000}
+@media (orientation:portrait){
+  .look header{padding:6px 14px;border-radius:16px;background:rgb(29 32 36/var(--key,1))}
+  .look #msg:not(:empty){padding:4px 14px;border-radius:12px;background:rgb(29 32 36/var(--key,1))}
+}
+.key{transition:transform .08s}
+.key:active{transform:scale(.94);background:#363B43}
+.key b{font-size:14px;line-height:17px;font-weight:600;max-width:100%;overflow-wrap:break-word}
+.tile{flex:none;width:52px;height:52px;border-radius:15px;display:grid;place-items:center;color:#fff}
+.tile svg{width:29px;height:29px}
+.tile img{width:52px;height:52px;object-fit:contain}
+.web img{border-radius:22%}
+.run::after{content:"";position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;background:#5FD38D}
+.empty{background:none;border:2px dashed #59616B;color:#C3C8CE;font-size:26px}
+.free{border-width:1.5px;border-color:#FFFFFF4D;color:#FFFFFF99}
+.look .free{background:#0F111366}
+.free:active{background:#363B43}
+.sel{border-color:#F2C14E!important;border-style:solid}
+.near{border-color:#8D96A1}
+.edit .cell{touch-action:none;cursor:grab}
+#deck{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.holding{transform:scale(.94);transition:transform .45s}
+.edit .wid *{pointer-events:none}
+.edit .music .sml{display:none}
+.drag{z-index:5;opacity:.92;cursor:grabbing!important;transition:none!important;box-shadow:0 10px 30px #000A;border-color:#F2C14E}
+.wid{align-items:flex-start;text-align:left;gap:4px;padding:10px 16px}
+.big{font-size:clamp(26px,12vmin,48px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums;white-space:pre-line}
+.sml{font-size:14px;line-height:17px;font-weight:500;color:#C3C8CE;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ttl{font-size:16px;line-height:20px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
+.tall .ttl{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.ctl{display:flex;gap:6px;width:100%;flex:none}
+.ctl button{flex:1;height:44px;border-radius:12px;background:#363B43;color:#fff;font-size:22px;font-weight:600;display:grid;place-items:center;padding:0}
+.ctl button:active{background:#4A515C}
+.ctl svg{width:20px;height:20px}
+.tall{padding:10px;align-items:center;text-align:center}
+.tall .ctl{flex-direction:column}
+.tall .ctl button{flex:none;width:100%}
+.gif{padding:0;align-items:center}
+.gif img{position:absolute;inset:0;width:100%;height:100%}
+.gifs{flex:1 0 180px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;align-content:start}
+.gifs div{display:flex;flex-direction:column;gap:6px}
+.gifs div>button:first-child{height:110px;padding:0;border-radius:14px;overflow:hidden;background:#1D2024;border:3px solid transparent}
+.gifs [aria-pressed=true]{border-color:#F2C14E!important}
+.gifs img{width:100%;height:100%;object-fit:cover}
+.gifs .btn{flex:none;min-height:44px}
+.row{display:flex;justify-content:space-between;align-items:baseline;width:100%;font-weight:700;font-size:16px;line-height:21px;font-variant-numeric:tabular-nums}
+.tall .row{flex-direction:column;align-items:center}
+.row span{font-size:14px;font-weight:500;color:#C3C8CE}
+#msg{min-height:22px;font-size:14px;line-height:22px;color:#C3C8CE}
+#msg.err{color:#FFB4B4}
+.steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:12px;font-weight:600}
+.bar{display:flex;gap:8px}
+.btn{flex:1;min-height:48px;padding:0 12px;border-radius:14px;background:#24282D;color:#F4F5F6;font-weight:600}
+.pri{background:#F2C14E;color:#17191C;font-weight:700}
+input[type=text],input[type=url],input[type=search]{width:100%;height:48px;padding:0 14px;border:1px solid #6B737E;border-radius:12px;background:#0F1113;font-size:17px}
+label{display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:600;color:#C3C8CE}
+label input{color:#F4F5F6}
+dialog{width:min(480px,100vw);max-width:none;height:100dvh;max-height:none;margin:0 auto;padding:16px;border:0;background:#0F1113;color:#F4F5F6;overflow:auto}
+dialog[open]{display:flex;flex-direction:column;gap:14px}
+dialog::backdrop{background:#000A}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:16px;background:#1D2024;flex:none}
+.types button{height:44px;border-radius:12px;background:none;color:#C3C8CE;font-weight:600}
+.types [aria-pressed=true]{background:#F4F5F6;color:#17191C}
+.cols{display:flex;gap:6px;flex:none}
+.cols button{flex:1;height:44px;border-radius:12px;border:3px solid transparent}
+.cols [aria-pressed=true]{border-color:#fff}
+.list{flex:1 0 180px;overflow:auto;border-radius:16px;background:#1D2024}
+.list button{width:100%;min-height:48px;padding:8px 14px;background:none;border-bottom:1px solid #0F1113;text-align:left;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.list [aria-pressed=true]{background:#363B43}
+.list p{padding:14px;color:#C3C8CE}
+.profs{flex:1 1 auto;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;align-content:start}
+.profs button{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;padding:14px 10px;border:3px solid transparent;border-radius:18px;background:#1D2024;font-weight:600}
+.profs [aria-pressed=true]{border-color:#F2C14E}
+.profs b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini{display:grid;gap:3px;width:78px;height:108px;padding:6px;border-radius:12px;background:#0F1113;border:1px solid #59616B}
+.mini i{min-width:0;min-height:0;border-radius:3px;background:#59616B}
+.mini.face{width:108px;place-items:center;padding:8px}
+.mini.face img{width:90px;height:90px;object-fit:contain;border-radius:8px}
+.foot .prof{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+.foot .prof img{flex:none;width:26px;height:26px;object-fit:contain;border-radius:6px}
+.foot .prof span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.foot .btn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.share{flex:1 1 180px;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start}
+.share>p{grid-column:1/-1;color:#C3C8CE}
+.share button{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;padding:6px;border-radius:14px;background:#1D2024;text-align:left;font-weight:600}
+.share .pic{width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;display:grid;place-items:center;color:#8D96A1}
+.share .pic svg{width:34px;height:34px}.share .pic img{width:100%;height:100%;min-height:0;object-fit:contain}.share .pic .logo{width:44px;height:44px}
+.share .cap{display:flex;align-items:center;gap:8px;min-width:0;padding:0 4px 4px;font-size:14px}
+.share .cap>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.share .mark{flex:none;width:18px;height:18px}.share .mark svg,.share .mark img{width:18px;height:18px;display:block}
+.share em{position:absolute;top:12px;left:12px;padding:3px 8px;border-radius:8px;background:#1E8A4C;color:#fff;font-style:normal;font-size:12px}
+.share .busy{outline:3px solid #F2C14E;outline-offset:-3px}
+.wait .share button:not(.busy){opacity:.45}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kinds button{min-width:0;height:auto;min-height:46px;padding:8px 4px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px}.kinds svg{flex:none;width:18px;height:18px}
+@media (max-width:420px){.kinds button{flex-direction:column;gap:3px;font-size:13px}}
+#sheet.wide{width:min(880px,100vw)}
+.pop #sheet.wide{width:min(900px,calc(100vw - 32px))}.pop .share{flex:0 1 auto;min-height:220px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+@media (orientation:landscape){
+  #deck{flex-direction:row;flex-wrap:nowrap;padding:8px;gap:8px;position:relative}
+  h1{display:none}
+  #sheet h1,#pair h1{display:block}
+  #grid{order:1;height:100%;gap:8px}
+  .side{order:2;flex:none;width:104px;height:100%;display:flex;flex-direction:column;gap:8px}
+  #deck>header{display:none}
+  #deck.lost>header{display:block;position:absolute;z-index:2;top:14px;left:14px;padding:6px 12px;border-radius:12px;background:#24282D}
+  #tabs{flex:1;min-height:0;flex-direction:column;overflow-y:auto}
+  #tabs button{flex:1 0 40px;min-height:40px}
+  #tabs button:first-child{flex:0 0 15.5%;min-height:28px}
+  .picking #tabs{display:none}
+  .foot{flex-direction:column;flex-wrap:nowrap!important;overflow-y:auto}
+  .picking .foot{flex:1}
+  .foot .btn{flex:none;min-height:44px;padding:0 6px;font-size:14px}
+  #msg{position:absolute;z-index:1;left:16px;bottom:16px;max-width:calc(100% - 150px);padding:8px 14px;border-radius:12px;background:#F4F5F6;color:#17191C;font-weight:600;pointer-events:none;transition:opacity .2s}
+  #msg.err{background:#FFD0D0;color:#5A1010}
+  #msg.old,#msg:empty{opacity:0}
+  .cell{gap:5px;border-radius:18px;padding:4px}
+  .tile,.tile img{width:42px;height:42px}
+  .tile{border-radius:12px}
+  .tile svg{width:24px;height:24px}
+  .key b{font-size:13px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wid{padding:6px 14px}
+  .gif{padding:0}
+  #foot .btn{flex:0 0 auto!important}
+  .wid:not(.tall) .sml+.ctl{margin-top:2px}
+  .big{font-size:clamp(24px,10vmin,40px)}
+  .music:not(.tall) .sml{display:none}
+  .ctl button{height:40px}
+  .tall{padding:8px}
+  .perf{gap:0}
+  .row{font-size:15px;line-height:18px}
+  .row span{font-size:13px}
+}
+/* Ohne Layout-Leiste */
+.nobar #tabs{display:none}
+@media (orientation:landscape){
+  .nobar .side{width:52px}
+  .nobar .foot{flex:1;justify-content:flex-end}
+  .nobar #foot .btn{display:grid;place-items:center;padding:0;font-size:13px}
+  .nobar .foot svg{width:22px;height:22px}
+  .nobar #msg{max-width:calc(100% - 100px)}
+}
+@media (orientation:landscape) and (min-width:700px) and (min-height:600px){
+  .nobar .side{width:72px}
+  .nobar #foot .btn{font-size:16px}
+  .nobar .foot svg{width:28px;height:28px}
+}
+/* Farbige Knöpfe */
+.full .key{background:rgb(var(--c)/var(--key,1));align-items:flex-start;justify-content:space-between;text-align:left;padding:10px 12px;gap:2px}
+.full .key:active{background:rgb(var(--c));filter:brightness(1.25)}
+.full .key:not(.bg) .tile{background:none!important}
+.full .tile{width:36px;height:36px;border-radius:9px;place-items:center start}
+.full .tile svg{width:32px;height:32px}
+.full .tile img{width:36px;height:36px}
+.full .key b{font-weight:700}
+.full:not(.clear) .clock{background:#F4F5F6;color:#17191C}
+.full:not(.clear) .clock .sml{color:#3A4048}
+/* Viele Knöpfe */
+.many{gap:8px!important}
+.many .cell{border-radius:16px}
+.many .key b{font-size:13px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.many .tall{container-type:inline-size;padding:8px}
+.many .tall .big{font-size:min(40px,50cqw)}
+.many .tall .row{font-size:14px}
+.low .cell{padding:5px;gap:3px}
+.low .wid:not(.tall){padding:4px 12px}
+.low .tile,.low .tile img{width:38px;height:38px;border-radius:11px}
+.low .tile svg{width:22px;height:22px}
+.low .wid:not(.tall) .big{font-size:30px}
+.low .wid:not(.tall) .sml{font-size:13px;line-height:15px}
+.low .ctl button{height:32px}
+.low .music .sml{display:none}
+.low .volume:not(.tall){flex-direction:row;align-items:center;gap:8px}
+.low .volume:not(.tall) .big{font-size:22px;flex:none}
+.low .volume:not(.tall) .ctl{flex:1;width:auto;min-width:0}
+.low .perf{gap:0}
+.low .row,.low .row span{font-size:13px;line-height:16px}
+.low .gif{padding:0!important}
+.full .low .key{padding:7px 10px}
+.full .low .tile,.full .low .tile img{width:28px;height:28px}
+.full .low .tile svg{width:26px;height:26px}
+.flat .cell{border-radius:13px;gap:1px;padding:3px}
+.flat .tile,.flat .tile img{width:27px;height:27px;border-radius:8px}
+.flat .tile svg{width:17px;height:17px}
+.flat .key b{font-size:12px;line-height:14px}
+.flat .wid:not(.tall) .big{font-size:24px}
+.flat .volume:not(.tall) .big{font-size:18px}
+.flat .music:not(.tall) .ttl{font-size:13px;line-height:15px}
+.flat .ctl button{height:26px}
+.flat .row,.flat .row span{line-height:14px;font-size:12px}
+.flat .tall{padding:4px 5px}
+.tiny .clock:not(.tall) .sml,.tiny .volume .sml{display:none}
+.tiny .wid:not(.tall){padding:2px 12px}
+.tiny .key{padding:0 3px}
+.tiny .key .tile,.tiny .key .tile img{width:22px;height:22px}
+.tiny .key .tile svg{width:15px;height:15px}
+.tiny .row,.tiny .row span{line-height:13px}
+.tiny .tall .big{font-size:26px}
+.tiny .tall .ttl{-webkit-line-clamp:2;font-size:12px;line-height:13px}
+.full .many:not(.low) .key b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.full .flat .key{padding:4px 8px}
+.full .flat .tile,.full .flat .tile img{width:22px;height:22px}
+.full .flat .tile svg{width:21px;height:21px}
+/* Große Knöpfe, zum Beispiel auf dem Tablet */
+.large .tile,.large .tile img{width:70px;height:70px;border-radius:19px}
+.large .tile svg{width:40px;height:40px}
+.large .key b{font-size:17px;line-height:21px}
+.large .wid{padding:12px 18px}
+.large .gif{padding:0}
+.large .big{font-size:52px}
+.large .sml{font-size:16px;line-height:20px}
+.large .ttl{font-size:18px;line-height:22px}
+.large .ctl button{height:48px}
+.large .row,.large .row span{font-size:18px;line-height:24px}
+.large .music .sml{display:block}
+.full .large .key{padding:14px 16px}
+.full .large .tile,.full .large .tile img{width:54px;height:54px;border-radius:13px}
+.full .large .tile svg{width:46px;height:46px}
+.huge .tile,.huge .tile img{width:92px;height:92px;border-radius:25px}
+.huge .tile svg{width:52px;height:52px}
+.huge .key b{font-size:21px;line-height:26px}
+.huge .big{font-size:72px}
+.huge .sml{font-size:19px;line-height:24px}
+.huge .ttl{font-size:23px;line-height:28px}
+.huge .ctl button{height:66px;font-size:30px}
+.huge .ctl svg{width:28px;height:28px}
+.huge .row,.huge .row span{font-size:23px;line-height:32px}
+.full .huge .tile,.full .huge .tile img{width:70px;height:70px}
+.full .huge .tile svg{width:60px;height:60px}
+.huge .run::after{width:12px;height:12px;top:14px;right:14px}
+@media (min-width:700px) and (min-height:600px){
+  #tabs button{font-size:19px;min-height:56px}
+  .foot .btn{min-height:58px;font-size:18px}
+  #msg{font-size:17px}
+  #pc{font-size:17px}
+}
+@media (orientation:landscape) and (min-width:700px) and (min-height:600px){
+  #deck{padding:14px;gap:14px}
+  #grid{gap:12px}
+  .side{width:160px;gap:12px}
+}
+/* Fenster in den PC-Einstellungen: mittig über der ganzen Seite */
+.pop,.pop body{background:none!important}
+.pop #deck{visibility:hidden}
+.pop dialog{width:min(560px,calc(100vw - 32px));height:fit-content;max-height:calc(100vh - 48px);margin:auto;padding:24px;border:1px solid #434A54;border-radius:26px;background:#16181B}
+.pop dialog>*,.pop form>*{flex-shrink:0}
+.pop .list,.pop .gifs{flex:0 1 auto;min-height:150px}
+.pop dialog::backdrop{background:#000B}
+/* Größere Tasten bekommen ein größeres Symbol */
+.key.sv .tile{zoom:1.25}
+.key.sq .tile{zoom:1.7}
+.key.sq b{zoom:1.25}
+dialog input,dialog label{flex-shrink:0}
+/* Eigener Hintergrund von Knöpfen */
+.cell.bg{color:#F4F5F6}
+.key.bg:active{filter:brightness(1.25)}
+.cell.pic{text-shadow:0 1px 3px #000,0 0 8px #000}
+.cell.pic .sml,.cell.pic .row span{color:#F4F5F6}
+.full:not(.clear) .clock.bg{color:#F4F5F6}
+.full:not(.clear) .clock.bg .sml{color:#E3E6E9}
+.cell.bg.pale{color:#17191C!important;text-shadow:none!important}
+.cell.bg.pale .sml,.cell.bg.pale .row span{color:#3A4048!important}
+.free.bg{border-color:transparent;color:#FFFFFF8C}
+.free.bg.pale{color:#17191C80!important}
+.full .key.bg .tile{place-items:center}
+.full .key.bg .tile svg{width:64%;height:64%}
+input[type=color]{width:100%;height:48px;padding:4px;border:1px solid #6B737E;border-radius:12px;background:#0F1113}
+input[type=range]{width:100%;height:32px;accent-color:#F2C14E}
+.sample{flex:none;align-self:center;width:200px;height:112px}
+.pair2{display:flex;gap:10px;flex:none}.pair2>*{flex:1;min-width:0}
+dialog .bar{position:sticky;bottom:-16px;flex:none;margin:0 -16px -16px;padding:10px 16px 16px;background:#0F1113}
+dialog .bar{flex-wrap:wrap}
+dialog .bar p{flex:1 1 100%;margin:0}
+dialog .bar p:empty{display:none}
+.pop dialog .bar{bottom:-24px;margin:0 -24px -24px;padding:10px 24px 24px;background:#16181B}
+.size{display:flex;flex-direction:column;gap:6px;flex:none;font-size:15px;font-weight:600;color:#C3C8CE}
+</style>
+
+</head>
+<body>
+<section id="pair" hidden>
+  <h1>Mit dem PC koppeln</h1>
+  <p>Klick am PC in Handy-Deck oben rechts auf „Handy koppeln“. Dort stehen QR-Code und Code.</p>
+  <form id="pairForm" style="display:flex;flex-direction:column;gap:14px">
+    <label>Code<input type="text" id="code" autocomplete="off" autocapitalize="characters" maxlength="8" required></label>
+    <button class="btn pri">Koppeln</button>
+  </form>
+  <p id="pairMsg" role="status"></p>
+</section>
+<main id="deck" hidden>
+  <header><h1 id="title">Mein Deck</h1><span id="pc"></span></header>
+  <div class="side" id="side"><nav id="tabs" aria-label="Layout"></nav><div class="bar foot" id="foot"></div></div>
+  <div id="grid"></div>
+  <p id="msg" role="status"></p>
+</main>
+<dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).has('local');
+const ICONS = {
+  globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18c-5-5-5-13 0-18',
+  music: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0',
+  chat: 'M4 4h16v12H10l-5 4v-4H4zM8 9h8M8 12h5', play: 'M3 5h18v14H3zM10 9l5 3l-5 3z', mail: 'M3 5h18v14H3zM3 6l9 7l9-7',
+  folder: 'M3 6h6l2 3h10v11H3z', app: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  game: 'M7 7h10a5 5 0 0 1 4 8c-1 4-4 3-5 0H8c-1 3-4 4-5 0a5 5 0 0 1 4-8M8 10v4M6 12h4M16 11v.1M17.5 13v.1',
+  cam: 'M3 7h12v10H3zM15 11l6-3v8l-6-3', bolt: 'M13 2L5 14h6l-1 8l9-13h-7z', stop: 'M5 5l14 14M19 5L5 19',
+  mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3', lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
+  head: 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5.500a1.500 1.500 0 0 1-1.500-1.500zM20 14h-3v6h1.500a1.500 1.500 0 0 0 1.500-1.500z', screen: 'M3 4h18v12H3zM8 20h8M12 16v4M10.500 7.500l4 2.500l-4 2.500z',
+  edit: 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4', full: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+  prev: 'M19 5L9 12l10 7zM5 5v14', next: 'M5 5l10 7l-10 7zM19 5v14', pause: 'M8 5v14M16 5v14', start: 'M7 5l12 7l-12 7z', vol: 'M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6'
+};
+const COLORS = { Blau: '#2F62C9', Grün: '#23774A', Violett: '#7350BD', Rot: '#BB3B3B', Türkis: '#1C7480', Orange: '#AD541B', Grau: '#434A54' };
+const TYPES = { app: 'App', url: 'Website', folder: 'Ordner', game: 'Spiel', macro: 'Ablauf', cmd: 'Befehl' };
+const TYPE_ICON = { app: 'app', url: 'globe', folder: 'folder', game: 'game', macro: 'bolt' };
+// Vorschläge beim Anlegen einer Website.
+const SITES = [['YouTube', 'https://www.youtube.com/'], ['Twitch', 'https://www.twitch.tv/'], ['Gmail', 'https://mail.google.com/mail/'], ['Netflix', 'https://www.netflix.com/browse'], ['AniWorld', 'https://aniworld.to/'], ['SerienStream', 'https://serienstream.to/'], ['OpenReallife', 'https://cp.openreallife.net/login.php'], ['Nils Files', 'https://files.nilszh.de/login']];
+const FOLDERS = { desktop: 'Desktop', docs: 'Dokumente', downloads: 'Downloads', pictures: 'Bilder', videos: 'Videos' };
+const CMDS = { mic: ['Mikro an / aus', 'mic', 'Mikro'], lock: ['PC sperren', 'lock'], lastgame: ['Letztes Spiel starten', 'game'], closegame: ['Spiel beenden', 'stop'], play: ['Wiedergabe / Pause', 'start'], prev: ['Voriger Titel', 'prev'], next: ['Nächster Titel', 'next'], volup: ['Lauter', 'vol'], voldown: ['Leiser', 'vol'], volmute: ['Sound an / aus', 'vol', 'Sound'],
+  dcmic: ['Discord: Mikro an / aus', 'mic', 'DC Mikro'], dcsound: ['Discord: Sound an / aus', 'head', 'DC Sound'], dcstream: ['Discord: Bildschirm streamen an / aus', 'screen', 'DC Stream'] };
+// Diese Befehle zeigen ihren Stand: grün = an, rot und durchgestrichen = aus, grau = unbekannt.
+const SWITCH = { 1: ['#1E8A4C', 'an'], 0: ['#C9343A', 'aus'], [-1]: ['#59616B', 'nicht verbunden'] };
+const isSwitch = (a) => a.type === 'cmd' && ['mic', 'volmute', 'dcmic', 'dcsound', 'dcstream'].includes(a.id);
+const WIDGETS = { clock: 'Uhrzeit', music: 'Musik', perf: "PC-Leistung", volume: "Lautstärke", gif: "GIF" };
+
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const params = new URLSearchParams(location.hash.slice(1));
+let token = store.get('token') || params.get('t') || '';
+let mode = LOCAL ? 'auto' : store.get('mode') || 'auto';
+let rev = -1, layouts = [], state = null, edit = false, sel = [], moving = -1, library = null, live = [], shown = '', confirmId = '', busy = false;
+
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : k in e && k !== 'list' ? (e[k] = v) : e.setAttribute(k, v);
+  e.append(...kids.filter((x) => x != null));
+  return e;
+}
+function icon(name) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, v);
+  p.setAttribute('d', ICONS[name] || ICONS.app); s.append(p); return s;
+}
+const auth = () => (LOCAL ? { 'X-Deck': 'local' } : token ? { Authorization: 'Bearer ' + token } : {});
+async function api(path, body) {
+  const headers = auth();
+  if (body) headers['Content-Type'] = 'application/json';
+  const r = await fetch('/api/' + path, { method: body ? 'POST' : 'GET', headers, body: body && JSON.stringify(body), signal: AbortSignal.timeout ? AbortSignal.timeout(path === 'share' ? 45000 : 20000) : undefined });
+  const j = await r.json();
+  if (r.status === 401) { token = ''; store.set('token', ''); showPair(); }
+  if (!r.ok) throw Object.assign(new Error(j.error || 'Fehler am PC'), { known: true });
+  return j;
+}
+let old;
+function say(t, err) { $("msg").textContent = t; $("msg").className = err ? "err" : ""; clearTimeout(old); old = setTimeout(() => $("msg").classList.add("old"), err || edit ? 5000 : 2500); }
+const fail = (e) => say(e.known ? e.message : 'Der PC antwortet nicht.', true);
+
+// ---- Kopplung ----
+function showPair(msg) { $('deck').hidden = true; $('pair').hidden = false; $('pairMsg').textContent = msg || ''; }
+async function pair(code) {
+  const ua = navigator.userAgent;
+  try {
+    const j = await api('pair', { code, name: /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? 'iPad' : /Android/.test(ua) ? (/Mobile/.test(ua) ? 'Android-Handy' : 'Android-Tablet') : 'Browser' });
+    token = j.token; store.set('token', token);
+    history.replaceState(null, '', '#t=' + token); // bleibt so auch beim Ablegen auf dem Startbildschirm gekoppelt
+    start();
+  } catch (e) { showPair(e.known ? e.message : 'Der PC antwortet nicht. Sind beide im selben WLAN?'); }
+}
+$('pairForm').addEventListener('submit', (e) => { e.preventDefault(); pair($('code').value); });
+
+// ---- Deck ----
+const activeId = () => (mode === 'auto' ? (state ? state.layout : '') : mode);
+const current = () => layouts.find((l) => l.id === activeId()) || layouts[0];
+// Hoch- und Querformat haben eigene Plätze. Die Größe des Rasters gehört zum Layout.
+const SIZES = [[3, 2], [4, 2], [4, 3], [5, 3], [6, 3], [6, 4], [8, 4]]; // quer: Spalten x Zeilen, hoch gedreht
+const tallOf = (l) => ({ cols: l.rows || 3, rows: l.cols || 4, pos: 'slot', span: 'span' }), wideOf = (l) => ({ cols: l.cols || 4, rows: l.rows || 3, pos: 'wide', span: 'wspan' });
+const wideQuery = matchMedia('(orientation:landscape)');
+// In den PC-Einstellungen steckt das Deck in einem Rahmen. Für Fenster wie „Taste ändern“ wird er kurz so groß wie die ganze Seite.
+// Solange merkt sich held das Format der Vorschau, damit die Taste am richtigen Platz landet.
+const coverHost = (on) => LOCAL && parent !== window && !!parent.coverPage && (parent.coverPage(on), true);
+let held = null, letGo;
+const isWide = () => (held === null ? wideQuery.matches : held);
+function openBox(d) {
+  const w = isWide();
+  clearTimeout(letGo); held = w;
+  if (coverHost(true)) document.documentElement.classList.add("pop"); else held = null;
+  d.showModal();
+}
+function shrinkBack() {
+  if ($("sheet").open || !document.documentElement.classList.contains("pop")) return;
+  document.documentElement.classList.remove('pop'); coverHost(false);
+  letGo = setTimeout(() => { held = null; if (layouts.length) draw(); }, 150);
+}
+const geo = (l = current()) => (isWide() ? wideOf(l) : tallOf(l));
+const count = (g) => g.cols * g.rows;
+const AREA = { 1: 1, h: 2, v: 2, q: 4 }, area = (it) => AREA[it.span] || (it.kind === 'widget' ? 2 : 1);
+const single = (it) => it.kind === 'key' && area(it) === 1; // normale Taste auf einem Platz
+// Größen von Tasten und GIFs. 1×2 darf liegen oder stehen.
+const GIF_SIZES = { 1: '1×1', h: '1×2', q: '2×2' }, GIF_SPANS = { 1: ['1'], h: ['h', 'v'], q: ['q'] }, sizeOf = (it) => (it.span === 'v' ? 'h' : it.span || '1');
+// Spannen: 1, h = 2 breit, v = 2 hoch, q = 2 x 2.
+function cover(p, span, g) {
+  const c = g.cols, w = span === "h" || span === "q", t = span === "v" || span === "q";
+  if ((w && p % c === c - 1) || (t && p + c >= count(g))) return null;
+  return span === "q" ? [p, p + 1, p + c, p + c + 1] : w ? [p, p + 1] : t ? [p, p + c] : [p];
+}
+const cellsOf = (it, g = geo()) => cover(it[g.pos], it[g.span], g) || [];
+const at = (slot) => current().items.find((it) => cellsOf(it).includes(slot));
+const near = (a, b) => { const c = geo().cols; return Math.abs(a % c - b % c) + Math.abs((a / c | 0) - (b / c | 0)) === 1; };
+
+// Gibt allen Tasten einen gültigen Platz. "pin" bleibt, wo es liegt, der Rest weicht möglichst wenig aus.
+function fit(l, g, pin, vacated = []) {
+  const n = count(g);
+  if (l.items.reduce((s, it) => s + area(it), 0) > n) return false;
+  let tries = 20000; // Notbremse, falls sich Widgets nicht unterbringen lassen
+  const ok = (it) => Number.isInteger(it[g.pos]) && it[g.pos] >= 0 && it[g.pos] < n;
+  const singles = l.items.filter(single), doubles = l.items.filter((it) => !single(it));
+  singles.forEach((it) => { it[g.span] = '1'; });
+  const lone = new Set(singles.filter((it) => it !== pin && ok(it)).map((it) => it[g.pos]));
+  const used = new Set(pin && single(pin) ? [pin[g.pos]] : []);
+  doubles.sort((a, b) => (b === pin) - (a === pin) || area(b) - area(a) || ok(b) - ok(a));
+  const options = (it) => {
+    if (it === pin) return [[it[g.pos], it[g.span]]];
+    const want = it[g.span] || it.span, out = [];
+    for (let p = 0; p < n; p++) for (const s of GIF_SPANS[sizeOf(it)] || GIF_SPANS.h) {
+      const c = cover(p, s, g);
+      if (!c) continue;
+      const keep = ok(it) && p === it[g.pos] && s === want;
+      // Startanordnung quer: hohe Widgets rechts, breite unten.
+      const cost = keep ? -100 : (s === want ? 0 : 20) + 3 * c.filter((x) => lone.has(x)).length - 5 * c.filter((x) => vacated.includes(x)).length + (g.pos !== 'wide' || s === '1' ? 0 : s === "v" ? g.cols - 1 - p % g.cols : 4 * (g.rows - 1 - (p / g.cols | 0))) + p / 100;
+      out.push([p, s, cost]);
+    }
+    return out.sort((a, b) => a[2] - b[2]);
+  };
+  const place = (i) => {
+    if (i === doubles.length) return true;
+    if (--tries < 0) return false;
+    for (const [p, s] of options(doubles[i])) {
+      const c = cover(p, s, g);
+      if (!c || c.some((x) => used.has(x))) continue;
+      c.forEach((x) => used.add(x));
+      if (place(i + 1)) { doubles[i][g.pos] = p; doubles[i][g.span] = s; return true; }
+      c.forEach((x) => used.delete(x));
+    }
+    return false;
+  };
+  if (!place(0)) return false;
+  const homeless = [];
+  singles.sort((a, b) => a.slot - b.slot).forEach((it) => { if (it === pin) return; if (ok(it) && !used.has(it[g.pos])) used.add(it[g.pos]); else homeless.push(it); });
+  const free = [...vacated, ...Array(n).keys()];
+  return homeless.every((it) => { const p = free.find((x) => !used.has(x)); if (p === undefined) return false; it[g.pos] = p; used.add(p); return true; });
+}
+const fitAll = (l) => fit(l, tallOf(l)) && fit(l, wideOf(l));
+
+function moveTo(it, target) {
+  const g = geo(), before = cellsOf(it), old = it[g.pos], s = it[g.span];
+  if ((s === "h" || s === "q") && target % g.cols === g.cols - 1) target--;
+  if ((s === "v" || s === "q") && target + g.cols >= count(g)) target -= g.cols;
+  moving = -1; sel = [];
+  if (target === old) { draw(); return say(hint()); }
+  const l = current(), undo = JSON.stringify(l.items);
+  it[g.pos] = target;
+  if (!fit(l, g, it, before.filter((x) => !cellsOf(it).includes(x)))) { l.items = JSON.parse(undo); draw(); return say('Dort ist nicht genug Platz.', true); }
+  save();
+}
+
+// Ziehen mit Maus oder Finger, nur beim Bearbeiten.
+let dragged = false;
+function dragable(e, it) {
+  e.addEventListener('pointerdown', (d) => {
+    if (d.button || busy) return;
+    const grid = $('grid'), g = geo();
+    const cellAt = (x, y) => { const r = grid.getBoundingClientRect(), c = Math.floor((x - r.left) / r.width * g.cols), w = Math.floor((y - r.top) / r.height * g.rows); return c < 0 || w < 0 || c >= g.cols || w >= g.rows ? -1 : w * g.cols + c; };
+    const gi = Math.max(0, cellsOf(it).indexOf(cellAt(d.clientX, d.clientY))), grab = gi ? cellsOf(it)[gi] - it[g.pos] : 0;
+    let on = false;
+    dragged = false;
+    const move = (m) => {
+      if (m.pointerId !== d.pointerId) return;
+      const x = m.clientX - d.clientX, y = m.clientY - d.clientY;
+      if (!on && Math.hypot(x, y) < 8) return;
+      if (!on) { on = dragged = busy = true; e.setPointerCapture(d.pointerId); e.classList.add('drag'); say('Auf den neuen Platz ziehen.'); }
+      e.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    };
+    const end = (u) => {
+      if (u.pointerId !== d.pointerId) return;
+      removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end);
+      if (!on) return;
+      busy = false;
+      const c = u.type === 'pointerup' ? cellAt(u.clientX, u.clientY) : -1;
+      setTimeout(() => { dragged = false; }, 0);
+      if (c < 0) { draw(); return say(hint()); }
+      moveTo(it, Math.max(0, c - grab));
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  });
+}
+
+// Ist Auto am PC ausgeschaltet, bleibt jedes Gerät auf dem Layout, das es gerade zeigt.
+const autoOn = () => !state || state.auto !== false;
+// Layout-Leiste am PC ausgeblendet? Beim Bearbeiten ist sie immer da.
+const hiddenBar = () => !!state && state.bar === false && !edit;
+let lastId = '';
+function setMode(id) { mode = id; if (!LOCAL) store.set('mode', mode); }
+function pinMode() {
+  if (mode !== 'auto' || autoOn() || !layouts.length) return;
+  const has = (id) => id && layouts.some((l) => l.id === id);
+  setMode([state.own, lastId].find(has) || layouts[0].id);
+}
+function choose(id) {
+  setMode(id); sel = []; moving = -1; draw();
+  if (mode === 'auto') return sayAuto();
+  say(edit ? hint() : current().name + (autoOn() ? ' bleibt fest, bis du wieder Auto wählst.' : ''));
+}
+// ---- Profile ----
+const more = (l) => !!l && !!l.profiles && l.profiles.length > 1;
+const profOf = (l) => l.profiles.find((p) => p.id === l.profile);
+const badges = {};
+function badge(p) {
+  const img = el('img', { alt: '', draggable: false });
+  (badges[p.icon] = badges[p.icon] || fetch('/api/profile/icon/' + p.icon, { headers: auth() }).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b))).then((u) => { img.src = u; }, () => { delete badges[p.icon]; });
+  return img;
+}
+const profBtn = (p) => el('button', { className: 'btn prof', ariaLabel: 'Profil ' + p.name + ', wechseln', onclick: openProfiles }, p.icon ? badge(p) : null, el('span', {}, p.name));
+function openProfiles() {
+  const l = current(), d = $('sheet'), err = el('p', { role: 'status' });
+  let wait = false;
+  d.replaceChildren(el('header', {}, el('h1', { id: 'sheetTitle' }, 'Profil für ' + l.name), el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => d.close() }, 'Abbrechen')),
+    el('div', { className: 'profs' }, ...l.profiles.map((p) => {
+      const c = p.rows || 3, r = p.cols || 4, pic = el('span', { className: p.icon ? 'mini face' : 'mini' });
+      pic.style.background = paint(p.look.back);
+      if (p.icon) pic.append(badge(p));
+      else {
+      pic.style.gridTemplate = `repeat(${r},1fr) / repeat(${c},1fr)`;
+      p.cells.split(';').filter(Boolean).forEach((x) => {
+        const [at, span, color] = x.split(','), i = el('i', {});
+        i.style.gridArea = `${(at / c | 0) + 1} / ${at % c + 1} / span ${'vq'.includes(span) ? 2 : 1} / span ${'hq'.includes(span) ? 2 : 1}`;
+        if (color[0] === '#') i.style.background = color; else if (color === 'gif') i.style.background = '#F2C14E';
+        pic.append(i);
+      });
+      }
+      return el('button', { type: 'button', ariaPressed: String(p.id === l.profile), onclick: async () => {
+        if (wait) return;
+        if (p.id === l.profile) return d.close();
+        wait = true;
+        try { const j = await api('profile', { layout: l.id, id: p.id }); rev = j.rev; layouts = j.layouts; layouts.forEach(fitAll); sel = []; d.close(); draw(); say(l.name + ' zeigt jetzt ' + p.name + '.'); }
+        catch (e) { err.textContent = e.known ? e.message : 'Der PC antwortet nicht.'; }
+        wait = false;
+      } }, pic, el('b', {}, p.name));
+    })), err);
+  openBox(d);
+}
+function drawTabs() {
+  const tabs = [...(autoOn() ? [{ id: 'auto', name: 'Auto' }] : []), ...layouts];
+  $('tabs').replaceChildren(...tabs.map((l) => el('button', {
+    className: mode === 'auto' && l.id === activeId() ? 'now' : '', ariaPressed: String(l.id === mode), onclick: () => (l.id === mode && !edit && more(l) ? openProfiles() : choose(l.id))
+  }, l.name)));
+}
+
+// Wischen wechselt das Layout: wie beim Blättern, nach links zum nächsten, nach rechts zum vorherigen.
+let swiped = false;
+function setupSwipe() {
+  const grid = $('grid'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const slide = (from, ms) => { if (!calm.matches) grid.animate([{ transform: `translateX(${from}px)`, opacity: ms > 160 ? .3 : 1 }, { transform: 'none', opacity: 1 }], { duration: ms, easing: 'cubic-bezier(.2,.8,.3,1)' }); };
+  let id = -1, x0 = 0, y0 = 0, on = false;
+  grid.addEventListener('pointerdown', (d) => {
+    if (d.pointerType === 'mouse' && (!hiddenBar() || d.button)) { swiped = false; return; } // ohne Leiste geht es auch mit der Maus
+    if (!d.isPrimary) { id = -1; grid.style.transform = ''; return; } // zwei Finger sind kein Wischen
+    swiped = on = false; id = -1;
+    if (edit || busy) return;
+    id = d.pointerId; x0 = d.clientX; y0 = d.clientY;
+  });
+  addEventListener('pointermove', (m) => {
+    if (m.pointerId !== id) return;
+    if (choosing || $("sheet").open) { id = -1; return; } // nach langem Halten
+    const x = m.clientX - x0, y = m.clientY - y0;
+    if (!on) {
+      if (Math.hypot(x, y) < 14) return;
+      if (Math.abs(x) < Math.abs(y) * 1.2) { id = -1; return; }
+      on = swiped = true;
+    }
+    if (!calm.matches) grid.style.transform = `translateX(${x * .3}px)`;
+  });
+  const end = (u) => {
+    if (u.pointerId !== id) return;
+    id = -1;
+    if (!on) return;
+    const x = u.clientX - x0;
+    grid.style.transform = '';
+    const next = layouts[layouts.indexOf(current()) - Math.sign(x)];
+    if (u.type !== 'pointerup' || Math.abs(x) < 50 || !next) return slide(u.type === 'pointerup' ? x * .3 : 0, 160);
+    choose(next.id);
+    slide(-Math.sign(x) * 70, 220);
+  };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  // Wer über eine Taste wischt, soll sie nicht auslösen.
+  grid.addEventListener('click', (c) => { if (swiped) { swiped = false; c.stopPropagation(); c.preventDefault(); } }, true);
+}
+setupSwipe();
+function sayAuto() { if (state && !edit) say('Automatisch: ' + (current() ? current().name : '') + ', ' + state.why + '.'); }
+
+// Uhren laufen im eigenen Takt, genau zum Sekundenwechsel und auch ohne Verbindung.
+let clocks = [];
+(function beat() { clocks.forEach((f) => f()); setTimeout(beat, 1005 - Date.now() % 1000); })();
+// Mit Sekunden wird die Uhrzeit so weit verkleinert, bis sie ins Feld passt.
+function fitClocks() {
+  for (const box of document.querySelectorAll('#grid .secs')) {
+    const big = box.querySelector('.big'), last = box.lastElementChild;
+    big.style.fontSize = '';
+    let px = parseFloat(getComputedStyle(big).fontSize);
+    const out = () => { const b = box.getBoundingClientRect(), a = big.getBoundingClientRect(), z = last.getBoundingClientRect(); return a.left < b.left + 5 || a.right > b.right - 8 || a.top < b.top + 3 || (z.height ? z.bottom : a.bottom) > b.bottom - 3; };
+    while (px > 11 && out()) big.style.fontSize = (px -= 1) + 'px';
+  }
+}
+
+const gifs = {};
+// Bilder brauchen die Anmeldung im Kopf, deshalb per fetch statt direkt im img.
+const gif = (id) => gifs[id] || (gifs[id] = fetch("/api/gifs/" + id, { headers: auth() }).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b)).catch((e) => { delete gifs[id]; throw e; }));
+
+function widget(it) {
+  const tall = it[geo().span] === "v", box = el('div', { className: "cell wid " + it.widget + (tall ? ' tall' : '') });
+  const ctl = (cmd, ic, name) => el('button', { ariaLabel: name, disabled: edit, onclick: () => (cmd === 'volup' || cmd === 'voldown' ? nudge(cmd === 'volup' ? 5 : -5, cmd) : send('cmd', { cmd })) }, typeof ic === 'string' && ICONS[ic] ? icon(ic) : ic);
+  if (it.widget === 'clock') {
+    const big = el('span', { className: 'big' }), sml = el('span', { className: 'sml' });
+    box.append(big, sml);
+    if (it.secs) box.classList.add('secs');
+    const show = () => {
+      const d = new Date(), t = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', ...(it.secs && { second: '2-digit' }) });
+      big.textContent = tall ? t.replaceAll(':', '\n') : t;
+      sml.textContent = d.toLocaleDateString('de-DE', tall ? { weekday: 'short', day: 'numeric', month: 'short' } : { weekday: 'long', day: 'numeric', month: 'long' });
+    };
+    show(); clocks.push(show);
+  } else if (it.widget === "gif") {
+    if (it.media) {
+      const img = el("img", { alt: "GIF", draggable: false });
+      img.style.objectFit = it.show === "all" ? "contain" : "cover";
+      box.append(img);
+      gif(it.media).then((u) => { img.src = u; }, () => box.replaceChildren(el("span", { className: "sml" }, "GIF fehlt")));
+    } else box.append(el("span", { className: "sml" }, "Noch kein GIF"));
+  } else if (it.widget === 'music') {
+    const t = el('span', { className: 'ttl' }), a = el('span', { className: 'sml' }), play = ctl('play', 'start', 'Wiedergabe oder Pause');
+    box.append(t, a, el('div', { className: 'ctl' }, tall ? null : ctl('prev', 'prev', 'Voriger Titel'), play, ctl('next', 'next', 'Nächster Titel')));
+    let was = null;
+    live.push((s) => { t.textContent = s.title || 'Nichts läuft'; a.textContent = s.artist; if (was !== s.playing) play.replaceChildren(icon((was = s.playing) ? 'pause' : 'start')); });
+  } else if (it.widget === 'volume') {
+    const v = el('span', { className: 'big' }), minus = ctl('voldown', '−', 'Leiser'), plus = ctl('volup', '+', 'Lauter');
+    box.append(...(tall ? [el('div', { className: 'ctl' }, plus), v, el('span', { className: 'sml' }, 'Lautstärke'), el('div', { className: 'ctl' }, minus)] : [v, el('div', { className: 'ctl' }, minus, plus)]));
+    if (tall) box.style.justifyContent = 'space-between';
+    live.push((s) => { v.textContent = s.volume < 0 ? '–' : s.volume + (tall ? '' : ' %'); });
+  } else {
+    const rows = ['CPU', 'Grafik', 'RAM'].map((n) => { const b = el('b', {}); return [el('div', { className: 'row' }, el('span', {}, n), b), b]; });
+    box.append(...rows.map((r) => r[0]));
+    live.push((s) => {
+      rows[0][1].textContent = s.cpu + ' %'; rows[2][1].textContent = s.ram + ' %';
+      rows[1][0].hidden = s.gpu < 0; rows[1][1].textContent = s.gpu + ' %, ' + s.gpuTemp + ' °C';
+    });
+  }
+  return box;
+}
+
+const pics = {};
+function paintSwitch(b, it, s) {
+  const on = s.sw && it.action.id in s.sw ? s.sw[it.action.id] : -1;
+  if (b.dataset.on === String(on)) return;
+  b.dataset.on = on;
+  const [color, word] = SWITCH[on], t = b.querySelector('.tile'), svg = icon(CMDS[it.action.id][1]);
+  if (on === 0) for (const [w, c] of [[5.5, color], [2, 'currentColor']]) {
+    const p = document.createElementNS(svg.namespaceURI, 'path');
+    p.setAttribute('d', 'M4 4l16 16'); p.setAttribute('stroke', c); p.setAttribute('stroke-width', w); svg.append(p);
+  }
+  t.style.background = color; t.replaceChildren(svg);
+  b.style.setProperty('--c', [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16)).join(' '));
+  b.setAttribute('aria-label', it.name + ', ' + word);
+}
+function tile(it) {
+  const t = el("span", { className: "tile" });
+  const glyph = () => { t.style.background = it.color; t.replaceChildren(icon(it.icon)); };
+  // Eine neue Taste hat erst nach dem Speichern eine Nummer. Vorher gibt es kein Symbol abzuholen.
+  const web = it.action.type === "url";
+  if (!web && it.action.type !== "app" || !it.id) { glyph(); return t; }
+  if (web) { t.classList.add("web"); glyph(); }
+  const id = it.action.id, show = (u) => { if (u) { t.style.background = ""; t.replaceChildren(el("img", { src: u, alt: "", draggable: false })); } else glyph(); };
+  if (id in pics && typeof pics[id] !== "object") show(pics[id]);
+  else (pics[id] = pics[id] || fetch("/api/icon/" + it.id, { headers: auth() }).then((r) => (r.ok ? r.blob() : null)).then((x) => (pics[id] = x ? URL.createObjectURL(x) : ""))).then(show, () => { delete pics[id]; glyph(); });
+  return t;
+}
+
+const DIRS = { br: "to bottom right", r: "to right", b: "to bottom", bl: "to bottom left" };
+const paint = (p) => (!p || p.mode === "none" ? "" : p.mode === "solid" ? p.a : `linear-gradient(${DIRS[p.dir]}, ${p.a}, ${p.b})`);
+function drawLook() {
+  const k = current().look || {}, d = $("deck"), back = paint(k.back), gap = paint(k.gap);
+  d.classList.toggle("look", !!(back || gap || k.clear));
+  d.classList.toggle("clear", k.clear > 0);
+  d.classList.toggle("full", !!k.full);
+  d.style.setProperty("--key", 1 - (k.clear || 0) / 100);
+  d.style.background = back;
+  // Den Rand außerhalb der Seite füllt das iPhone nur einfarbig.
+  document.body.style.background = back ? (k.back.mode === "grad" ? k.back.b : k.back.a) : "";
+  $("grid").style.background = gap;
+  $("grid").style.borderRadius = gap ? "20px" : "";
+}
+// ---- Hintergrund der Knöpfe ----
+const rgbOf = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const glass = (h) => `rgb(${rgbOf(h).join(' ')}/var(--key,1))`;
+const light = (h) => { const [r, g, b] = rgbOf(h); return (r * .299 + g * .587 + b * .114) / 255; };
+const shade = (p) => (p.dim ? `linear-gradient(rgb(0 0 0/${p.dim / 100}),rgb(0 0 0/${p.dim / 100})) border-box,` : '');
+const dims = {};
+const dimsOf = (id) => dims[id] || (dims[id] = gif(id).then(async (u) => { const x = new Image(); x.src = u; await x.decode(); return [u, x.naturalWidth || 1, x.naturalHeight || 1]; }).catch((e) => { delete dims[id]; throw e; }));
+// Bei „wall“ zeigt jeder Knopf seinen Ausschnitt aus einem Bild, das so groß ist wie das ganze Raster.
+function setBack(e, p, box, own) {
+  const tint = own ? (h) => h : glass; // eine eigens gewählte Farbe bleibt kräftig, auch bei durchsichtigen Knöpfen
+  e.classList.remove('bg', 'pic', 'pale'); e.style.background = '';
+  e.backNow = p;
+  if (!p || p.mode === 'none') return;
+  if (p.mode === 'solid' || p.mode === 'grad') {
+    e.classList.add('bg');
+    e.style.background = p.mode === 'solid' ? tint(p.a) : `linear-gradient(${DIRS[p.dir]},${tint(p.a)},${tint(p.b)}) border-box`;
+    e.classList.toggle('pale', (own || !$('deck').classList.contains('clear')) && (p.mode === 'solid' ? light(p.a) : (light(p.a) + light(p.b)) / 2) > .62);
+    return;
+  }
+  const done = (f) => (x) => { if (e.backNow !== p) return; e.classList.add('bg', 'pic'); e.style.background = shade(p) + f(x); };
+  if (p.mode === 'media' || !box) return gif(p.media).then(done((u) => `url("${u}") center/${p.fit === 'fill' ? '100% 100%' : 'cover'} no-repeat border-box`), () => {});
+  dimsOf(p.media).then(done(([u, w, h]) => {
+    const W = box.clientWidth, H = box.clientHeight, k = Math.max(W / w, H / h), sw = p.fit === 'fill' ? W : w * k, sh = p.fit === 'fill' ? H : h * k;
+    return `url("${u}") ${(W - sw) / 2 - e.offsetLeft}px ${(H - sh) / 2 - e.offsetTop}px/${sw}px ${sh}px no-repeat border-box`;
+  }), () => {});
+}
+function paintBacks() {
+  const l = current(), all = l && l.look && l.look.keys;
+  for (const e of $('grid').children) {
+    if (!e.item) setBack(e, all, $('grid')); // freier Platz: der Hintergrund läuft einfach durch
+    else if (e.item.widget !== 'gif') setBack(e, e.item.bg || all, $('grid'), !!e.item.bg);
+  }
+}
+// Beim Drehen melden iPad und iPhone die neue Größe oft zu früh. Deshalb zählt, wie groß das Raster wirklich ist.
+let drawnWide = null;
+function relayout() {
+  if (held !== null || busy || !layouts.length || $('sheet').open) return;
+  if (drawnWide !== isWide()) { sel = []; moving = -1; return draw(); }
+  fitSize();
+  const l = current();
+  if (l.look && l.look.keys && l.look.keys.mode === 'wall') paintBacks();
+}
+new ResizeObserver(relayout).observe($('grid'));
+wideQuery.addEventListener('change', relayout);
+addEventListener('resize', relayout);
+
+function draw() {
+  $('deck').classList.toggle('nobar', hiddenBar());
+  drawTabs();
+  live = []; clocks = [];
+  const l = current(), grid = $('grid');
+  if (!l) return;
+  shown = l.id + rev;
+  lastId = l.id;
+  drawLook();
+  const g = geo(), kids = [];
+  drawnWide = isWide();
+  const place = (e, it) => {
+    const p = it[g.pos], s = it[g.span], h = s === "h" || s === "q" ? 2 : 1, v = s === "v" || s === "q" ? 2 : 1;
+    e.style.gridArea = ((p / g.cols | 0) + 1) + " / " + (p % g.cols + 1) + " / span " + v + " / span " + h;
+    if (edit) {
+      if (it.kind !== "empty") dragable(e, it);
+      if (cellsOf(it).some((s) => sel.includes(s))) e.classList.add('sel');
+      else if (sel.length === 1 && moving < 0 && (it.kind === 'empty' || single(it)) && (!at(sel[0]) || single(at(sel[0]))) && near(sel[0], p)) e.classList.add('near');
+    }
+    if (it.kind !== 'empty') e.item = it;
+    kids.push(e);
+  };
+  for (const it of [...l.items].sort((a, b) => a[g.pos] - b[g.pos])) {
+    if (it.kind === 'widget') {
+      const w = widget(it);
+      if (edit) { w.tabIndex = 0; w.setAttribute('role', 'button'); w.setAttribute('aria-label', 'Widget ' + WIDGETS[it.widget]); w.onclick = () => tap(it[g.pos]); w.onkeydown = (e) => { if (e.key === 'Enter') tap(it[g.pos]); }; }
+      place(w, it);
+      continue;
+    }
+    const b = el('button', { className: 'cell key s' + (it[g.span] || '1'), onclick: () => (edit ? tap(it[g.pos]) : press(it)) }, tile(it), el('b', {}, it.name));
+    if (isStream(it)) holdable(b);
+    b.style.setProperty('--c', [1, 3, 5].map((i) => parseInt(it.color.slice(i, i + 2), 16)).join(' '));
+    live.push((s) => b.classList.toggle('run', s.running.includes(it.id)));
+    if (isSwitch(it.action)) { paintSwitch(b, it, state || {}); live.push((s) => paintSwitch(b, it, s)); }
+    place(b, it);
+  }
+  // Freie Plätze sind immer zu sehen. Ein Tipp legt dort direkt eine Taste an.
+  for (let s = 0; s < count(g); s++) if (!at(s)) place(el('button', { className: 'cell empty' + (edit ? '' : ' free'), ariaLabel: 'Freier Platz ' + (s + 1) + (edit ? '' : ', Taste hinzufügen'), onclick: () => { if (edit) return tap(s); if (busy) return; sel = [s]; openSheet(null); } }, '+'), { [g.pos]: s, kind: "empty" });
+  grid.className = edit ? "edit" : "";
+  grid.style.gridTemplate = `repeat(${g.rows},minmax(0,1fr)) / repeat(${g.cols},minmax(0,1fr))`;
+  grid.replaceChildren(...kids);
+  if (state) live.forEach((f) => f(state));
+  $('title').textContent = edit ? 'Bearbeiten' : 'Mein Deck';
+  drawFoot();
+  fitSize();
+  paintBacks();
+}
+// Bei vielen Knöpfen rücken die Inhalte zusammen, je nach echter Höhe auf diesem Gerät.
+function fitSize() {
+  const grid = $('grid'), g = geo();
+  const high = grid.clientHeight / g.rows;
+  const wide = grid.clientWidth / g.cols, room = Math.min(high, wide);
+  grid.classList.toggle('large', room >= 130);
+  grid.classList.toggle('huge', room >= 180);
+  grid.classList.toggle('many', count(g) > 12);
+  grid.classList.toggle('low', count(g) > 12 && high < 104);
+  grid.classList.toggle('flat', count(g) > 12 && high < 76);
+  grid.classList.toggle("tiny", count(g) > 12 && high < 60);
+  fitClocks();
+}
+
+async function send(path, body) { try { say((await api(path, body)).msg); tick(); } catch (e) { fail(e); } }
+// Lauter und leiser: die neue Zahl steht sofort da, der PC bestätigt sie danach.
+let volWait = 0;
+async function nudge(by, cmd) {
+  volWait++;
+  if (state && state.volume >= 0) { state.volume = Math.max(0, Math.min(100, state.volume + by)); live.forEach((f) => f(state)); }
+  let v = null;
+  try { const r = await api('cmd', { cmd }); v = r.volume; say(r.msg); } catch (e) { fail(e); }
+  volWait--;
+  if (volWait) return; // erst nach dem letzten Tipp zählt die Antwort
+  if (v !== null && state) { state.volume = v; live.forEach((f) => f(state)); } else tick();
+}
+// „Discord: Bildschirm streamen“ gedrückt halten öffnet die Auswahl, auch wenn schon ein Stream läuft.
+const isStream = (it) => it.kind === 'key' && it.action.type === 'cmd' && it.action.id === 'dcstream';
+function holdable(b) {
+  let timer, x, y, done = false;
+  const stop = () => { clearTimeout(timer); b.classList.remove('holding'); };
+  b.addEventListener('pointerdown', (d) => {
+    done = false; stop();
+    if (edit || d.button) return;
+    x = d.clientX; y = d.clientY;
+    b.classList.add('holding');
+    timer = setTimeout(() => { stop(); done = true; if (navigator.vibrate) navigator.vibrate(30); openShare(); }, 500);
+  });
+  b.addEventListener('pointermove', (m) => { if (Math.hypot(m.clientX - x, m.clientY - y) > 10) stop(); });
+  for (const e of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(e, stop);
+  b.addEventListener('contextmenu', (c) => c.preventDefault());
+  b.addEventListener('click', (c) => { if (done) { done = false; c.stopImmediatePropagation(); c.preventDefault(); } }, true);
+}
+function press(it) {
+  if (navigator.vibrate) navigator.vibrate(15);
+  if (it.action.type === 'cmd' && it.action.id === 'closegame' && confirmId !== it.id) {
+    confirmId = it.id; say('Zum Beenden des Spiels nochmal tippen.');
+    setTimeout(() => { confirmId = ''; }, 4000);
+    return;
+  }
+  confirmId = '';
+  if (isStream(it) && !(state && state.sw && state.sw.dcstream === 1)) return openShare();
+  say(it.name + ' …');
+  send('press', { id: it.id });
+}
+
+// ---- Stream-Auswahl ----
+let choosing = false;
+async function openShare() {
+  if (choosing) return;
+  choosing = true; say('Lädt die Auswahl …');
+  let j;
+  try { j = await api('share'); } catch (e) { return fail(e); } finally { choosing = false; }
+  say('');
+  const d = $('sheet'), err = el('p', { role: 'status' }), list = el('div', { className: 'share' }), tabs = el('div', { className: 'types kinds', role: 'group', 'aria-label': 'Art' });
+  const urls = [], KINDS = [['apps', 'Anwendungen', 'app', 'Am PC ist gerade kein Fenster offen.'], ['screens', 'Bildschirme', 'screen', 'Kein Bildschirm gefunden.'], ['devices', 'Geräte', 'cam', 'Keine Kamera und keine Aufnahmekarte gefunden.']];
+  let wait = false, kind = store.get('shareTab') || 'apps', round = 0;
+  async function go(body, text, tile) {
+    if (wait) return;
+    wait = true; err.textContent = text; d.classList.add('wait');
+    if (tile) tile.classList.add('busy');
+    try { const r = await api('share', { ...body, swap: j.active }); if (d.contains(list)) d.close(); say(r.msg); tick(); }
+    catch (e) { err.textContent = e.known ? e.message : 'Der PC antwortet nicht.'; }
+    wait = false; d.classList.remove('wait');
+    if (tile) tile.classList.remove('busy');
+  }
+  const load1 = (path) => fetch('/api/share/' + path, { headers: auth() }).then((r) => (r.ok ? r.blob() : null)).then((b) => { if (!b) return ''; const u = URL.createObjectURL(b); urls.push(u); return u; }).catch(() => '');
+  async function show(k) {
+    kind = k; store.set('shareTab', k);
+    const mine = ++round, [, , sign, none] = KINDS.find((x) => x[0] === k);
+    tabs.replaceChildren(...KINDS.map(([id, t, i]) => el('button', { type: 'button', ariaPressed: String(id === k), onclick: () => { if (!wait) { err.textContent = ''; show(id); } } }, icon(i), el('span', {}, t))));
+    const tiles = j[k].map((a) => {
+      const pic = el('span', { className: 'pic' }, icon(a.game ? 'game' : sign)), mark = el('span', { className: 'mark' }, icon(sign));
+      const x = el('button', { type: 'button', onclick: () => go({ how: 'one', key: a.key }, j.active ? 'Wechselt zu ' + a.name + ' …' : a.name + ' wird gestartet …', x) }, pic, el('span', { className: 'cap' }, mark, el('span', {}, a.title || a.name)));
+      if (a.game) x.append(el('em', {}, 'Dein Spiel'));
+      x.setAttribute('aria-label', a.name + (a.title && a.title !== a.name ? ', ' + a.title : '') + ' streamen');
+      return { a, pic, mark, x };
+    });
+    list.replaceChildren(...(tiles.length ? tiles.map((t) => t.x) : [el('p', {}, none)]));
+    list.scrollTop = 0;
+    if (k === 'devices') return;
+    // Nacheinander laden, damit die Tasten auf dem Deck nicht warten müssen.
+    for (const t of tiles) {
+      if (mine !== round || !d.contains(list) || !d.open) return;
+      const [big, small] = await Promise.all([load1('pic/' + t.a.key), k === 'apps' ? load1('icon/' + t.a.key) : '']);
+      if (big) t.pic.replaceChildren(el('img', { alt: '', src: big }));
+      else if (small) t.pic.replaceChildren(el('img', { alt: '', src: small, className: 'logo' }));
+      if (small) t.mark.replaceChildren(el('img', { alt: '', src: small }));
+    }
+  }
+  if (!KINDS.some((x) => x[0] === kind)) kind = 'apps';
+  d.replaceChildren(el('header', {}, el('h1', { id: 'sheetTitle' }, j.active ? 'Stream wechseln' : 'Was streamen?'), el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => d.close() }, 'Abbrechen')),
+    tabs, list, el('div', { className: 'bar' }, err, j.active ? el('button', { type: 'button', className: 'btn', onclick: () => go({ how: 'stop' }, 'Beendet den Stream …') }, 'Stream beenden') : null, el('button', { type: 'button', className: 'btn', onclick: () => go({ how: 'pick' }, 'Öffnet die Auswahl in Discord …') }, 'Lieber am PC auswählen')));
+  d.addEventListener('close', () => { round++; urls.forEach((u) => URL.revokeObjectURL(u)); d.classList.remove('wide'); }, { once: true });
+  d.classList.add('wide');
+  openBox(d);
+  show(kind);
+}
+
+// ---- Vollbild ----
+const asApp = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+async function fullscreen() {
+  const root = document.documentElement;
+  if (document.fullscreenElement) return document.exitFullscreen();
+  if (root.requestFullscreen && document.fullscreenEnabled) try { return await root.requestFullscreen({ navigationUI: "hide" }); } catch {}
+  // iPhone: Browser erlauben Webseiten kein Vollbild, vom Home-Bildschirm aus geht es.
+  const d = $("sheet"), step = (t) => el("li", {}, t);
+  d.replaceChildren(el("header", {}, el("h1", { id: "sheetTitle" }, "Vollbild einrichten"), el("button", { type: "button", className: "btn", style: "flex:none", onclick: () => d.close() }, "Schließen")),
+    el("p", {}, "Dein Browser blendet die Adresse nicht aus. Als App vom Home-Bildschirm startet das Deck ohne sie. Das machst du nur einmal:"),
+    el("ol", { className: "steps" }, step("Tippe im Browser auf das Teilen-Symbol, das Quadrat mit dem Pfeil nach oben."), step("Wähle „Zum Home-Bildschirm“. Siehst du „Als Web-App öffnen“, lass es eingeschaltet."), step("Tippe auf „Hinzufügen“ und öffne das Deck über das neue Symbol.")),
+    el("p", {}, "Fragt es dort nach einem Code, klick am PC in Handy-Deck oben rechts auf „Handy koppeln“."));
+  openBox(d);
+}
+document.addEventListener("fullscreenchange", () => { if (layouts.length) draw(); });
+// Wurde das Handy bei offenem Fenster gedreht, passt die Anordnung erst nach dem Schließen wieder.
+$("sheet").close = function (v) { HTMLDialogElement.prototype.close.call(this, v); shrinkBack(); };
+$("sheet").addEventListener("close", shrinkBack); // auch bei Esc
+$("sheet").addEventListener("close", () => { if (!edit) sel = []; if (layouts.length) draw(); });
+
+// ---- Bearbeiten ----
+const hint = () => {
+  if (moving >= 0) return 'Wohin? Tippe den neuen Platz an.';
+  if (sel.length === 2) return 'Welches Widget soll auf diese beiden Plätze?';
+  if (!sel.length) return 'Zieh etwas an seinen neuen Platz oder tippe es an.';
+  const it = at(sel[0]);
+  return it && it.kind === 'widget' ? 'Widget austauschen oder entfernen.' : it && !single(it) ? 'Ändern, verschieben oder eine andere Größe wählen.' : 'Für ein Widget tippe zusätzlich einen umrandeten Nachbarn an.';
+};
+function tap(slot) {
+  if (dragged) return;
+  const it = at(slot), first = sel.length === 1 ? at(sel[0]) : null;
+  if (moving >= 0) return moveTo(at(moving), slot);
+  if (sel.includes(slot) || (it && !single(it) && sel.includes(it[geo().pos]))) sel = [];
+  else if (sel.length === 1 && near(sel[0], slot) && !(it && !single(it)) && !(first && !single(first))) sel = [sel[0], slot].sort((a, b) => a - b);
+  else sel = [it && !single(it) ? it[geo().pos] : slot];
+  draw(); say(hint());
+}
+async function setWidget(type) {
+  const l = current(), g = geo(), it = at(sel[0]), spot = sel[0];
+  if (sel.length === 1) it.widget = type;
+  else {
+    const undo = JSON.stringify(l.items), under = sel.map((s) => at(s) || null);
+    l.items = l.items.filter((x) => !under.includes(x));
+    const w = { kind: "widget", widget: type, [g.pos]: sel[0], [g.span]: sel[1] - sel[0] === 1 ? "h" : "v", under };
+    w.span = w.span || w[g.span];
+    l.items.push(w);
+    if (!fit(l, g, w) || !fitAll(l)) { l.items = JSON.parse(undo); return say("Dafür ist nicht genug Platz.", true); }
+  }
+  sel = [];
+  if (await save() && type === "gif") { sel = [spot]; draw(); openGifs(); }
+}
+
+// Bringt ein GIF in der gewünschten Größe unter. Andere Widgets weichen aus,
+// fehlende Felder kommen von freien Plätzen und zuletzt von Tasten, die sich das GIF merkt.
+function placeGif(l, w, size) {
+  const g = geo(), isNew = !l.items.includes(w), have = isNew ? 0 : area(w), need = AREA[size] - have;
+  if (isNew) l.items.push(w);
+  const n = l.items.indexOf(w), undo = JSON.stringify(l.items), own = isNew ? [] : cellsOf(w), tries = [];
+  const isWidget = (x) => at(x) && at(x) !== w && !single(at(x));
+  if (isNew) w[g.pos] = undefined;
+  for (const s of GIF_SPANS[size]) for (let p = 0; p < count(g); p++) {
+    const c = cover(p, s, g);
+    if (c) tries.push({ p, s, c, cost: 20 * c.filter(isWidget).length - 10 * c.filter((x) => own.includes(x)).length + 3 * c.filter((x) => at(x) && single(at(x))).length + (s === 'v' ? 2 : 0) - p / 100 });
+  }
+  tries.sort((a, b) => a.cost - b.cost);
+  for (const { p, s, c } of tries) {
+    l.items = JSON.parse(undo);
+    const it = l.items[n];
+    const pool = [...Array(count(g)).keys()].filter((x) => !own.includes(x) && (!at(x) || single(at(x))))
+      .sort((a, b) => !!at(a) - !!at(b) || c.includes(b) - c.includes(a) || b - a).slice(0, need);
+    if (pool.length < need) break;
+    const taken = pool.map((x) => at(x) || null);
+    l.items = l.items.filter((x) => !taken.includes(x));
+    it.under = [...Array(have).keys()].map((i) => (it.under || [])[i] || null).concat(taken);
+    it.span = it.wspan = s; it[g.pos] = p;
+    if (fit(l, g, it) && fitAll(l)) return it;
+  }
+  l.items = JSON.parse(undo);
+  if (isNew) l.items.splice(n, 1);
+  return null;
+}
+
+// Ändert die Größe einer Taste oder eines GIFs. Verdeckte Tasten merkt es sich, beim Verkleinern kommen sie zurück.
+function sizeGif(l, it, size) {
+  if (sizeOf(it) === size) return it;
+  if (AREA[size] > area(it)) return placeGif(l, it, size);
+  const g = geo(), undo = JSON.stringify(l.items), n = l.items.indexOf(it), under = it.under || [], keep = AREA[size];
+  const a = cellsOf(it, tallOf(l)), b = cellsOf(it, wideOf(l));
+  it.span = it.wspan = size; it.under = under.slice(0, keep);
+  for (let i = keep; i < a.length; i++) if (under[i]) l.items.push({ ...under[i], span: "1", wspan: "1", slot: a[i], wide: b[i] });
+  if (fit(l, g, it) && fitAll(l)) return it;
+  l.items = JSON.parse(undo);
+  return null;
+}
+function resizeGif(size) {
+  const l = current(), g = geo(), it = sizeGif(l, at(sel[0]), size);
+  if (!it) { draw(); say("Dafür ist nicht genug Platz. Entferne zuerst ein Widget.", true); return false; }
+  sel = [it[g.pos]];
+  return save();
+}
+// Legt ein GIF in 1×1 auf einen einzelnen Platz. Eine Taste dort merkt es sich und übernimmt deren Größe.
+async function addGif(slot) {
+  const l = current(), g = geo(), old = at(slot), undo = JSON.stringify(l.items);
+  const w = { kind: "widget", widget: "gif", show: "fill", span: old ? old.span : "1", wspan: old ? old.wspan : "1", under: old ? [{ ...old, under: undefined }, ...(old.under || []).slice(1)] : [], ...(old && { slot: old.slot, wide: old.wide }), [g.pos]: slot };
+  l.items = l.items.filter((x) => x !== old); l.items.push(w);
+  if (!fit(l, g, w) || !fitAll(l)) { l.items = JSON.parse(undo); draw(); return say("Dafür ist nicht genug Platz.", true); }
+  sel = [];
+  if (await save()) { sel = [slot]; draw(); openGifs(); }
+}
+
+// Für den GIF-Bereich der PC-Seite: dieselbe Logik wie beim Bearbeiten im Deck.
+window.deck = {
+  // Farben sofort zeigen, gespeichert wird auf der PC-Seite.
+  preview(layout, look) {
+    const l = layouts.find((x) => x.id === layout);
+    if (!l) return;
+    if (look) l.look = look;
+    if (current() === l) { drawLook(); return paintBacks(); }
+    if (busy || $("sheet").open) return;
+    mode = layout; sel = []; moving = -1; draw();
+  },
+  async run(layout, f) {
+    if (busy || $("sheet").open) throw new Error("Schließe zuerst das offene Fenster im Deck.");
+    await load();
+    const was = edit;
+    mode = layout; edit = true; sel = []; moving = -1;
+    let ok = false;
+    try { ok = await f(current()); } finally { edit = was; sel = []; draw(); }
+    if (!ok) throw new Error($("msg").textContent || "Das hat nicht geklappt.");
+  },
+  put: (layout, media, size) => deck.run(layout, (l) => {
+    // Ein leerer GIF-Platz wird zuerst gefüllt.
+    let it = l.items.find((x) => x.widget === "gif" && !x.media);
+    it = it ? sizeGif(l, it, size) : placeGif(l, { kind: "widget", widget: "gif", show: "fill" }, size);
+    if (!it) { say("In diesem Layout ist kein Platz. Nimm zuerst ein Widget weg.", true); return false; }
+    it.media = media;
+    return save();
+  }),
+  sizes: SIZES,
+  resize: (layout, cols, rows) => deck.run(layout, (l) => resize(l, cols, rows)),
+  change: (layout, id, what) => deck.run(layout, (l) => {
+    const it = l.items.find((x) => x.id === id);
+    if (!it) { say("Dieses GIF liegt nicht mehr auf dem Deck.", true); return false; }
+    if (what.remove || what.resize) { sel = [it[geo().pos]]; return what.remove ? removeSel() : resizeGif(what.resize); }
+    Object.assign(it, what);
+    return save();
+  })
+};
+
+// Anzahl der Knöpfe ändern. Was in das neue Raster passt, bleibt in seiner Zeile und Spalte.
+function resize(l, cols, rows) {
+  const need = l.items.reduce((s, it) => s + area(it), 0), undo = JSON.stringify(l), before = [tallOf(l), wideOf(l)];
+  if (need > cols * rows) { say(`Hier sind ${need} Felder belegt. Nimm zuerst ${need - cols * rows} davon weg.`, true); return false; }
+  l.cols = cols; l.rows = rows;
+  [tallOf(l), wideOf(l)].forEach((g, i) => l.items.forEach((it) => {
+    const p = it[g.pos], x = p % before[i].cols, y = p / before[i].cols | 0;
+    it[g.pos] = x < g.cols && y < g.rows ? y * g.cols + x : undefined;
+  }));
+  if (!fitAll(l)) { Object.assign(l, JSON.parse(undo)); l.cols = before[1].cols; l.rows = before[1].rows; draw(); say('Dafür ist nicht genug Platz. Nimm zuerst ein Widget weg.', true); return false; }
+  sel = [];
+  return save();
+}
+function openGrid() {
+  const d = $('sheet'), l = current(), g = wideOf(l), look = l.look || {};
+  const b = (t, on, f) => el('button', { type: 'button', ariaPressed: String(on), onclick: () => { d.close(); f(); } }, t);
+  d.replaceChildren(el('header', {}, el('h1', { id: 'sheetTitle' }, 'Knöpfe in ' + l.name), el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => d.close() }, 'Schließen')),
+    el('p', {}, 'Wie viele Knöpfe?'), el('div', { className: 'types' }, ...SIZES.map(([c, r]) => b(String(c * r), c === g.cols && r === g.rows, () => resize(l, c, r)))),
+    el('p', {}, 'Wie sehen sie aus?'), el('div', { className: 'types', style: 'grid-template-columns:1fr 1fr' }, ...[['Dunkel', false], ['Farbig', true]].map(([t, v]) => b(t, !!look.full === v, () => { l.look = { ...look, full: v }; save(); }))),
+    el('p', {}, 'Welcher Hintergrund?'), el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => { d.close(); openBack(null); } }, 'Farbe, Bild oder GIF für alle'));
+  openBox(d);
+}
+
+// Bilder vom Handy sind oft riesig, deshalb werden sie vor dem Hochladen verkleinert. GIF und WebP bleiben, wie sie sind.
+async function sendPic(f) {
+  if (!/^image\/(gif|webp)$/.test(f.type)) {
+    const u = URL.createObjectURL(f), img = new Image();
+    try { img.src = u; await img.decode(); } catch { throw Object.assign(new Error('Das Bild lässt sich nicht lesen.'), { known: true }); }
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = el('canvas', { width: Math.max(1, Math.round(img.naturalWidth * k)), height: Math.max(1, Math.round(img.naturalHeight * k)) });
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(u);
+    f = await new Promise((r) => c.toBlob(r, f.type === 'image/png' ? 'image/png' : 'image/jpeg', .88));
+  }
+  if (f.size > 20 * 1024 * 1024) throw Object.assign(new Error('Das GIF ist größer als 20 MB.'), { known: true });
+  const r = await fetch('/api/gifs', { method: 'POST', headers: { ...auth(), 'Content-Type': 'application/octet-stream' }, body: f }), j = await r.json();
+  if (!r.ok) throw Object.assign(new Error(j.error), { known: true });
+  return j.id;
+}
+// Hintergrund für ein Element oder, ohne Angabe, für alle Knöpfe des Layouts
+function openBack(it) {
+  const l = current(), was = (it ? it.bg : (l.look || {}).keys) || {}, d = $('sheet'), err = el('p', { role: 'status' }), body = el('div', { style: 'display:contents' }), types = el('div', { className: 'types', style: it ? 'grid-template-columns:1fr 1fr' : '' });
+  const p = { mode: 'none', a: '#d11a2a', b: '#000000', dir: 'br', media: '', fit: 'cover', dim: 25, ...was };
+  const MODES = [['none', it ? 'Wie alle' : 'Standard'], ['solid', 'Farbe'], ['grad', 'Verlauf'], ...(it ? [] : [['wall', 'Über alle']]), ['media', it ? 'Bild / GIF' : 'In jedem']];
+  let ids = null;
+  const sample = it ? (it.kind === 'key' ? el('div', { className: 'cell key sample' }, tile(it), el('b', {}, it.name)) : el('div', { className: 'cell sample' }, el('b', {}, WIDGETS[it.widget]))) : null;
+  if (sample && it.kind === 'key') sample.style.setProperty('--c', rgbOf(it.color).join(' '));
+  const all = (l.look || {}).keys;
+  const show = () => { if (sample) setBack(sample, p.mode === 'none' ? all : (p.mode === 'media' && !p.media) ? null : { ...p }, null, p.mode !== 'none'); };
+  const color = (k, t) => el('label', {}, t, el('input', { type: 'color', value: p[k], oninput: (e) => { p[k] = e.target.value; show(); } }));
+  const seg = (k, opts) => el('div', { className: 'types', style: `grid-template-columns:repeat(${opts.length},1fr)` }, ...opts.map(([v, t]) => el('button', { type: 'button', ariaPressed: String(p[k] === v), onclick: () => { p[k] = v; paint(); } }, t)));
+  const file = el('input', { type: 'file', accept: 'image/gif,image/webp,image/png,image/jpeg', hidden: true, onchange: async () => {
+    const f = file.files[0];
+    if (!f) return;
+    err.textContent = 'Wird hochgeladen …'; up.disabled = true;
+    try { p.media = await sendPic(f); ids = (await api('gifs')).ids; err.textContent = ''; paint(); } catch (e) { err.textContent = e.known ? e.message : 'Hochladen hat nicht geklappt.'; }
+    up.disabled = false; file.value = '';
+  } });
+  const up = el('button', { type: 'button', className: 'btn', onclick: () => file.click() }, 'Hochladen');
+  function paint() {
+    const pic = p.mode === 'media' || p.mode === 'wall';
+    types.replaceChildren(...MODES.map(([k, t]) => el('button', { type: 'button', ariaPressed: String(p.mode === k), onclick: () => { p.mode = k; err.textContent = ''; paint(); } }, t)));
+    up.hidden = !pic;
+    if (p.mode === 'none') body.replaceChildren(el('p', {}, it ? 'Nimmt den Hintergrund, der für alle Knöpfe gilt.' : 'Die normalen dunklen Knöpfe.'));
+    else if (p.mode === 'solid') body.replaceChildren(color('a', 'Farbe'));
+    else if (p.mode === 'grad') body.replaceChildren(el('div', { className: 'pair2' }, color('a', 'Von'), color('b', 'Nach')), seg('dir', [['br', '↘'], ['r', '→'], ['b', '↓'], ['bl', '↙']]));
+    else {
+      const pct = el('span', {}, p.dim + ' %');
+      const box = el('div', { className: 'gifs' }, ...(ids === null ? [el('p', {}, 'Lädt …')] : ids.length ? ids.map((id) => {
+        const img = el('img', { alt: '', draggable: false });
+        gif(id).then((u) => { img.src = u; }, () => {});
+        return el('div', {}, el('button', { type: 'button', ariaLabel: 'Dieses Bild nehmen', ariaPressed: String(id === p.media), onclick: () => { p.media = id; err.textContent = ''; const t = box.scrollTop; paint(); body.querySelector('.gifs').scrollTop = t; } }, img));
+      }) : [el('p', {}, 'Noch nichts hochgeladen.')]));
+      body.replaceChildren(el('p', {}, p.mode === 'wall' ? 'Ein Bild oder GIF zieht sich über alle Knöpfe.' : it ? 'Bild oder GIF hinter dem Symbol.' : 'Jeder Knopf zeigt dasselbe Bild oder GIF.'), box, seg('fit', [['cover', 'Füllen'], ['fill', 'Strecken']]),
+        el('label', {}, el('span', {}, 'Abdunkeln: ', pct), el('input', { type: 'range', min: 0, max: 70, step: 5, value: p.dim, oninput: (e) => { p.dim = +e.target.value; pct.textContent = p.dim + ' %'; show(); } })));
+    }
+    show();
+  }
+  const ok = el('button', { type: 'button', className: 'btn pri', onclick: () => {
+    if ((p.mode === 'media' || p.mode === 'wall') && !p.media) { err.textContent = 'Wähle ein Bild oder lade eins hoch.'; return; }
+    if (it) { if (p.mode === 'none') delete it.bg; else it.bg = p; } else l.look = { ...l.look, keys: p };
+    d.close(); sel = []; save();
+  } }, 'Speichern');
+  d.replaceChildren(el('header', {}, el('h1', { id: 'sheetTitle' }, it ? 'Hintergrund: ' + (it.name || WIDGETS[it.widget]) : 'Hintergrund aller Knöpfe'), el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => d.close() }, 'Abbrechen')),
+    ...(sample ? [sample] : []), types, body, file, el('div', { className: 'bar' }, err, up, ok));
+  paint(); openBox(d);
+  api('gifs').then((j) => { ids = j.ids; if (p.mode === 'media' || p.mode === 'wall') paint(); }, () => { err.textContent = 'Der PC antwortet nicht.'; });
+}
+
+async function openGifs() {
+  const d = $("sheet"), it = at(sel[0]), err = el("p", { role: "status" }), box = el("div", { className: "gifs" });
+  const choose = (id) => { it.media = id; d.close(); save(); };
+  const file = el("input", { type: "file", accept: "image/gif,image/webp,image/png,image/jpeg", hidden: true, onchange: async () => {
+    const f = file.files[0];
+    if (!f) return;
+    err.textContent = "Wird hochgeladen …"; up.disabled = true;
+    try {
+      choose(await sendPic(f));
+    } catch (e) { err.textContent = e.known ? e.message : "Hochladen hat nicht geklappt."; }
+    up.disabled = false; file.value = "";
+  } });
+  const up = el("button", { type: "button", className: "btn pri", onclick: () => file.click() }, "GIF hochladen");
+  async function list() {
+    const ids = (await api("gifs")).ids;
+    box.replaceChildren(...(ids.length ? ids.map((id) => {
+      const img = el("img", { alt: "", draggable: false });
+      gif(id).then((u) => { img.src = u; }, () => {});
+      return el("div", {}, el("button", { type: "button", ariaLabel: "Dieses GIF nehmen", ariaPressed: String(id === it.media), onclick: () => choose(id) }, img),
+        el("button", { type: "button", className: "btn", onclick: async () => { try { await api("gifs/delete", { id }); await list(); } catch (e) { err.textContent = e.known ? e.message : "Der PC antwortet nicht."; } } }, "Löschen"));
+    }) : [el("p", {}, "Noch keine GIFs hochgeladen.")]));
+  }
+  d.replaceChildren(el("header", {}, el("h1", { id: "sheetTitle" }, "GIF wählen"), el("button", { type: "button", className: "btn", style: "flex:none", onclick: () => d.close() }, "Abbrechen")), box, err, file, el("div", { className: "bar" }, up));
+  openBox(d);
+  try { await list(); } catch (e) { err.textContent = e.known ? e.message : "Der PC antwortet nicht."; }
+}
+function removeSel() {
+  const l = current(), it = at(sel[0]);
+  l.items = l.items.filter((x) => x !== it);
+  [0, 1, 2, 3].forEach((i) => { const u = (it.under || [])[i]; if (u) l.items.push({ ...u, span: "1", wspan: "1", slot: cellsOf(it, tallOf(l))[i], wide: cellsOf(it, wideOf(l))[i] }); });
+  sel = [];
+  return save();
+}
+async function save() {
+  layouts.forEach(fitAll);
+  let good = false;
+  busy = true; draw();
+  try { const j = await api("layouts", { rev, layouts }); rev = j.rev; layouts = j.layouts; layouts.forEach(fitAll); good = true; say("Gespeichert."); }
+  catch (e) { fail(e); try { await load(); } catch {} }
+  busy = false; draw();
+  return good;
+}
+function drawFoot() {
+  $("deck").classList.toggle("picking", edit && sel.length > 0);
+  const b = (t, f, pri) => el('button', { className: 'btn' + (pri ? ' pri' : ''), onclick: f }, t), f = $('foot');
+  if (!edit) {
+    const slim = hiddenBar() && isWide(), p = more(current()) ? profOf(current()) : null;
+    const s = (t, ic, go) => (slim ? el('button', { className: 'btn', ariaLabel: t, title: t, onclick: go }, icon(ic)) : b(t, go));
+    const prof = p && profBtn(p);
+    if (prof && slim) { prof.title = p.name; if (p.icon) prof.lastChild.remove(); else prof.lastChild.textContent = p.name.slice(0, 2); }
+    return f.replaceChildren(...(hiddenBar() && autoOn() && mode !== 'auto' ? [b('Auto', () => choose('auto'))] : []),
+      s('Bearbeiten', 'edit', () => { mode = current().id; if (!LOCAL) store.set('mode', mode); edit = true; sel = []; draw(); say(hint()); }), ...(prof ? [prof] : []), ...(LOCAL || asApp() ? [] : [s(document.fullscreenElement ? "Vollbild aus" : "Vollbild", 'full', fullscreen)]));
+  }
+  if (moving >= 0) return f.replaceChildren(b('Abbrechen', () => { moving = -1; sel = []; draw(); say(hint()); }));
+  const it = sel.length ? at(sel[0]) : null, wid = it && it.kind === 'widget';
+  f.style.flexWrap = 'wrap';
+  const sizeBtns = () => Object.entries(GIF_SIZES).filter(([k]) => k !== sizeOf(it)).map(([k, t]) => b("Größe " + t, () => resizeGif(k)));
+  if (wid && it.widget === "gif") {
+    const n = [b(it.media ? "Anderes GIF" : "GIF wählen", openGifs, true), ...sizeBtns(), b(it.show === "all" ? "Fläche füllen" : "Ganz zeigen", () => { it.show = it.show === "all" ? "fill" : "all"; save(); }), b("Verschieben", () => { moving = it[geo().pos]; draw(); say(hint()); }), b(it.under && it.under.some(Boolean) ? "Tasten zurückholen" : "Entfernen", removeSel)];
+    n.forEach((x) => { x.style.flexBasis = "40%"; });
+    return f.replaceChildren(...n);
+  }
+  if (sel.length === 2 || wid) return f.replaceChildren(...(wid && it.widget === 'clock' ? [b(it.secs ? '− Sekunden' : '+ Sekunden', () => { it.secs = !it.secs; save(); })] : []), ...Object.entries(WIDGETS).map(([k, n]) => { const x = b(n, () => setWidget(k), true); x.style.flexBasis = "30%"; return x; }), ...(wid ? [b("Hintergrund", () => openBack(it)), b("Verschieben", () => { moving = it[geo().pos]; draw(); say(hint()); }), b(it.under && it.under.some(Boolean) ? 'Tasten zurückholen' : 'Entfernen', removeSel)] : []));
+  if (it) {
+    const n = [b('Ändern', () => openSheet(it), true), b('Hintergrund', () => openBack(it)), ...sizeBtns(), b('Verschieben', () => { moving = it[geo().pos]; draw(); say(hint()); }), b('GIF statt Taste', () => addGif(sel[0])), b('Löschen', removeSel)];
+    n.forEach((x) => { x.style.flexBasis = "30%"; });
+    return f.replaceChildren(...n);
+  }
+  if (sel.length) return f.replaceChildren(b('Taste hinzufügen', () => openSheet(null), true), b('GIF hinzufügen', () => addGif(sel[0]), true));
+  f.replaceChildren(b('Knöpfe', openGrid), b('Fertig', () => { edit = false; if (autoOn()) setMode('auto'); draw(); if (mode === 'auto') sayAuto(); else say('Fertig.'); }, true));
+}
+
+async function openSheet(old) {
+  const slot = sel[0], home = current().id, a = old ? old.action : { type: 'app', id: '' };
+  const f = { type: a.type, id: a.id || '', label: a.label || '', steps: (a.steps || []).slice(), name: old ? old.name : '', color: old ? old.color : COLORS.Blau, icon: old ? old.icon : '', q: '', auto: !old, size: old ? sizeOf(old) : '1' };
+  if (!library) try { library = await api('library'); } catch (e) { return fail(e); }
+  const d = $('sheet'), err = el('p', { role: 'status', className: '' }), list = el('div', { className: 'list' });
+  const name = el('input', { type: 'text', value: f.name, maxLength: 24, oninput: () => { f.name = name.value; f.auto = false; } });
+  const search = el('input', { type: 'search', placeholder: 'Suchen', ariaLabel: 'Suchen', oninput: () => { f.q = search.value.toLowerCase(); fill(); } });
+  const url = el('input', { type: 'url', placeholder: 'https://', value: f.type === 'url' ? f.id : '', oninput: () => { f.id = url.value.trim(); fill(); } });
+  const urlBox = el('label', {}, 'Adresse', url), types = el('div', { className: 'types' }), cols = el('div', { className: 'cols', role: 'group', 'aria-label': 'Farbe' });
+  const sizes = el('div', { className: 'types' });
+  const sizeBox = el('div', { className: 'size', role: 'group', 'aria-label': 'Größe' }, el('span', {}, 'Größe (empfohlen: 1×1)'), sizes);
+  const same = (x, y) => x.type === y.type && x.id === y.id;
+  function options() {
+    if (f.type === 'url') return SITES.map(([label, id]) => ({ type: 'url', id, label }));
+    if (f.type === 'app') return library.apps.map((x) => ({ type: 'app', id: x.id, label: x.name }));
+    if (f.type === 'game') return library.games.map((x) => ({ type: 'game', id: x.id, label: x.name }));
+    if (f.type === 'folder') return Object.entries(FOLDERS).map(([id, label]) => ({ type: 'folder', id, label }));
+    if (f.type === 'cmd') return Object.entries(CMDS).map(([id, c]) => ({ type: 'cmd', id, label: c[0], short: c[2] }));
+    const out = f.steps.slice(), add = (x) => { if (!out.some((y) => same(x, y))) out.push(x); };
+    layouts.forEach((l) => l.items.forEach((it) => { if (it.kind === 'key' && it.action.type !== 'macro') add({ ...it.action, label: it.name }); }));
+    library.apps.forEach((x) => add({ type: 'app', id: x.id, label: x.name }));
+    return out;
+  }
+  function fill() {
+    const top = list.scrollTop, o = options().filter((x) => x.label.toLowerCase().includes(f.q));
+    list.replaceChildren(...(o.length ? o.map((x) => {
+      const n = f.type === 'macro' ? f.steps.findIndex((s) => same(s, x)) : -1, on = f.type === 'macro' ? n >= 0 : x.id === f.id;
+      return el('button', { type: 'button', ariaPressed: String(on), onclick: () => {
+        if (f.type === 'macro') { n >= 0 ? f.steps.splice(n, 1) : f.steps.push(x); }
+        else { f.id = x.id; f.label = x.label; if (f.type === 'url') url.value = x.id; if (f.auto) name.value = f.name = (x.short || x.label).slice(0, 24); }
+        fill();
+      } }, el('span', {}, x.label), on ? el('span', {}, f.type === 'macro' ? 'Schritt ' + (n + 1) : 'Gewählt') : null);
+    }) : [el('p', {}, 'Nichts gefunden.')]));
+    list.scrollTop = top;
+  }
+  function paint() {
+    sizes.replaceChildren(...Object.entries(GIF_SIZES).map(([k, t]) => el('button', { type: 'button', ariaPressed: String(k === f.size), onclick: () => { f.size = k; paint(); } }, t)));
+    types.replaceChildren(...Object.entries(TYPES).map(([k, n]) => el('button', { type: 'button', ariaPressed: String(k === f.type), onclick: () => { if (k !== f.type) { f.type = k; f.id = k === 'url' ? url.value.trim() : ''; f.icon = ''; f.q = search.value = ''; paint(); } } }, n)));
+    cols.replaceChildren(...Object.entries(COLORS).map(([n, c]) => { const x = el('button', { type: 'button', ariaLabel: n, ariaPressed: String(c === f.color), onclick: () => { f.color = c; paint(); } }); x.style.background = c; return x; }));
+    urlBox.hidden = f.type !== 'url'; search.hidden = !['app', 'game', 'macro'].includes(f.type);
+    fill();
+  }
+  const form = el('form', { noValidate: true, style: 'display:contents', onsubmit: (e) => {
+    e.preventDefault();
+    if (f.type === 'url' && f.id && !/^https?:\/\//i.test(f.id)) f.id = 'https://' + f.id;
+    const bad = !f.name.trim() ? 'Gib der Taste einen Namen.' : f.type === 'macro' ? (f.steps.length ? '' : 'Wähle mindestens einen Schritt.') : f.id ? '' : f.type === 'url' ? 'Gib eine Adresse ein.' : 'Wähle etwas aus der Liste.';
+    if (bad) { err.textContent = bad; return; }
+    const it = { span: "1", wspan: "1", ...(old && { slot: old.slot, wide: old.wide, span: old.span, wspan: old.wspan, under: old.under, ...(old.bg && { bg: old.bg }) }), [geo().pos]: slot, kind: "key", name: f.name.trim(), color: f.color, icon: f.icon || (f.type === 'cmd' ? CMDS[f.id][1] : TYPE_ICON[f.type]), action: f.type === 'macro' ? { type: 'macro', steps: f.steps } : { type: f.type, id: f.id, label: f.label || f.name } };
+    const l = layouts.find((x) => x.id === home); // Auto kann inzwischen umgeschaltet haben
+    const undo = l.items, was = mode;
+    l.items = undo.filter((x) => x !== old); l.items.push(it);
+    if (sizeOf(it) !== f.size) {
+      mode = home;
+      const fits = fitAll(l) && sizeGif(l, it, f.size);
+      mode = was;
+      if (!fits) { l.items = undo; err.textContent = 'Für ' + GIF_SIZES[f.size] + ' ist nicht genug Platz. Nimm zuerst etwas weg oder wähl eine kleinere Größe.'; return; }
+    }
+    d.close(); sel = []; save();
+  } }, el('header', {}, el('h1', { id: 'sheetTitle' }, old ? 'Taste ändern' : 'Neue Taste'), el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => d.close() }, 'Abbrechen')),
+  types, el('label', {}, 'Name', name), sizeBox, urlBox, search, list, cols, el('div', { className: 'bar' }, err, el('button', { className: 'btn pri' }, old ? 'Speichern' : 'Aufs Deck legen'), old ? null : el('button', { type: 'button', className: 'btn', onclick: () => { d.close(); addGif(slot); } }, 'Lieber ein GIF')));
+  d.replaceChildren(form); paint(); openBox(d);
+}
+
+// ---- Verbindung ----
+async function load() { const j = await api('layouts'); rev = j.rev; layouts = j.layouts; layouts.forEach(fitAll); if (mode !== 'auto' && !layouts.some((l) => l.id === mode)) mode = 'auto'; pinMode(); }
+let ticking = false, version = "";
+async function tick() {
+  if (ticking || document.hidden || (!token && !LOCAL)) return;
+  ticking = true;
+  try {
+    const s = await api('state'), was = state;
+    if (volWait && was) s.volume = was.volume;
+    state = s;
+    // Wurde am PC ein Layout für dieses Gerät gewählt oder gelöst, gilt das sofort.
+    if (!LOCAL && !edit && (store.get('own') || '') !== s.own) { store.set('own', s.own); mode = 'auto'; store.set('mode', mode); was && (was.why = ''); }
+    // Auto am PC an- oder ausgeschaltet: gilt sofort auf jedem Gerät.
+    if (!edit) {
+      const off = store.get('off') === '1', flip = was ? was.auto !== s.auto : !LOCAL && off === s.auto;
+      if (!LOCAL) store.set('off', s.auto ? '' : '1');
+      if (flip && s.auto) { setMode('auto'); if (was) was.why = ''; }
+      pinMode();
+      if (flip && layouts.length) { draw(); if (!s.auto) say('Auto ist aus. Du wechselst das Layout selbst.'); }
+    }
+    if (was && was.bar !== s.bar && !edit && layouts.length) draw();
+    if (version && version !== s.v && !edit && !$("sheet").open) return location.reload(); // neue Fassung am PC
+    version = version || s.v;
+    if (s.rev !== rev && !busy && !$('sheet').open) { await load(); sel = []; moving = -1; draw(); }
+    $('pc').textContent = s.pc; $("pc").className = ""; $("deck").classList.remove("lost");
+    if (!current() || shown !== current().id + rev) draw();
+    else live.forEach((f) => f(s));
+    if (drawnWide !== isWide()) relayout(); // falls das Drehen doch einmal unbemerkt blieb
+    if (mode === 'auto' && (!was || was.layout !== s.layout || was.why !== s.why)) { drawTabs(); sayAuto(); }
+  } catch (e) { if (!e.known) { $('pc').textContent = 'Keine Verbindung'; $("pc").className = "off"; $("deck").classList.add("lost"); } }
+  ticking = false;
+}
+function start() { $('pair').hidden = true; $('deck').hidden = false; tick(); follow(); }
+// Hält eine Anfrage offen, die der PC beantwortet, sobald Mikro, Sound oder Stream umschalten.
+let following = false;
+async function follow() {
+  if (following) return;
+  following = true;
+  while (token || LOCAL) {
+    if (document.hidden || !state || !state.sw) { await new Promise((r) => setTimeout(r, 300)); continue; }
+    try {
+      const r = await api('switches', { have: state.sw });
+      state.sw = r.sw;
+      if (!volWait) state.volume = r.sw.volume;
+      live.forEach((f) => f(state));
+    } catch (e) { await new Promise((r) => setTimeout(r, 1500)); }
+  }
+  following = false;
+}
+document.addEventListener('visibilitychange', tick);
+setInterval(tick, 1000);
+if (token && !LOCAL) store.set('token', token);
+if (token || LOCAL) start();
+else if (params.get('k')) { showPair('Koppeln …'); pair(params.get('k')); }
+else showPair();
+</script>
+</body>
+</html>

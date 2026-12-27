@@ -1,0 +1,431 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Pipes;
+using System.Net;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using D = System.Collections.Generic.Dictionary<string, object>;
+
+// Spricht mit der Discord-App auf diesem PC (Discord RPC über eine Named Pipe).
+// Der Nutzer legt dafür einmal eine eigene Discord-Anwendung an. Kennung und Anmeldung liegen
+// verschlüsselt (nur für dieses Windows-Konto lesbar) in discord.dat und verlassen den PC nur Richtung Discord.
+static class Discord
+{
+    class Reply { public readonly ManualResetEvent Done = new ManualResetEvent(false); public D Msg; }
+    class RpcError : Bad { public RpcError(string m) : base(m) { } }
+    class Dead : Exception { public Dead(string m) : base(m) { } } // Anmeldung gilt nicht mehr
+
+    static string PipeName { get { return Paths.Test == "" ? "discord-ipc-" : "handydeck-test-ipc-"; } }
+    static string TokenUrl { get { return Paths.Test == "" ? "https://discord.com/api/oauth2/token" : "http://localhost:8767/token/"; } }
+    const string Redirect = "http://localhost";
+    static readonly string[] Voice = { "rpc", "rpc.voice.read", "rpc.voice.write" }, Share = { "rpc.screenshare.read", "rpc.screenshare.write" };
+
+    static readonly object gate = new object(), writing = new object(), pressing = new object();
+    static readonly AutoResetEvent wake = new AutoResetEvent(false);
+    static readonly Dictionary<string, Reply> open = new Dictionary<string, Reply>();
+    static D saved;                      // id, secret, access, refresh, until
+    static NamedPipeClientStream pipe;
+    static volatile bool ask;            // Nutzer hat „Verbinden“ geklickt: Discord darf nachfragen
+    static volatile string status = "off", note = "", user = "";
+    static volatile int mute = -1, deaf = -1, share = -1; // 1 = ja, 0 = nein, -1 = unbekannt
+    static volatile bool canShare;
+
+    static string FileName { get { return Path.Combine(Paths.Data, "discord.dat"); } }
+
+    public static void Start()
+    {
+        try { if (File.Exists(FileName)) saved = Config.Parse(Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(FileName), null, DataProtectionScope.CurrentUser))); }
+        catch (Exception e) { Log.Write("Discord-Anmeldung nicht lesbar: " + e.Message); }
+        var t = new Thread(Loop);
+        t.IsBackground = true;
+        t.Start();
+    }
+
+    static void Store()
+    {
+        lock (gate)
+        {
+            if (saved == null) { File.Delete(FileName); return; }
+            File.WriteAllBytes(FileName, ProtectedData.Protect(Encoding.UTF8.GetBytes(Config.Json(saved)), null, DataProtectionScope.CurrentUser));
+        }
+    }
+
+    // ---- Für die PC-Seite ----
+    public static D Info() { return J.New("status", status, "note", note, "user", user, "share", canShare, "known", saved != null); }
+
+    public static void Setup(D b)
+    {
+        if (J.S(b, "invite") == "True") { System.Diagnostics.Process.Start("https://discord.gg/7M2S966R8e"); return; }
+        if (J.S(b, "portal") == "True") { System.Diagnostics.Process.Start("https://discord.com/developers/applications"); return; }
+        if (J.S(b, "off") == "True") { lock (gate) saved = null; Store(); ask = false; status = "off"; note = ""; Drop(); wake.Set(); return; }
+        string id = J.S(b, "id").Trim(), secret = J.S(b, "secret").Trim();
+        if (id != "" || secret != "")
+        {
+            if (!Regex.IsMatch(id, @"^\d{15,22}$")) throw new Bad("Die Client-ID ist eine lange Zahl. Kopier sie nochmal aus Discord.");
+            if (!Regex.IsMatch(secret, @"^[\w\-]{20,100}$")) throw new Bad("Das Client Secret sieht nicht richtig aus. Kopier es nochmal aus Discord.");
+            lock (gate) saved = J.New("id", id, "secret", secret);
+            Store();
+        }
+        else if (saved == null) throw new Bad("Trag zuerst Client-ID und Client Secret ein.");
+        ask = true; status = "wait"; note = "";
+        Drop(); wake.Set();
+    }
+
+    // ---- Zustand und Tasten ----
+    // 1 = an, 0 = aus, -1 = unbekannt
+    public static int Mic { get { return mute < 0 ? -1 : mute == 1 || deaf == 1 ? 0 : 1; } }
+    public static int Sound { get { return deaf < 0 ? -1 : 1 - deaf; } }
+    public static int Stream { get { return share; } }
+
+    public static string Press(string what)
+    {
+        if (what == "dcstream") return Show("toggle", "", false);
+        lock (pressing)
+        {
+            NeedOn();
+            if (what == "dcmic")
+            {
+                bool on = Mic != 1;
+                // Wer in Discord nichts hört, ist auch stumm. Mikro an hebt deshalb beides auf.
+                TakeVoice(Ask("SET_VOICE_SETTINGS", on && deaf == 1 ? J.New("mute", false, "deaf", false) : J.New("mute", !on), null, 6000));
+                return Mic == 1 ? "Discord-Mikro ist an" : "Discord-Mikro ist aus";
+            }
+            if (what == "dcsound")
+            {
+                TakeVoice(Ask("SET_VOICE_SETTINGS", J.New("deaf", Sound == 1), null, 6000));
+                return Sound == 1 ? "Discord-Sound ist an" : "Discord-Sound ist aus";
+            }
+            throw new Bad("Unbekannter Befehl.");
+        }
+    }
+
+    static void NeedOn()
+    {
+        if (status != "on") throw new Bad(status == "closed" ? "Discord ist am PC nicht geöffnet." : "Discord ist noch nicht verbunden. Das geht am PC in Handy-Deck unter „Discord“.");
+    }
+
+    static void NeedCall()
+    {
+        NeedOn();
+        if (!canShare) throw new Bad("Discord erlaubt das Streamen über Handy-Deck gerade nicht.");
+        if (Ask("GET_SELECTED_VOICE_CHANNEL", new D(), null, 6000) == null) throw new Bad("Geh in Discord zuerst in einen Sprachkanal.");
+    }
+
+    // ---- Bildschirm streamen ----
+    static readonly object sharing = new object(); // eigene Sperre, damit Mikro und Sound beim Starten weiter gehen
+    static List<Source> shown = new List<Source>(); // zuletzt gezeigt, nur das darf ein Gerät ansehen oder streamen
+
+    public static D Choices()
+    {
+        NeedCall();
+        List<Source> w = Sources.Windows(), s = Sources.Screens(), d = Sources.Devices();
+        var all = new List<Source>(w); all.AddRange(s); all.AddRange(d);
+        shown = all;
+        Converter<Source, object> row = delegate(Source x) { return J.New("key", x.Key, "name", x.Name, "title", x.Title, "game", x.Game); };
+        return J.New("active", share == 1, "apps", w.ConvertAll(row), "screens", s.ConvertAll(row), "devices", d.ConvertAll(row));
+    }
+
+    static Source Known(string key) { return shown.Find(delegate(Source x) { return x.Key == key; }); }
+    public static Blob Icon(string key) { var s = Known(key); return s == null || string.IsNullOrEmpty(s.File) ? null : Icons.ForFile(s.File); }
+    public static Blob Picture(string key) { var s = Known(key); return s == null || s.Key[0] == 'd' ? null : Sources.Picture(s); }
+
+    static bool Started() { return share == 1; }
+    static bool WaitStart(int ms) { for (int i = 0; i < ms && share != 1; i += 100) Thread.Sleep(100); return share == 1; }
+
+    // how: toggle = Discord entscheidet, one = diese Quelle, pick = Auswahl am PC, stop = beenden
+    public static string Show(string how, string key, bool swap)
+    {
+        lock (sharing)
+        {
+            NeedOn();
+            if (share == 1)
+            {
+                bool start = how == "one" || how == "pick";
+                if (start && !swap) throw new Bad("Du streamst schon. Beende zuerst den laufenden Stream.");
+                if (how == "one") Check(key); // erst prüfen, dann den laufenden Stream beenden
+                Ask("TOGGLE_SCREENSHARE", new D(), null, 10000);
+                for (int i = 0; i < 30 && share == 1; i++) Thread.Sleep(100);
+                if (!start) return "Stream beendet";
+                if (share == 1) throw new Bad("Discord hat den laufenden Stream nicht beendet. Versuch es nochmal.");
+                Thread.Sleep(600); // Discord räumt den alten Stream noch auf
+                try { return Begin(how, key); }
+                catch (Bad e) { throw new Bad("Der alte Stream ist beendet. " + e.Message); }
+            }
+            if (how == "stop") return "Es läuft kein Stream";
+            return Begin(how, key);
+        }
+    }
+
+    static string Begin(string how, string key)
+    {
+        NeedCall();
+        if (how == "one") return One(key);
+            if (!Picker.Open) Ask("TOGGLE_SCREENSHARE", new D(), null, 10000);
+            // Erkennt Discord ein Spiel, streamt es sofort. Sonst fragt es nach dem Bildschirm, dann muss sein Fenster nach vorne.
+            if (WaitStart(1500)) return "Stream läuft";
+            Actions.ShowDiscord();
+            return "Wähl am PC in Discord aus, was du zeigen willst";
+    }
+
+    static Source Check(string key)
+    {
+        var s = Known(key);
+        if (s == null) throw new Bad("Diese Auswahl ist veraltet. Öffne sie nochmal.");
+        int kind = key[0] == 'w' ? 0 : key[0] == 's' ? 1 : 2;
+        if (kind == 0)
+        {
+            var now = Sources.Windows().Find(delegate(Source x) { return x.Key == key && x.Pid == s.Pid; });
+            if (now == null) throw new Bad("Dieses Fenster ist nicht mehr offen.");
+            s = now; // der Titel kann sich geändert haben
+        }
+        return s;
+    }
+
+    static string One(string key)
+    {
+        var s = Check(key);
+        int kind = key[0] == 'w' ? 0 : key[0] == 's' ? 1 : 2;
+        if (s.Game)
+        {
+            Ask("TOGGLE_SCREENSHARE", J.New("pid", s.Pid), null, 10000);
+            if (WaitStart(3000)) return s.Name + " wird gestreamt";
+        }
+        IntPtr front = Picker.GetForegroundWindow();
+        if (!Picker.Open)
+        {
+            Ask("TOGGLE_SCREENSHARE", new D(), null, 10000);
+            for (int i = 0; i < 25 && share != 1 && !Picker.Open; i++) Thread.Sleep(100);
+            if (share == 1)
+            {
+                // Discord hat von allein ein Spiel genommen. Gezeigt wird nur, was angetippt wurde.
+                if (s.Game) return "Stream läuft";
+                Ask("TOGGLE_SCREENSHARE", new D(), null, 10000);
+                throw new Bad("Discord nimmt gerade von allein dein Spiel. Ich habe das wieder beendet. Tipp das Spiel selbst an oder wähl es in Discord am PC.");
+            }
+        }
+        Actions.ShowDiscord();
+        if (Picker.Wait(3000) && Picker.Choose(kind, s, Started))
+        {
+            if (front != IntPtr.Zero) try { Native.Focus(front); } catch { } // zurück zu dem, was vorher vorne war
+            return s.Name + " wird gestreamt";
+        }
+        throw new Bad("Das hat in Discord nicht geklappt. Klick am PC in Discord auf „" + s.Name + "“.");
+    }
+
+    static void TakeVoice(D v)
+    {
+        if (v == null) return;
+        if (v.ContainsKey("deaf")) deaf = J.S(v, "deaf") == "True" ? 1 : 0;
+        if (v.ContainsKey("mute")) mute = J.S(v, "mute") == "True" ? 1 : 0;
+    }
+
+    // ---- Verbindung ----
+    static void Loop()
+    {
+        while (true)
+        {
+            D s; lock (gate) s = saved;
+            if (s == null) { wake.WaitOne(); continue; }
+            try { Session(); }
+            catch (Exception e)
+            {
+                if (saved != null && status != "login")
+                {
+                    if (!(e is Bad)) Log.Write("Discord: " + e.Message);
+                    if (status != "closed") { status = "error"; note = e is Bad ? e.Message : "Die Verbindung zu Discord hat nicht geklappt."; }
+                }
+            }
+            Drop();
+            if (saved == null) { status = "off"; note = ""; }
+            // Ohne Anmeldung wird erst nach einem Klick auf „Verbinden“ weitergemacht.
+            wake.WaitOne(status == "login" ? Timeout.Infinite : 5000);
+        }
+    }
+
+    static void Drop()
+    {
+        mute = deaf = share = -1; canShare = false;
+        var p = pipe; pipe = null;
+        if (p != null) try { p.Dispose(); } catch { }
+        lock (open) { foreach (var r in open.Values) r.Done.Set(); open.Clear(); }
+    }
+
+    static NamedPipeClientStream Connect()
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            var p = new NamedPipeClientStream(".", PipeName + i, PipeDirection.InOut, PipeOptions.Asynchronous);
+            try { p.Connect(50); return p; } catch (TimeoutException) { p.Dispose(); } catch (IOException) { p.Dispose(); } catch (UnauthorizedAccessException) { p.Dispose(); }
+        }
+        return null;
+    }
+
+    static void Session()
+    {
+        D s; lock (gate) s = saved;
+        bool mayAsk = ask;
+        var p = Connect();
+        if (p == null) { status = "closed"; note = ""; throw new Bad("Discord ist nicht geöffnet."); }
+        status = "wait"; note = "";
+        pipe = p;
+        var ended = new ManualResetEvent(false);
+        var ready = new Reply();
+        lock (open) open["READY"] = ready;
+        string[] closed = { "" };
+        var t = new Thread(delegate() { try { Read(p, closed); } catch { } if (pipe == p) Drop(); ready.Done.Set(); ended.Set(); });
+        t.IsBackground = true; t.Start();
+        Write(p, 0, J.New("v", 1, "client_id", J.S(s, "id")));
+        if (!ready.Done.WaitOne(10000) || ready.Msg == null) throw new Bad(closed[0] != "" ? "Discord sagt: " + closed[0] : "Discord antwortet nicht.");
+
+        if (!SignIn(s, mayAsk))
+        {
+            status = "login"; note = "Klick auf „Verbinden“ und bestätige danach das Fenster in Discord.";
+            return;
+        }
+        ask = false;
+        Ask("SUBSCRIBE", new D(), "VOICE_SETTINGS_UPDATE", 8000);
+        TakeVoice(Ask("GET_VOICE_SETTINGS", new D(), null, 8000));
+        try { Ask("SUBSCRIBE", new D(), "SCREENSHARE_STATE_UPDATE", 8000); canShare = true; if (share < 0) share = 0; }
+        catch (Bad e) { Log.Write("Discord, Streamen: " + e.Message); }
+        status = "on"; note = "";
+        ended.WaitOne();
+        if (status == "on") { status = "wait"; }
+    }
+
+    // Meldet sich an, wenn möglich ohne Nachfrage. false: der Nutzer muss erst zustimmen.
+    static bool SignIn(D s, bool mayAsk)
+    {
+        if (J.S(s, "access") != "")
+        {
+            try
+            {
+                long until; long.TryParse(J.S(s, "until"), out until);
+                if (until < Now() + 300) Refresh(s);
+                try { Hello(s); }
+                catch (RpcError) { Refresh(s); Hello(s); }
+                return true;
+            }
+            catch (Dead) { }
+            catch (RpcError) { }
+            s.Remove("access"); s.Remove("refresh"); Store();
+        }
+        if (!mayAsk) return false;
+        ask = false;
+        status = "ask"; note = "Bestätige jetzt das Fenster, das in Discord aufgegangen ist.";
+        Actions.ShowDiscord();
+        D r;
+        try { r = Authorize(s, true); }
+        catch (RpcError e)
+        {
+            if (e.Message.IndexOf("scope", StringComparison.OrdinalIgnoreCase) < 0) { status = "login"; note = "Discord hat nicht zugestimmt: " + e.Message; throw; }
+            r = Authorize(s, false); // ohne Streamen
+        }
+        try { Token(s, "grant_type=authorization_code&redirect_uri=" + Uri.EscapeDataString(Redirect) + "&code=" + Uri.EscapeDataString(J.S(r, "code"))); }
+        catch (Dead e) { status = "login"; note = "Discord hat die Anmeldung abgelehnt (" + e.Message + "). Prüfe Client Secret und Redirect, dann klick nochmal auf „Verbinden“."; throw; }
+        Hello(s);
+        return true;
+    }
+
+    static D Authorize(D s, bool withShare)
+    {
+        var scopes = new List<object>(Voice);
+        if (withShare) scopes.AddRange(Share);
+        return Ask("AUTHORIZE", J.New("client_id", J.S(s, "id"), "scopes", scopes.ToArray()), null, 180000);
+    }
+
+    static void Hello(D s)
+    {
+        var r = Ask("AUTHENTICATE", J.New("access_token", J.S(s, "access")), null, 15000);
+        var u = J.O(r, "user");
+        user = J.S(u, "global_name") != "" ? J.S(u, "global_name") : J.S(u, "username");
+    }
+
+    static long Now() { return (long)(DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalSeconds; }
+    static void Refresh(D s)
+    {
+        if (J.S(s, "refresh") == "") throw new Dead("abgelaufen");
+        Token(s, "grant_type=refresh_token&refresh_token=" + Uri.EscapeDataString(J.S(s, "refresh")));
+    }
+
+    static void Token(D s, string form)
+    {
+        ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; // TLS 1.2
+        var q = (HttpWebRequest)WebRequest.Create(TokenUrl);
+        q.Method = "POST"; q.ContentType = "application/x-www-form-urlencoded"; q.UserAgent = "Handy-Deck"; q.Timeout = 15000;
+        var body = Encoding.UTF8.GetBytes(form + "&client_id=" + J.S(s, "id") + "&client_secret=" + Uri.EscapeDataString(J.S(s, "secret")));
+        string text;
+        try
+        {
+            using (var o = q.GetRequestStream()) o.Write(body, 0, body.Length);
+            using (var a = q.GetResponse()) using (var r = new StreamReader(a.GetResponseStream())) text = r.ReadToEnd();
+        }
+        catch (WebException e)
+        {
+            var a = e.Response as HttpWebResponse;
+            if (a != null && ((int)a.StatusCode == 400 || (int)a.StatusCode == 401))
+                using (var r = new StreamReader(a.GetResponseStream())) { var err = Config.Parse(r.ReadToEnd()); throw new Dead(J.S(err, "error") != "" ? J.S(err, "error") : "Fehler " + (int)a.StatusCode); }
+            throw new Bad("Discord ist im Internet gerade nicht erreichbar.");
+        }
+        var j = Config.Parse(text);
+        if (J.S(j, "access_token") == "") throw new Dead("keine Antwort");
+        s["access"] = J.S(j, "access_token"); s["refresh"] = J.S(j, "refresh_token"); s["until"] = "" + (Now() + J.I(j, "expires_in"));
+        lock (gate) if (saved != s) return; // inzwischen getrennt oder neu eingerichtet
+        Store();
+    }
+
+    // ---- Nachrichten: 4 Byte Art, 4 Byte Länge, dann JSON ----
+    static void Write(Stream p, int op, D d)
+    {
+        var b = Encoding.UTF8.GetBytes(Config.Json(d));
+        var m = new byte[8 + b.Length];
+        BitConverter.GetBytes(op).CopyTo(m, 0); BitConverter.GetBytes(b.Length).CopyTo(m, 4); b.CopyTo(m, 8);
+        lock (writing) { p.Write(m, 0, m.Length); p.Flush(); }
+    }
+
+    static byte[] Take(Stream p, int n)
+    {
+        var b = new byte[n];
+        for (int i = 0; i < n;) { int k = p.Read(b, i, n - i); if (k <= 0) throw new EndOfStreamException(); i += k; }
+        return b;
+    }
+
+    static void Read(Stream p, string[] closed)
+    {
+        while (true)
+        {
+            var h = Take(p, 8);
+            int op = BitConverter.ToInt32(h, 0), len = BitConverter.ToInt32(h, 4);
+            if (len < 0 || len > 16 << 20) return;
+            var m = Config.Parse(Encoding.UTF8.GetString(Take(p, len))) ?? new D();
+            if (op == 2) { closed[0] = J.S(m, "message"); return; }
+            if (op == 3) { Write(p, 4, m); continue; }
+            string evt = J.S(m, "evt"), key = J.S(m, "nonce");
+            if (key == "" && evt == "READY") key = "READY";
+            Reply r = null;
+            lock (open) if (key != "" && open.TryGetValue(key, out r)) open.Remove(key);
+            if (r != null) { r.Msg = m; r.Done.Set(); }
+            else if (evt == "VOICE_SETTINGS_UPDATE") TakeVoice(J.O(m, "data"));
+            else if (evt == "SCREENSHARE_STATE_UPDATE") share = J.S(J.O(m, "data"), "active") == "True" ? 1 : 0;
+        }
+    }
+
+    static D Ask(string cmd, D args, string evt, int ms)
+    {
+        var p = pipe;
+        if (p == null) throw new Bad("Discord ist nicht verbunden.");
+        string nonce = Guid.NewGuid().ToString();
+        var r = new Reply();
+        lock (open) open[nonce] = r;
+        var m = J.New("cmd", cmd, "nonce", nonce, "args", args);
+        if (evt != null) m["evt"] = evt;
+        try { Write(p, 1, m); } catch (Exception) { throw new Bad("Discord ist nicht verbunden."); }
+        bool ok = r.Done.WaitOne(ms);
+        lock (open) open.Remove(nonce);
+        if (!ok || r.Msg == null) throw new Bad(ok ? "Discord hat die Verbindung beendet." : "Discord antwortet nicht.");
+        if (J.S(r.Msg, "evt") == "ERROR") throw new RpcError(J.S(J.O(r.Msg, "data"), "message"));
+        return J.O(r.Msg, "data");
+    }
+}

@@ -1,0 +1,456 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
+using System.Windows.Forms;
+using D = System.Collections.Generic.Dictionary<string, object>;
+
+static class Actions
+{
+    static void Open(string file, string args, string dir)
+    {
+        using (Process.Start(new ProcessStartInfo(file, args ?? "") { UseShellExecute = true, WorkingDirectory = dir ?? "" })) { }
+    }
+
+    static bool FocusRunning(string process)
+    {
+        if (string.IsNullOrEmpty(process)) return false;
+        foreach (var p in Process.GetProcessesByName(process))
+            using (p) if (p.MainWindowHandle != IntPtr.Zero) { Native.Focus(p.MainWindowHandle); return true; }
+        return false;
+    }
+
+    public static void ShowDiscord() 
+    {
+        if (Paths.Test != "") return;
+        try { if (!FocusRunning("Discord")) Open("discord://", null, null); } catch { } // steckt es neben der Uhr, holt der Link es hervor
+    }
+
+    public static string Run(D a, string name)
+    {
+        string id = J.S(a, "id");
+        switch (J.S(a, "type"))
+        {
+            case "app":
+                App app;
+                if (!Library.Apps.TryGetValue(id, out app)) throw new Bad(name + " ist am PC nicht mehr installiert.");
+                if (FocusRunning(app.Process)) return name + " in den Vordergrund geholt";
+                Open(app.File, app.Args, id.StartsWith("own:") ? Path.GetDirectoryName(app.File) : null);
+                return name + " gestartet";
+            case "game":
+                var g = Library.Games.Find(delegate(Game x) { return x.Id == id; });
+                if (g == null) throw new Bad(name + " ist am PC nicht mehr installiert.");
+                Open(g.Launch, null, null);
+                return name + " wird gestartet";
+            case "url": Open(id, null, null); return name + " geöffnet";
+            case "folder": Open(Folder(id), null, null); return name + " geöffnet";
+            case "macro":
+                int ok = 0, all = 0;
+                foreach (D s in J.A(a, "steps"))
+                {
+                    all++;
+                    try { Run(s, J.S(s, "label")); ok++; Thread.Sleep(400); } catch (Exception e) { Log.Write("Ablauf " + name + ": " + e.Message); }
+                }
+                return name + ": " + ok + " von " + all + " Schritten ausgeführt";
+            case "cmd": return Cmd(id);
+        }
+        throw new Bad("Diese Taste hat keine Aktion.");
+    }
+
+    static string Folder(string id)
+    {
+        if (id == "downloads") return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+        return Environment.GetFolderPath(id == "docs" ? Environment.SpecialFolder.MyDocuments : id == "pictures" ? Environment.SpecialFolder.MyPictures : id == "videos" ? Environment.SpecialFolder.MyVideos : Environment.SpecialFolder.DesktopDirectory);
+    }
+
+    public static string Cmd(string id)
+    {
+        switch (id)
+        {
+            case "lock": Native.LockWorkStation(); return "PC gesperrt";
+            case "mic":
+                int m = Audio.ToggleMute(1);
+                if (m < 0) throw new Bad("Kein Mikrofon gefunden.");
+                return m == 1 ? "Mikrofon ist aus" : "Mikrofon ist an";
+            case "prev": Native.Tap(0xB1); return "Voriger Titel";
+            case "play": Native.Tap(0xB3); return "Wiedergabe umgeschaltet";
+            case "next": Native.Tap(0xB0); return "Nächster Titel";
+            case "volup": return "Lautstärke " + Audio.ChangeVolume(5) + " %";
+            case "voldown": return "Lautstärke " + Audio.ChangeVolume(-5) + " %";
+            case "volmute": { int v = Audio.ToggleMute(0); if (v < 0) throw new Bad("Kein Lautsprecher gefunden."); return v == 1 ? "Sound ist aus" : "Sound ist an"; }
+            case "dcmic": case "dcsound": case "dcstream": return Discord.Press(id);
+            case "lastgame":
+                var g = Config.LastGame();
+                if (g == null) throw new Bad("Es wurde noch kein Spiel erkannt.");
+                Open(J.S(g, "launch"), null, null);
+                return J.S(g, "name") + " wird gestartet";
+            case "closegame":
+                int pid = Watcher.Now.GamePid;
+                if (pid == 0) throw new Bad("Es läuft kein erkanntes Spiel.");
+                using (var p = Process.GetProcessById(pid)) p.CloseMainWindow(); // höflich schließen, nie hart beenden
+                return "Spiel wird geschlossen";
+        }
+        throw new Bad("Unbekannter Befehl.");
+    }
+}
+
+static class Program
+{
+    static int Port { get { return Paths.Port; } }
+    const string Letters = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    static string code = NewCode();
+    static int misses;
+    static DateTime pageSeen = DateTime.MinValue;
+    static readonly object pairGate = new object();
+
+    static string NewCode()
+    {
+        var b = new byte[8]; var sb = new StringBuilder();
+        using (var r = RandomNumberGenerator.Create()) r.GetBytes(b);
+        foreach (var x in b) sb.Append(Letters[x % Letters.Length]);
+        return sb.ToString();
+    }
+
+    static string LanIp()
+    {
+        try
+        {
+            // Verbindet nur lokal, sendet nichts: so nennt Windows die Adresse im Heimnetz.
+            using (var s = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp)) { s.Connect("192.0.2.1", 9); return ((IPEndPoint)s.LocalEndPoint).Address.ToString(); }
+        }
+        catch { return "127.0.0.1"; }
+    }
+
+    static DeckWindow window;
+    static Control ui;
+    static string Page { get { return "http://localhost:" + Port + "/pc"; } }
+    static void OpenBrowser() { try { Process.Start(Page); } catch { } }
+
+    static void OpenPage()
+    {
+        if (window == null || window.IsDisposed) { window = new DeckWindow(Page, OpenBrowser); window.Show(); }
+        if (window.WindowState == FormWindowState.Minimized) window.WindowState = FormWindowState.Normal;
+        window.Activate();
+        Native.Focus(window.Handle);
+    }
+
+    // Wartet auf Zeichen anderer Prozesse: Fenster zeigen (zweiter Start) oder beenden (Setup).
+    static void Listen(string what, Action act)
+    {
+        var t = new Thread(delegate() { using (var s = Paths.Signal(what)) while (true) { s.WaitOne(); ui.BeginInvoke(act); } });
+        t.IsBackground = true;
+        t.Start();
+    }
+
+    // Web-Dateien stecken in der EXE. Liegt ein Ordner web daneben, gilt der (zum Entwickeln).
+    static readonly string webDir = Path.Combine(Path.GetDirectoryName(Paths.Exe), "web");
+    static byte[] Web(string f)
+    {
+        string p = Path.Combine(webDir, f);
+        if (File.Exists(p)) return File.ReadAllBytes(p);
+        using (var s = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream(f)) using (var m = new MemoryStream()) { s.CopyTo(m); return m.ToArray(); }
+    }
+    // Holt die passende Größe aus der Symboldatei, statt eine große zu verkleinern.
+    public static Icon Symbol(Size n) { using (var s = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("icon.ico")) return new Icon(s, n); }
+    static string WebVersion() { string p = Path.Combine(webDir, "app.html"); return File.GetLastWriteTimeUtc(File.Exists(p) ? p : Paths.Exe).Ticks.ToString(); }
+
+    [STAThread]
+    static void Main(string[] args)
+    {
+        bool quiet = Array.IndexOf(args, "--no-open") >= 0, first;
+        Paths.Init(args);
+        Application.EnableVisualStyles();
+        if (Array.IndexOf(args, "--uninstall") >= 0) { Uninstall.Run(Array.IndexOf(args, "--silent") >= 0); return; }
+        using (new Mutex(true, "HandyDeckPrototyp" + Port, out first))
+        {
+            if (!first) { if (!quiet) { Native.AllowSetForegroundWindow(-1); using (var s = Paths.Signal("Show")) s.Set(); } return; }
+            TcpListener l;
+            try
+            {
+                Directory.CreateDirectory(Paths.Data);
+                Library.Scan();
+                Config.Load();
+                l = new TcpListener(Paths.Test == "" ? IPAddress.Any : IPAddress.Loopback, Port);
+                l.Start();
+            }
+            catch (Exception e) { Log.Write("Start: " + e); MessageBox.Show("Handy-Deck konnte nicht starten:\n" + e.Message, "Handy-Deck"); return; }
+            int w, io; ThreadPool.GetMinThreads(out w, out io); ThreadPool.SetMinThreads(Math.Max(w, 32), io); // wartende Geräte sollen niemanden aufhalten
+            Watcher.Start();
+            Discord.Start();
+            var t = new Thread(delegate()
+            {
+                while (true)
+                {
+                    try { var c = l.AcceptTcpClient(); ThreadPool.QueueUserWorkItem(delegate { Serve(c); }); }
+                    catch (Exception e) { Log.Write("Netz: " + e.Message); Thread.Sleep(200); }
+                }
+            });
+            t.IsBackground = true;
+            t.Start();
+            ui = new Control();
+            ui.CreateControl();
+            var h = ui.Handle;
+            Listen("Show", OpenPage);
+            Listen("Quit", delegate { Application.Exit(); });
+            if (!quiet) OpenPage();
+
+            var menu = new ContextMenu();
+            menu.MenuItems.Add("Handy-Deck öffnen", delegate { OpenPage(); });
+            var auto = menu.MenuItems.Add("Mit Windows starten", delegate { Paths.Autostart = !Paths.Autostart; });
+            menu.Popup += delegate { auto.Checked = Paths.Autostart; };
+            menu.MenuItems.Add("Beenden", delegate { Application.Exit(); });
+            using (var icon = new NotifyIcon { Icon = Program.Symbol(SystemInformation.SmallIconSize), Text = Paths.Name, Visible = true, ContextMenu = menu })
+            {
+                icon.DoubleClick += delegate { OpenPage(); };
+                Application.Run();
+                icon.Visible = false;
+            }
+            Watcher.Stop();
+        }
+    }
+
+    static bool Private(IPAddress ip)
+    {
+        if (IPAddress.IsLoopback(ip)) return true;
+        var b = ip.GetAddressBytes();
+        return b.Length == 4 && (b[0] == 10 || b[0] == 192 && b[1] == 168 || b[0] == 172 && b[1] >= 16 && b[1] < 32 || b[0] == 169 && b[1] == 254);
+    }
+
+    static void Serve(TcpClient c)
+    {
+        using (c)
+        {
+            try
+            {
+                c.ReceiveTimeout = c.SendTimeout = 5000;
+                var ip = ((IPEndPoint)c.Client.RemoteEndPoint).Address;
+                if (!Private(ip)) return; // nur Heimnetz
+                var s = c.GetStream();
+                var head = new MemoryStream();
+                int x, tail = 0;
+                var one = new BufferedStream(s, 4096);
+                while (tail < 4)
+                {
+                    x = one.ReadByte();
+                    if (x < 0 || head.Length > 16384) return;
+                    head.WriteByte((byte)x);
+                    tail = x == (tail % 2 == 0 ? 13 : 10) ? tail + 1 : x == 13 ? 1 : 0;
+                }
+                var lines = Encoding.ASCII.GetString(head.ToArray()).Split(new[] { "\r\n" }, StringSplitOptions.None);
+                var rl = lines[0].Split(' ');
+                if (rl.Length < 3) return;
+                var h = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                for (int i = 1; i < lines.Length; i++) { int p = lines[i].IndexOf(':'); if (p > 0) h[lines[i].Substring(0, p)] = lines[i].Substring(p + 1).Trim(); }
+                string v; int len = 0;
+                if (h.TryGetValue("Content-Length", out v)) int.TryParse(v, out len);
+                string path = rl[1].Split('?')[0];
+                bool loop = IPAddress.IsLoopback(ip);
+                // Große Dateien nur von gekoppelten Handys annehmen.
+                if (len < 0 || len > (path == "/api/gifs" && Allowed(h, loop) ? Gifs.MaxBytes : 262144)) { Send(s, 413, "text/plain", "zu groß"); return; }
+                var body = new byte[len];
+                for (int n = 0; n < len; ) { int r = one.Read(body, n, len - n); if (r <= 0) return; n += r; }
+                Route(s, rl[0], path, h, loop, body);
+            }
+            catch (IOException) { }
+            catch (Exception e) { Log.Write("Anfrage: " + e); }
+        }
+    }
+
+    static void Send(Stream s, int status, string type, string text) { Send(s, status, type + "; charset=utf-8", Encoding.UTF8.GetBytes(text)); }
+
+    static void Send(Stream s, int status, string type, byte[] b)
+    {
+        var h = Encoding.ASCII.GetBytes("HTTP/1.1 " + status + " X\r\nContent-Type: " + type + "\r\nContent-Length: " + b.Length +
+            "\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: SAMEORIGIN\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n");
+        s.Write(h, 0, h.Length); s.Write(b, 0, b.Length); s.Flush();
+    }
+
+    static string Head(Dictionary<string, string> h, string k) { string v; return h.TryGetValue(k, out v) ? v : ""; }
+
+    static bool Here(Dictionary<string, string> h, bool loop) { string host = Head(h, "Host"); return loop && (host == "localhost:" + Port || host == "127.0.0.1:" + Port); }
+    // Fremde Webseiten können den Kopf X-Deck nicht setzen.
+    static bool Local(Dictionary<string, string> h, bool loop) { return Here(h, loop) && Head(h, "X-Deck") == "local"; }
+    static bool Allowed(Dictionary<string, string> h, bool loop) { return Local(h, loop) || Config.Known(Token(h)); }
+    static string Token(Dictionary<string, string> h) { return Head(h, "Authorization").Replace("Bearer ", ""); }
+
+    static void Route(Stream s, string method, string path, Dictionary<string, string> h, bool loop, byte[] raw)
+    {
+        string host = Head(h, "Host");
+        bool here = Here(h, loop);
+        if (method == "GET" && !path.StartsWith("/api/"))
+        {
+            if (path == "/icon.png") { Send(s, 200, "image/png", Web("icon.png")); return; }
+            string f = path == "/" ? "app.html" : path == "/qr.js" ? "qr.js" : path == "/pc" && here ? "pc.html" : null;
+            if (f == null) Send(s, 404, "text/plain", "Nicht gefunden");
+            else Send(s, 200, (f.EndsWith(".js") ? "text/javascript" : "text/html") + "; charset=utf-8", Web(f));
+            return;
+        }
+        string origin = Head(h, "Origin");
+        if (origin != "" && origin != "http://" + host) { Send(s, 403, "text/plain", "Fremde Seite"); return; }
+        bool local = Local(h, loop);
+        string body = path == "/api/gifs" ? "" : Encoding.UTF8.GetString(raw);
+        try
+        {
+            object r;
+            if (path == "/api/pair" && method == "POST") r = Pair(Config.Parse(body));
+            else if (local && path.StartsWith("/api/admin")) r = AdminApi(path, method, Config.Parse(body));
+            else if (path == "/api/gifs" && method == "POST" && Allowed(h, loop)) r = J.New("id", Gifs.Add(raw));
+            else if (Allowed(h, loop)) r = Api(path, method, Config.Parse(body), local ? "" : Token(h));
+            else { Send(s, 401, "application/json", "{\"error\":\"Dieses Handy ist nicht gekoppelt.\"}"); return; }
+            var file = r as Blob;
+            if (file != null) { Send(s, 200, file.Type, file.Data); return; }
+            if (r == null) Send(s, 404, "application/json", "{\"error\":\"Nicht gefunden\"}");
+            else Send(s, 200, "application/json", Config.Json(r));
+        }
+        catch (Bad e) { Send(s, 400, "application/json", Config.Json(J.New("error", e.Message))); }
+        catch (IOException) { throw; }
+        catch (Exception e) { Log.Write(path + ": " + e); Send(s, 500, "application/json", Config.Json(J.New("error", "Das hat am PC nicht geklappt: " + e.Message))); }
+    }
+
+    static object Pair(D b)
+    {
+        lock (pairGate)
+        {
+            if ((DateTime.UtcNow - pageSeen).TotalSeconds > 15) throw new Bad("Klick am PC in Handy-Deck oben rechts auf „Handy koppeln“ und versuche es nochmal.");
+            if (J.S(b, "code").Trim().ToUpperInvariant() != code)
+            {
+                Thread.Sleep(500);
+                if (++misses >= 5) { code = NewCode(); misses = 0; }
+                throw new Bad("Der Code stimmt nicht.");
+            }
+            code = NewCode(); misses = 0;
+            return J.New("token", Config.AddDevice(J.S(b, "name")), "pc", Config.PcName());
+        }
+    }
+
+    static object AdminApi(string path, string method, D b)
+    {
+        if (method == "POST")
+        {
+            if (path == "/api/admin/code") lock (pairGate)
+            {
+                bool open = J.S(b, "open") == "True";
+                pageSeen = open ? DateTime.UtcNow : DateTime.MinValue;
+                return J.New("address", "http://" + LanIp() + ":" + Port + "/", "code", open ? code : "");
+            }
+            if (path == "/api/admin/profile") return Config.Profile(J.S(b, "how"), b);
+            if (path == "/api/admin/rules") Config.SaveRules(b);
+            else if (path == "/api/admin/remove") Config.RemoveDevice(J.S(b, "id"));
+            else if (path == "/api/admin/device") Config.SetDevice(J.S(b, "id"), J.S(b, "name"), J.S(b, "layout"));
+            else if (path == "/api/admin/auto") Config.Auto = J.S(b, "on") == "True";
+            else if (path == "/api/admin/bar") Config.Bar = J.S(b, "on") == "True";
+            else if (path == "/api/admin/discord") Discord.Setup(b);
+            else if (path == "/api/admin/name") Config.SetPcName(J.S(b, "name"));
+            else if (path == "/api/admin/autostart") Paths.Autostart = J.S(b, "on") == "True";
+            else if (path == "/api/admin/program") Config.AddCustom(J.S(b, "name"), J.S(b, "path"));
+            else return null;
+            return J.New("ok", true);
+        }
+        if (path != "/api/admin") return null;
+        var r = Config.Admin();
+        var n = Watcher.Now;
+        var names = new List<string>(n.Names);
+        names.Sort(StringComparer.OrdinalIgnoreCase);
+        r["pc"] = Config.PcName(); r["processes"] = names; r["layout"] = n.Layout; r["why"] = n.Why; r["games"] = Library.Games.Count; r["autostart"] = Paths.Autostart; r["version"] = Paths.Version; r["discord"] = Discord.Info();
+        return r;
+    }
+
+    static int OnOff(int flow) { try { int m = Audio.Muted(flow); return m < 0 ? -1 : 1 - m; } catch { return -1; } }
+
+    // Windows wird höchstens alle 100 ms gefragt, egal wie viele Geräte gerade zuschauen.
+    static readonly object swGate = new object();
+    static int swMic = -1, swSound = -1, swVolume = -1, swTime;
+    static D Switches()
+    {
+        lock (swGate)
+        {
+            if (swTime == 0 || Environment.TickCount - swTime >= 100) { swMic = OnOff(1); swSound = OnOff(0); try { swVolume = Audio.Volume(); } catch { swVolume = -1; } swTime = Environment.TickCount; }
+            return J.New("mic", swMic, "volmute", swSound, "dcmic", Discord.Mic, "dcsound", Discord.Sound, "dcstream", Discord.Stream, "volume", swVolume);
+        }
+    }
+
+    // Antwortet erst, wenn sich ein Schalter geändert hat (oder nach 15 Sekunden). So springen die Symbole sofort um.
+    static D WaitSwitches(D have)
+    {
+        for (int i = 0; ; i++)
+        {
+            var now = Switches();
+            bool same = i < 150;
+            foreach (var k in now) if (J.S(have, k.Key) != k.Value.ToString()) same = false;
+            if (!same) return J.New("sw", now);
+            Thread.Sleep(100);
+        }
+    }
+
+    static object Api(string path, string method, D b, string token)
+    {
+        if (method == "GET")
+        {
+            if (path == "/api/layouts") return Config.Layouts();
+            if (path == "/api/library")
+            {
+                var apps = new List<App>(Library.Apps.Values);
+                apps.Sort(delegate(App x, App y) { return string.Compare(x.Name, y.Name, StringComparison.CurrentCultureIgnoreCase); });
+                return J.New("apps", apps.ConvertAll<object>(delegate(App a) { return J.New("id", a.Id, "name", a.Name); }),
+                    "games", Library.Games.ConvertAll<object>(delegate(Game g) { return J.New("id", g.Id, "name", g.Name); }));
+            }
+            if (path.StartsWith("/api/icon/"))
+            {
+                string name; App app;
+                var a = Config.FindAction(path.Substring(10), out name);
+                if (a != null && J.S(a, "type") == "url") return Sites.For(J.S(a, "id"));
+                return a != null && J.S(a, "type") == "app" && Library.Apps.TryGetValue(J.S(a, "id"), out app) ? Icons.For(app) : null;
+            }
+            if (path.StartsWith("/api/profile/icon/")) return Pictures.Get(path.Substring(18));
+            if (path == "/api/share") return Discord.Choices();
+            if (path.StartsWith("/api/share/pic/")) return Discord.Picture(path.Substring(15));
+            if (path.StartsWith("/api/share/icon/")) return Discord.Icon(path.Substring(16));
+            if (path == "/api/gifs") return J.New("ids", Gifs.List());
+            if (path.StartsWith("/api/gifs/")) return Gifs.Get(path.Substring(10));
+            if (path == "/api/state")
+            {
+                var n = Watcher.Now;
+                string own = Config.DeviceLayout(token);
+                var sw = Switches();
+                return J.New("v", WebVersion(), "pc", Config.PcName(), "rev", Config.Rev(), "layout", own == "" ? n.Layout : own, "why", own == "" ? n.Why : "am PC für dieses Gerät eingestellt", "own", own, "auto", Config.Auto, "bar", Config.Bar, "running", Config.Running(n), "cpu", n.Cpu, "ram", n.Ram,
+                    "gpu", n.Gpu, "gpuTemp", n.GpuTemp, "volume", sw["volume"], "title", n.Title, "artist", n.Artist, "playing", n.Playing,
+                    // 1 = an, 0 = aus, -1 = unbekannt
+                    "sw", sw);
+            }
+            return null;
+        }
+        if (method != "POST") return null;
+        if (path == "/api/layouts") { Config.SaveLayouts(b); return Config.Layouts(); }
+        if (path == "/api/gifs/delete") { Gifs.Delete(J.S(b, "id")); return J.New("ok", true); }
+        if (path == "/api/profile") return Config.Profile("use", b);
+        if (path == "/api/share")
+        {
+            string how = J.S(b, "how");
+            if (Array.IndexOf(new[] { "one", "pick", "stop" }, how) < 0) throw new Bad("Unbekannter Befehl.");
+            return J.New("msg", Discord.Show(how, J.S(b, "key"), J.S(b, "swap") == "True"));
+        }
+        if (path == "/api/switches") return WaitSwitches(J.O(b, "have"));
+        if (path == "/api/press")
+        {
+            string name;
+            var a = Config.FindAction(J.S(b, "id"), out name);
+            if (a == null) throw new Bad("Diese Taste gibt es nicht mehr.");
+            return J.New("msg", Actions.Run(a, name));
+        }
+        if (path == "/api/cmd")
+        {
+            string c = J.S(b, "cmd");
+            if (Array.IndexOf(new[] { "prev", "play", "next", "volup", "voldown", "volmute" }, c) < 0) throw new Bad("Unbekannter Befehl.");
+            string msg = Actions.Cmd(c);
+            lock (swGate) swTime = 0; // gleich neu messen
+            return J.New("msg", msg, "volume", Switches()["volume"]);
+        }
+        return null;
+    }
+}

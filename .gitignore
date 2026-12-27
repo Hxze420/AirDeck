@@ -1,0 +1,11 @@
+# Gebautes
+fertig/
+/Handy-Deck.exe
+# Persönliche Daten, falls das Programm direkt aus diesem Ordner läuft
+config*.json
+discord.dat
+gifs/
+icons/
+profile/
+fenster/
+*.log

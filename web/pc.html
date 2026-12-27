@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Handy-Deck Einstellungen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap">
+<link rel="icon" href="/icon.png">
+<script src="/qr.js"></script>
+<style>
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#59616B transparent}
+html{scrollbar-gutter:stable;background:#0F1113}
+[hidden]{display:none!important}
+body{margin:0;background:#0F1113;color:#F4F5F6;font:500 16px/1.45 Barlow,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+h1,h2,p{margin:0}
+h1{font-size:34px;line-height:40px;font-weight:700}
+h2{font-size:22px;line-height:28px;font-weight:700}
+.page{max-width:1240px;margin:auto;padding:32px;display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}
+main{flex:999 1 540px;min-width:0;display:flex;flex-direction:column;gap:40px}
+section{display:flex;flex-direction:column;gap:12px}
+aside{flex:1 1 340px;max-width:400px;display:flex;flex-direction:column;gap:12px}
+iframe{width:100%;height:760px;border:1px solid #434A54;border-radius:28px;background:#0F1113}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:#1D2024}
+.seg button{flex:1;min-height:44px;border-radius:10px;background:none;color:#C3C8CE;font-weight:600}
+.seg [aria-pressed=true]{background:#F2C14E;color:#17191C}
+@media (min-width:1000px) and (min-height:700px){aside:not(.wide){position:sticky;top:12px}aside:not(.wide) iframe{height:min(760px,calc(100vh - 210px))}}
+.grow.dir{flex-basis:250px}
+header{order:-2;flex:1 1 100%;display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:-12px}
+.btn.qrbtn{display:flex;align-items:center;gap:10px;flex:none;min-height:52px;background:#F2C14E;color:#17191C;font-weight:700}
+.qrbtn svg{width:28px;height:28px}
+dialog{width:min(680px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:24px;border:1px solid #434A54;border-radius:26px;background:#16181B;color:#F4F5F6;overflow:auto}
+dialog[open]{display:flex;flex-direction:column;gap:14px}
+dialog::backdrop{background:#000B}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+aside.wide{order:-1;flex:1 1 100%;max-width:none}
+@media (min-width:1000px) and (min-height:800px){aside.wide{position:sticky;top:0;z-index:2;padding:12px 0;background:#0F1113}.wide .dim{display:none}}
+.wide .seg{width:min(100%,340px)}
+#box{position:relative}
+.wide iframe{display:block;width:860px;height:392px;transform-origin:0 0}
+#grip{display:none;position:absolute;right:-14px;bottom:-14px;width:30px;height:30px;padding:0;background:none;color:#8D96A1;cursor:nwse-resize;touch-action:none}
+#grip:hover,.sizing #grip{color:#F4F5F6}
+#grip svg{display:block;width:30px;height:30px;pointer-events:none}
+.wide #grip{display:block}
+#box.cover iframe{position:fixed;inset:0;z-index:10;width:100%;height:100%;border:0;border-radius:0;background:none;transform:none!important}
+.cover #grip{display:none}
+.sizing iframe{pointer-events:none}
+.dim{color:#C3C8CE}
+.pair{display:flex;flex-wrap:wrap;gap:24px;align-items:center;padding:24px;border-radius:22px;background:#F2C14E;color:#17191C}
+.pair svg{width:190px;height:190px;border-radius:12px;background:#fff;flex:none}
+.pair div{flex:1 1 240px;display:flex;flex-direction:column;gap:8px}
+.code{font-size:30px;line-height:36px;font-weight:700;letter-spacing:.08em}
+.item{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border:2px solid #1D2024;border-radius:16px;background:#1D2024;font-weight:600}
+.item.hit{border-color:#5FD38D}
+.item>span:first-child{min-width:44px}
+.grow{flex:1 1 120px;min-width:0}
+input,select{height:44px;padding:0 12px;border:1px solid #6B737E;border-radius:12px;background:#17191C;min-width:0}
+input[type=color]{width:56px;padding:4px;cursor:pointer}
+input[type=checkbox]{width:22px;height:22px;accent-color:#F2C14E;cursor:pointer}
+input[type=range]{padding:0;border:0;background:none;accent-color:#F2C14E}
+.col{display:flex;align-items:center;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;background:#434A54;font-weight:600}
+.pri{background:#F2C14E;color:#17191C;font-weight:700}
+.theme{color:#fff;text-shadow:0 1px 3px #000;border:1px solid #59616B}
+.bar{display:flex;flex-wrap:wrap;gap:10px}
+.drop{display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px;border:2px dashed #59616B;border-radius:18px;text-align:center}
+.drop.over{border-color:#F2C14E;background:#1D2024}
+.gifs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.gifs>div{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:18px;background:#1D2024}
+.gifs img,.item img{width:100%;height:120px;object-fit:contain;border-radius:12px;background:#0F1113}
+.item img{width:72px;height:56px;flex:none}
+.pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pairs>*{width:100%;padding:0 10px}
+.sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.sizes button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;min-height:92px;padding:14px 8px 10px;border:2px solid transparent;border-radius:16px;background:#1D2024;font-weight:600}
+.sizes [aria-pressed=true]{border-color:#F2C14E}
+.dots{display:grid;gap:3px;margin:auto}
+.dots i{height:7px;border-radius:2px;background:#8D96A1}
+.sizes [aria-pressed=true] i{background:#F2C14E}
+.grab{flex:none;min-width:36px;height:44px;padding:0;border-radius:10px;background:none;color:#8D96A1;font-size:22px;line-height:1;cursor:grab;touch-action:none}
+.grab:hover{color:#F4F5F6}
+.lift{border-color:#F2C14E;box-shadow:0 8px 24px #000A}
+.lift .grab{cursor:grabbing}
+.btn:disabled{opacity:.4;cursor:default}
+#pcName{display:inline-flex;align-items:center;gap:6px;padding:2px 6px;margin:0 0 0 -6px;border-radius:8px;background:none;color:#F4F5F6;font-weight:600}
+#pcName svg{width:15px;height:15px;color:#8D96A1}
+#pcName:hover{background:#24282D}
+#pcName:hover svg{color:#F2C14E}
+#pcEdit{width:230px;height:34px;margin-right:4px}
+.dev .grow{flex:1 1 170px}
+.since{flex:1 1 100%;font-size:14px;font-weight:500}
+.item.dev>span:first-child{min-width:0}
+.since.on::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#5FD38D}
+#ruleBox{display:flex;flex-direction:column;gap:12px;min-width:0;margin:0;padding:0;border:0;transition:opacity .2s}
+#ruleBox:disabled{opacity:.4}
+#ruleBox:disabled *{cursor:not-allowed;opacity:1}
+#dcSetup{display:flex;flex-direction:column;gap:12px}
+#dcSetup[hidden]{display:none}
+#discord p{margin:0}
+#discord ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.link{padding:0;border:0;background:none;color:#F2C14E;font:inherit;text-decoration:underline;cursor:pointer}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;background:#8D96A1}
+#dcDot{flex:none;min-width:0;width:10px;padding:0}
+.dot.on{background:#5FD38D}.dot.bad{background:#F0656B}
+.profs{flex:1 1 100%;display:flex;flex-direction:column;gap:8px;margin-top:4px;padding:10px 0 0 14px;border-top:1px solid #363B43}
+.prof{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 8px;border-radius:12px}
+.prof.on{background:#2A2E34}
+.prof .use{min-width:104px}
+.prof .use[aria-pressed=true]{background:#1E8A4C;color:#fff}
+.face{position:relative;flex:none;width:46px;height:46px}
+.face .pic{display:grid;place-items:center;width:46px;height:46px;padding:0;border-radius:10px;background:none;overflow:hidden}
+.face .pic img{width:46px;height:46px;object-fit:contain}
+.face .off{position:absolute;top:-7px;right:-7px;width:20px;height:20px;padding:0;border-radius:50%;background:#434A54;font-size:15px;line-height:18px}
+.face .off:hover{background:#B3363C}
+.mini{flex:none;display:grid;gap:2px;width:34px;height:46px;padding:3px;border-radius:7px;background:#0F1113;border:1px solid #59616B}
+.mini i{border-radius:2px;background:#59616B;min-width:0;min-height:0}
+.walls{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;max-height:250px;overflow:auto}
+.walls button{padding:0;height:80px;border:3px solid transparent;border-radius:14px;overflow:hidden;background:#0F1113}
+.walls [aria-pressed=true]{border-color:#F2C14E}
+.walls img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+h3{margin:8px 0 0;font-size:17px;line-height:24px;font-weight:700}
+#msg{position:fixed;z-index:3;left:50%;bottom:24px;transform:translateX(-50%);padding:12px 20px;border-radius:14px;background:#F4F5F6;color:#17191C;font-weight:600;max-width:90vw}
+</style>
+</head>
+<body>
+<div class="page">
+<header><div><h1>Handy-Deck</h1><p class="dim"><button id="pcName" title="Namen ändern" hidden><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></button><input id="pcEdit" maxlength="24" aria-label="Name des PCs" hidden><span id="status">Verbinde …</span></p></div><button class="btn qrbtn" id="openPair" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path fill="currentColor" d="M13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg>Handy koppeln</button></header>
+<main>
+  <section>
+    <h2>Layouts</h2>
+    <p class="dim">Von oben nach unten ist die Reihenfolge, in der sie auf dem Deck stehen. Zieh am Griff oder nimm die Pfeile. Zum Umbenennen klick in den Namen.</p>
+    <p class="dim">Jedes Layout kann mehrere Profile haben, jedes mit eigenen Tasten, GIFs und Farben. Mit „Icon“ gibst du einem Profil ein Bild für die Auswahl am Handy. Unten bei „Knöpfe“ und „Farben“ und rechts im Deck änderst du immer das aktive Profil.</p>
+    <div id="layouts" style="display:contents"></div>
+    <div class="bar"><button class="btn pri" id="addLayout">Layout hinzufügen</button><p class="dim" id="layFull" style="align-self:center" hidden>Mehr als 8 Layouts sind nicht möglich.</p></div>
+    <label class="item"><input type="checkbox" id="barSwitch">Layout-Leiste auf dem Deck anzeigen</label>
+    <p class="dim">Ohne Haken verschwinden die Layout-Namen vom Deck und die Knöpfe bekommen mehr Platz. Du wechselst dann durch Wischen, in der Vorschau hier durch Ziehen mit der Maus.</p>
+  </section>
+  <section>
+    <h2>Knöpfe</h2>
+    <p class="dim">Jedes Layout kann eine eigene Anzahl haben. Im Hochformat ist das Raster gedreht.</p>
+    <div id="grid" style="display:contents"></div>
+  </section>
+  <section>
+    <h2>Farben</h2>
+    <p class="dim">Jedes Layout kann eigene Farben haben. Im Deck siehst du sie sofort. Einen einzelnen Knopf änderst du rechts im Deck: „Bearbeiten“, Knopf anklicken, „Hintergrund“.</p>
+    <div id="look" style="display:contents"></div>
+  </section>
+  <section>
+    <h2>GIFs und Bilder</h2>
+    <div class="drop" id="drop"><p>Zieh ein GIF oder Bild hierher oder wähl eins aus.</p><button class="btn pri" id="upload">Hochladen</button><p class="dim">GIF, WebP, PNG oder JPG, bis 20 MB</p><input type="file" id="file" accept="image/gif,image/webp,image/png,image/jpeg" multiple hidden></div>
+    <div id="placed" style="display:contents"></div>
+    <h3 id="libTitle" hidden>Hochgeladen</h3>
+    <div class="gifs" id="lib"></div>
+  </section>
+  <section>
+    <h2>Wann welches Layout?</h2>
+    <label class="item"><input type="checkbox" id="autoSwitch">Layout automatisch wechseln</label>
+    <p class="dim" id="autoHint"></p>
+    <fieldset id="ruleBox">
+    <div id="rules" style="display:contents"></div>
+    <div class="bar"><button class="btn pri" id="addRule">Regel hinzufügen</button></div>
+    <label class="item">Auch als Spiel zählen<input class="grow" id="extra" placeholder="Programmnamen, mit Komma getrennt"></label>
+    <p class="dim" id="games"></p>
+    </fieldset>
+  </section>
+  <section id="discord">
+    <h2>Discord</h2>
+    <p class="dim">Mikro, Sound und Bildschirm-Stream von Discord mit einer Taste schalten. Die Tasten zeigen grün oder rot, was gerade an ist, auch wenn du es in Discord selbst umstellst.</p>
+    <div class="item"><span class="dot" id="dcDot"></span><span class="grow" id="dcState"></span><button class="btn pri" id="dcGo" hidden>Verbinden</button><button class="btn" id="dcOff" hidden>Trennen</button></div>
+    <div id="dcSetup" hidden>
+      <p>Discord verlangt dafür einmalig eine eigene kleine App von dir. Das ist kostenlos und dauert etwa fünf Minuten:</p>
+      <ol>
+        <li>Öffne <button class="link" id="dcPortal">discord.com/developers/applications</button> und melde dich mit deinem Discord-Konto an.</li>
+        <li>Klick auf „New Application“, nenn sie zum Beispiel „Mein Deck“ und bestätige mit „Create“.</li>
+        <li>Klick links auf „OAuth2“. Trag bei „Redirects“ genau <b>http://localhost</b> ein und speichere.</li>
+        <li>Kopier auf derselben Seite die „Client ID“ hier hinein. Klick dann auf „Reset Secret“ und kopier auch das „Client Secret“.</li>
+        <li>Klick hier auf „Verbinden“ und bestätige das Fenster, das in Discord aufgeht.</li>
+      </ol>
+      <form class="bar" id="dcForm"><input class="grow" name="id" placeholder="Client ID" aria-label="Client ID" inputmode="numeric" autocomplete="off" required><input class="grow" name="secret" type="password" placeholder="Client Secret" aria-label="Client Secret" autocomplete="off" required><button class="btn pri">Verbinden</button></form>
+      <p class="dim">Beides bleibt verschlüsselt auf diesem PC und geht nur an Discord. Gib das Client Secret niemandem weiter.</p>
+    </div>
+  </section>
+  <section>
+    <h2>Eigenes Programm</h2>
+    <p class="dim">Fehlt ein Programm in der Liste? Trag hier den Pfad zur EXE-Datei ein. Danach kannst du es rechts auf eine Taste legen.</p>
+    <form class="bar" id="prog"><input class="grow" name="name" placeholder="Name" aria-label="Name"><input class="grow" style="flex-basis:280px" name="path" placeholder="C:\Pfad\Programm.exe" aria-label="Pfad" required><button class="btn">Hinzufügen</button></form>
+  </section>
+  <section>
+    <h2>Programm</h2>
+    <label class="item"><input type="checkbox" id="auto">Mit Windows starten</label>
+    <p class="dim">Schließt du das Fenster, läuft Handy-Deck neben der Uhr weiter. Beenden kannst du es dort mit einem Rechtsklick. <span id="ver"></span></p>
+    <p class="dim">Fragen? Discord: <button class="link" id="askName" title="Name kopieren">edaterhater66</button> · <button class="link" id="askInvite" title="Im Browser öffnen">discord.gg/7M2S966R8e</button></p>
+  </section>
+</main>
+<aside id="side"><h2>Dein Deck</h2><div class="seg" role="group" aria-label="Ansicht"><button id="tall" aria-pressed="true">Hochformat</button><button id="wide" aria-pressed="false">Querformat</button></div><p class="dim">Klicke im Deck auf „Bearbeiten“ und zieh Tasten und Widgets mit der Maus. Beide Formate haben ihre eigene Anordnung.</p><div id="box"><iframe id="frame" src="/?local=1" title="Dein Deck"></iframe><button id="grip" title="Ziehen: Größe ändern. Doppelklick: volle Größe" aria-label="Größe der Vorschau, mit den Pfeiltasten ändern"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M19 7L7 19M19 13.5L13.5 19"/></svg></button></div></aside>
+</div>
+<dialog id="pairBox" aria-labelledby="pairTitle">
+  <div class="top"><h2 id="pairTitle">Handy koppeln</h2><button class="btn" id="closePair">Schließen</button></div>
+    <div class="pair">
+      <svg viewBox="0 0 41 41" role="img" aria-label="QR-Code zum Koppeln"><path id="qr" fill="#000" shape-rendering="crispEdges"/></svg>
+      <div><p>Scanne den Code mit der Handy-Kamera. Handy und PC müssen im selben Netzwerk sein.</p><p>Oder öffne am Handy <b id="addr"></b> und gib ein:</p><p class="code" id="code"></p></div>
+    </div>
+    <h3 id="devTitle">Deine Geräte</h3>
+    <p class="dim" id="devHint">Bei „Auto“ wechselt das Layout nach deinen Regeln. Oder du legst fest, was ein Gerät immer zeigt.</p>
+    <div id="devices" style="display:contents"></div>
+</dialog>
+<datalist id="procs"></datalist>
+<p id="msg" role="status" hidden></p>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+let adm = null, lay = null, qrText = "", ids = [];
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : k in e && k !== 'list' ? (e[k] = v) : e.setAttribute(k, v);
+  e.append(...kids.filter((x) => x != null));
+  return e;
+}
+async function api(path, body) {
+  const r = await fetch('/api/' + path, { method: body ? 'POST' : 'GET', headers: { 'X-Deck': 'local', ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error);
+  return j;
+}
+let timer;
+function say(t) { $('msg').textContent = t; $('msg').hidden = false; clearTimeout(timer); timer = setTimeout(() => { $('msg').hidden = true; }, 3500); }
+async function run(f, ok) { try { await f(); if (ok) say(ok); } catch (e) { say(e.message); } await refresh(true); }
+
+const pick = (value, opts, on, name) => { const s = el('select', { className: 'grow', ariaLabel: name, onchange: () => on(s.value) }, ...opts.map(([v, t]) => el('option', { value: v }, t))); s.value = value; return s; };
+const saveRules = () => run(() => api('admin/rules', { rules: adm.rules, fallback: adm.fallback, extraGames: adm.extraGames }), 'Gespeichert.');
+const saveLayouts = (ok) => run(() => api('layouts', lay), ok);
+
+// ---- GIFs ----
+const pics = {};
+function thumb(id) {
+  const img = el("img", { alt: "GIF", draggable: false });
+  (pics[id] = pics[id] || fetch("/api/gifs/" + id, { headers: { "X-Deck": "local" } }).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b))).then((u) => { img.src = u; }, () => { delete pics[id]; img.style.visibility = "hidden"; });
+  return img;
+}
+const deck = () => { const d = $("frame").contentWindow.deck; if (!d) throw new Error("Das Deck lädt noch. Versuch es gleich nochmal."); return d; };
+let swap = null; // Platz, der gerade ein anderes GIF bekommt
+const sizes = [["1", "1×1"], ["h", "1×2"], ["q", "2×2"]], wish = {};
+let wallFor = null; // wartet auf ein neues Bild für den Hintergrund aller Knöpfe
+async function upload(files) {
+  let n = 0, last = "";
+  await run(async () => {
+    for (const f of files) {
+      if (f.size > 20 * 1024 * 1024) throw new Error(f.name + " ist größer als 20 MB.");
+      say(f.name + " wird hochgeladen …");
+      deck(); // das Deck daneben verkleinert große Fotos vor dem Hochladen
+      try { last = await $("frame").contentWindow.sendPic(f); } catch (e) { throw new Error(f.name + ": " + e.message); }
+      n++;
+    }
+  });
+  if (n === 1 && swap) return take(last);
+  if (n && wallFor) { const f = wallFor; wallFor = null; return f(last); }
+  if (n === files.length && n) say(n === 1 ? "Hochgeladen. Leg es jetzt aufs Deck." : n + " Dateien hochgeladen.");
+}
+const take = (id) => { const s = swap; swap = null; return run(() => deck().change(s.layout, s.id, { media: id }), "GIF übernommen."); };
+function drawGifs(names) {
+  const on = lay.layouts.flatMap((l) => l.items.filter((i) => i.widget === "gif").map((i) => [l, i]));
+  if (swap && !on.some(([l, i]) => l.id === swap.layout && i.id === swap.id)) swap = null;
+  $("placed").replaceChildren(...(on.length ? [el("h3", {}, "Auf dem Deck")] : []), ...on.map(([l, i]) => {
+    const change = (what, ok) => run(() => deck().change(l.id, i.id, what), ok);
+    return el("div", { className: "item" }, i.media ? thumb(i.media) : null, el("span", { className: "grow" }, names.find((n) => n[0] === l.id)[1] + (i.media ? "" : ": noch kein GIF")),
+      el("button", { className: "btn" + (i.media ? "" : " pri"), ariaPressed: String(!!swap && swap.id === i.id), onclick: () => {
+        if (swap && swap.id === i.id) { swap = null; return draw(); }
+        swap = { layout: l.id, id: i.id };
+        if (!ids.length) return $("file").click();
+        draw(); say("Wähle unten ein GIF oder lade ein neues hoch.");
+      } }, swap && swap.id === i.id ? "Abbrechen" : i.media ? "GIF tauschen" : "GIF wählen"),
+      pick(i.span === "v" ? "h" : i.span, sizes, (v) => change({ resize: v }, "Größe geändert."), "Größe"),
+      pick(i.show === "all" ? "all" : "fill", [["fill", "Füllen"], ["all", "Ganz zeigen"]], (v) => change({ show: v }, "Gespeichert."), "Darstellung"),
+      el("button", { className: "btn", onclick: () => change({ remove: true }, "Vom Deck genommen. Verdeckte Tasten sind zurück.") }, "Vom Deck nehmen"));
+  }));
+  $("libTitle").hidden = !ids.length;
+  $("lib").replaceChildren(...ids.map((id) => {
+    const w = wish[id] = wish[id] || { size: "h" };
+    if (!names.some((n) => n[0] === w.layout)) w.layout = names[0][0];
+    if (swap) return el("div", {}, thumb(id), el("button", { className: "btn pri", onclick: () => take(id) }, "Dieses nehmen"));
+    return el("div", {}, thumb(id),
+      el("div", { className: "pairs" }, pick(w.layout, names, (v) => { w.layout = v; }, "Layout"), pick(w.size, sizes, (v) => { w.size = v; }, "Größe")),
+      el("button", { className: "btn pri", onclick: () => run(() => deck().put(w.layout, id, w.size), "Liegt auf dem Deck. Verschieben kannst du es dort über „Bearbeiten“.") }, "Aufs Deck legen"),
+      el("button", { className: "btn", onclick: () => run(() => api("gifs/delete", { id }), "GIF gelöscht.") }, "Löschen"));
+  }));
+}
+
+// ---- Discord ----
+function drawDiscord(d) {
+  const text = { off: "Noch nicht eingerichtet", closed: "Discord ist nicht geöffnet. Sobald du es startest, verbindet sich Handy-Deck.", wait: "Verbindet sich mit Discord …", ask: d.note, login: d.note, error: d.note, on: "Verbunden" + (d.user ? " als " + d.user : "") + (d.share ? "." : ". Streamen erlaubt Discord gerade nicht.") };
+  $("dcState").textContent = text[d.status] || d.note;
+  $("dcDot").className = "dot" + (d.status === "on" ? " on" : d.status === "error" || d.status === "login" ? " bad" : "");
+  $("dcSetup").hidden = d.known && !["login", "error"].includes(d.status);
+  $("dcGo").hidden = !d.known || !["login", "error"].includes(d.status);
+  $("dcOff").hidden = !d.known;
+}
+$("dcForm").onsubmit = (e) => { e.preventDefault(); const f = e.target; run(async () => { await api("admin/discord", { id: f.elements.id.value, secret: f.elements.secret.value }); f.reset(); }); };
+$("dcPortal").onclick = () => run(() => api("admin/discord", { portal: true }));
+$("dcGo").onclick = () => run(() => api("admin/discord", { connect: true }));
+$("dcOff").onclick = () => run(() => api("admin/discord", { off: true }), "Discord ist getrennt.");
+
+// ---- Gekoppelte Geräte ----
+function drawDevices(names) {
+  const none = !adm.devices.length;
+  $("devHint").textContent = (adm.auto ? "Bei „Auto“ wechselt das Layout nach deinen Regeln." : "Auto ist aus. Bei „Frei wählbar“ wechselst du am Gerät selbst.") + " Oder du legst fest, was ein Gerät zeigen soll.";
+  $("devTitle").hidden = $("devHint").hidden = none;
+  $("devices").replaceChildren(...adm.devices.map((d) => {
+    const put = (x, ok) => run(() => api("admin/device", { id: d.id, name: d.name, layout: d.layout, ...x }), ok);
+    const n = el("input", { className: "grow", value: d.name, maxLength: 24, ariaLabel: "Name des Geräts", onchange: () => put({ name: n.value }, "Umbenannt.") });
+    n.onkeydown = (e) => { if (e.key === "Enter") n.blur(); };
+    return el("div", { className: "item dev" }, n, pick(d.layout, [["", adm.auto ? "Auto" : "Frei wählbar"], ...names.map(([id, t]) => [id, "Immer " + t])], (v) => put({ layout: v }, "Gespeichert."), "Layout für " + d.name),
+      el("button", { className: "btn", onclick: () => run(() => api("admin/remove", { id: d.id }), "Gerät entfernt.") }, "Entfernen"),
+      el("span", { className: "dim since" + (d.on ? " on" : "") }, (d.on ? "Gerade verbunden, " : "") + "gekoppelt am " + d.since));
+  }));
+}
+
+// ---- Profile ----
+const DIRS = { br: "to bottom right", bl: "to bottom left", b: "to bottom", r: "to right" };
+const fillOf = (p) => (!p || p.mode === "none" ? "" : p.mode === "solid" ? p.a : `linear-gradient(${DIRS[p.dir]},${p.a},${p.b})`);
+// Kleine Vorschau eines Profils: Hintergrund und Farben der Tasten im Hochformat
+function mini(p) {
+  const c = p.rows || 3, r = p.cols || 4, m = el("span", { className: "mini", ariaHidden: "true" });
+  m.style.gridTemplate = `repeat(${r},1fr) / repeat(${c},1fr)`; m.style.background = fillOf(p.look.back);
+  p.cells.split(";").filter(Boolean).forEach((x) => {
+    const [at, span, color] = x.split(","), i = el("i", {});
+    i.style.gridArea = `${(at / c | 0) + 1} / ${at % c + 1} / span ${"vq".includes(span) ? 2 : 1} / span ${"hq".includes(span) ? 2 : 1}`;
+    if (color[0] === "#") i.style.background = color; else if (color === "gif") i.style.background = "#F2C14E";
+    m.append(i);
+  });
+  return m;
+}
+// ---- Icon eines Profils ----
+const badges = {};
+function badge(p) {
+  const img = el("img", { alt: "", draggable: false });
+  (badges[p.icon] = badges[p.icon] || fetch("/api/profile/icon/" + p.icon, { headers: { "X-Deck": "local" } }).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b))).then((u) => { img.src = u; }, () => { delete badges[p.icon]; });
+  return img;
+}
+// Verkleinert das Bild auf ein Quadrat. Logos mit durchsichtigem Rand bleiben ganz, Fotos füllen das Feld.
+async function square(file) {
+  const u = URL.createObjectURL(file), img = new Image();
+  try { img.src = u; await img.decode(); } catch { throw new Error("Das Bild lässt sich nicht lesen. Nimm ein PNG oder JPG."); } finally { setTimeout(() => URL.revokeObjectURL(u), 5000); }
+  const N = 192, w = img.naturalWidth || N, h = img.naturalHeight || N, c = el("canvas", { width: N, height: N }), g = c.getContext("2d");
+  g.imageSmoothingQuality = "high";
+  const put = (k) => { g.clearRect(0, 0, N, N); g.drawImage(img, (N - w * k) / 2, (N - h * k) / 2, w * k, h * k); };
+  put(Math.max(N / w, N / h));
+  const t = el("canvas", { width: 32, height: 32 }), q = t.getContext("2d");
+  q.drawImage(img, 0, 0, 32, 32);
+  const px = q.getImageData(0, 0, 32, 32).data;
+  if (px.some((v, i) => i % 4 === 3 && v < 128)) put(Math.min(N / w, N / h));
+  return c.toDataURL("image/png");
+}
+let iconFor = null;
+const iconFile = el("input", { type: "file", accept: "image/*", hidden: true, onchange: () => {
+  const f = iconFile.files[0], [l, p] = iconFor || [];
+  iconFile.value = "";
+  if (f && p) run(async () => { await api("admin/profile", { how: "icon", layout: l.id, id: p.id, data: await square(f) }); }, "Icon gespeichert.");
+} });
+document.body.append(iconFile);
+const chooseIcon = (l, p) => { iconFor = [l, p]; iconFile.click(); };
+
+const profile = (how, l, id, more, ok) => run(async () => { const r = await api("admin/profile", { how, layout: l.id, id, ...more }); if (!["name", "move", "icon"].includes(how)) lookId = l.id; showLook(); if (r.made) setTimeout(() => { const n = document.querySelector(`[data-prof="${r.made}"] input`); if (n) { n.focus(); n.select(); } }, 60); }, ok);
+function drawProfiles(l) {
+  const all = l.profiles, full = all.length >= 10;
+  return el("div", { className: "profs" }, ...all.map((p, i) => {
+    const on = p.id === l.profile, n = el("input", { className: "grow", value: p.name, maxLength: 20, ariaLabel: "Name des Profils", onchange: () => { if (!n.value.trim()) { n.value = p.name; return say("Ein Profil braucht einen Namen."); } profile("name", l, p.id, { name: n.value }, "Umbenannt."); } });
+    n.onkeydown = (e) => { if (e.key === "Enter") n.blur(); };
+    return el("div", { className: "prof" + (on ? " on" : ""), "data-prof": p.id }, el("span", { className: "face" }, el("button", { className: "pic", title: p.icon ? "Icon ändern" : "Icon wählen", ariaLabel: "Icon für " + p.name + " wählen", onclick: () => chooseIcon(l, p) }, p.icon ? badge(p) : mini(p)),
+        p.icon ? el("button", { className: "off", title: "Icon entfernen", ariaLabel: "Icon von " + p.name + " entfernen", onclick: () => profile("icon", l, p.id, { data: "" }, "Icon entfernt.") }, "×") : null), n,
+      el("button", { className: "btn", ariaLabel: "Icon für " + p.name, onclick: () => chooseIcon(l, p) }, "Icon"),
+      el("button", { className: "btn use", ariaPressed: String(on), ariaLabel: p.name + (on ? " ist aktiv" : " benutzen"), onclick: () => { if (!on) profile("use", l, p.id, {}, l.name + " zeigt jetzt " + p.name + "."); } }, on ? "✓ Aktiv" : "Benutzen"),
+      all.length > 1 ? el("button", { className: "btn", ariaLabel: p.name + " nach oben", title: "Nach oben", disabled: !i, onclick: () => profile("move", l, p.id, { by: -1 }) }, "↑") : null,
+      all.length > 1 ? el("button", { className: "btn", ariaLabel: p.name + " nach unten", title: "Nach unten", disabled: i === all.length - 1, onclick: () => profile("move", l, p.id, { by: 1 }) }, "↓") : null,
+      el("button", { className: "btn", disabled: full, ariaLabel: p.name + " kopieren", onclick: () => profile("copy", l, p.id, {}, "Kopiert. Gib dem Profil einen Namen.") }, "Kopieren"),
+      all.length > 1 ? el("button", { className: "btn", ariaLabel: p.name + " löschen", onclick: () => { if (confirm("Profil „" + p.name + "“ mit allen Tasten löschen?")) profile("delete", l, p.id, {}, "Gelöscht."); } }, "Löschen") : null);
+  }), el("div", { className: "bar" }, el("button", { className: "btn", disabled: full, onclick: () => profile("add", l, "", {}, "Leeres Profil angelegt. Gib ihm einen Namen und füll es rechts im Deck.") }, "+ Leeres Profil")));
+}
+
+// ---- Layouts ----
+let sorting = false;
+const MOST = 8;
+function order(ids, ok) { lay.layouts.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)); return saveLayouts(ok); }
+async function addLayout(l, ok) {
+  const at = l.after === undefined ? lay.layouts.length : l.after + 1;
+  delete l.after;
+  lay.layouts.splice(at, 0, l);
+  await saveLayouts(ok);
+  if (!lay.layouts.some((x) => x.id === l.id)) return;
+  lookId = l.id; draw();
+  const n = $("layouts").querySelector(`[data-id="${l.id}"] input`);
+  n.focus(); n.select();
+  setTimeout(() => { if (lookId === l.id) showLook(); }, 1500); // sobald das Deck daneben das neue Layout kennt
+}
+function drawLayouts() {
+  const all = lay.layouts, full = all.length >= MOST;
+  $("addLayout").disabled = full; $("layFull").hidden = !full;
+  $("layouts").replaceChildren(...all.map((l, i) => {
+    const n = el("input", { className: "grow", value: l.name, maxLength: 14, ariaLabel: "Name des Layouts", onchange: () => { if (!n.value.trim()) { n.value = l.name; return say("Ein Layout braucht einen Namen."); } l.name = n.value.trim(); saveLayouts("Umbenannt."); } });
+    n.onkeydown = (e) => { if (e.key === "Enter") n.blur(); };
+    const step = (d) => { const ids = all.map((x) => x.id); ids.splice(i + d, 0, ids.splice(i, 1)[0]); order(ids, "Reihenfolge geändert."); };
+    const grab = el("button", { className: "grab", title: "Ziehen: Reihenfolge ändern", ariaLabel: l.name + " verschieben", onpointerdown: (e) => sortRow(e, row) }, "⠿");
+    const row = el("div", { className: "item", "data-id": l.id }, grab, n,
+      el("button", { className: "btn", ariaLabel: l.name + " nach oben", title: "Nach oben", disabled: !i, onclick: () => step(-1) }, "↑"),
+      el("button", { className: "btn", ariaLabel: l.name + " nach unten", title: "Nach unten", disabled: i === all.length - 1, onclick: () => step(1) }, "↓"),
+      el("button", { className: "btn", disabled: full, onclick: () => addLayout({ ...JSON.parse(JSON.stringify(l)), id: "l" + Date.now(), from: l.id, name: l.name.slice(0, 12) + " 2", after: i }, "Kopiert.") }, "Kopieren"),
+      el("button", { className: "btn", disabled: all.length < 2, onclick: () => { if (confirm("Layout „" + l.name + "“ mit allen Profilen und Tasten löschen?")) { all.splice(i, 1); saveLayouts("Gelöscht."); } } }, "Löschen"), drawProfiles(l));
+    return row;
+  }));
+}
+// Zeile am Griff ziehen: Die anderen rücken sofort zur Seite, gespeichert wird beim Loslassen.
+function sortRow(d, row) {
+  if (d.button || sorting) return;
+  d.preventDefault();
+  const box = $("layouts"), before = [...box.children].map((r) => r.dataset.id);
+  sorting = true; row.classList.add("lift");
+  const move = (m) => {
+    if (m.pointerId !== d.pointerId) return;
+    const next = [...box.children].find((r) => { const q = r.getBoundingClientRect(); return r !== row && m.clientY < q.top + q.height / 2; }) || null;
+    if (row.nextElementSibling !== next) box.insertBefore(row, next);
+  };
+  const end = (u) => {
+    if (u.pointerId !== d.pointerId) return;
+    removeEventListener("pointermove", move); removeEventListener("pointerup", end); removeEventListener("pointercancel", end);
+    sorting = false; row.classList.remove("lift");
+    const ids = [...box.children].map((r) => r.dataset.id);
+    if (u.type === "pointercancel") return draw();
+    if (ids.join() !== before.join()) order(ids, "Reihenfolge geändert.");
+  };
+  addEventListener("pointermove", move); addEventListener("pointerup", end); addEventListener("pointercancel", end);
+}
+
+// ---- Knöpfe ----
+const SIZES = [[3, 2], [4, 2], [4, 3], [5, 3], [6, 3], [6, 4], [8, 4]];
+function drawGrid(names) {
+  const l = lay.layouts.find((x) => x.id === lookId), c = l.cols || 4, r = l.rows || 3, full = !!(l.look && l.look.full);
+  const dots = (a, b) => el("span", { className: "dots", style: `grid-template-columns:repeat(${a},7px)` }, ...Array.from({ length: a * b }, () => el("i", {})));
+  $("grid").replaceChildren(
+    el("div", { className: "item" }, el("span", { className: "grow" }, "Layout"), pick(lookId, names, (v) => { lookId = v; showLook(); draw(); }, "Layout")),
+    el("div", { className: "sizes", role: "group", ariaLabel: "Anzahl der Knöpfe" }, ...SIZES.map(([a, b]) => el("button", { ariaPressed: String(a === c && b === r), title: a + " × " + b, onclick: () => run(() => deck().resize(lookId, a, b), a * b + " Knöpfe.") }, dots(a, b), a * b + " Knöpfe"))),
+    el("div", { className: "item" }, el("span", { className: "grow" }, "Aussehen"), pick(full ? "full" : "dark", [["dark", "Dunkel mit farbigem Symbol"], ["full", "Ganz farbig"]], (v) => { const look = { ...l.look, full: v === "full" }; showLook(look); saveLook(look); }, "Aussehen")));
+}
+
+// ---- Farben ----
+let lookId = "";
+let draft = null; // gewählte Art, zu der noch ein Bild fehlt
+const NONE = () => ({ mode: "none", a: "#d11a2a", b: "#000000", dir: "br" });
+const THEMES = [["Rot und Schwarz", "#d11a2a", "#000000"], ["Lila und Blau", "#7b2ff7", "#0b3d91"], ["Orange und Pink", "#ff8a00", "#c2185b"], ["Grün und Schwarz", "#12a150", "#000000"], ["Blau und Schwarz", "#1668dc", "#000000"]];
+const showLook = (look) => { const d = $("frame").contentWindow.deck; if (d) d.preview(lookId, look); };
+// Immer auf dem neuesten Stand speichern, falls am Handy gerade etwas geändert wurde.
+const saveLook = (look, all) => run(async () => {
+  const now = await api("layouts");
+  now.layouts.forEach((l) => { if (all || l.id === lookId) l.look = look; });
+  await api("layouts", now);
+}, all ? "Gilt jetzt für alle Layouts." : "Gespeichert.");
+function drawLook(names) {
+  const focus = document.activeElement && document.activeElement.dataset.k;
+  if (!names.some((n) => n[0] === lookId)) lookId = names[0][0];
+  const old = lay.layouts.find((l) => l.id === lookId).look || {};
+  const look = { back: { ...NONE(), ...old.back }, gap: { ...NONE(), ...old.gap }, clear: old.clear || 0, full: !!old.full, keys: { ...NONE(), media: "", fit: "cover", dim: 25, ...old.keys } };
+  const save = () => { showLook(look); return saveLook(look); };
+  const area = (key, title) => {
+    const p = look[key], set = (k, v) => { p[k] = v; return save(); };
+    const color = (k, t) => el("label", { className: "col" }, t, el("input", { type: "color", value: p[k], "data-k": key + k, oninput: (e) => { p[k] = e.target.value; showLook(look); }, onchange: (e) => set(k, e.target.value) }));
+    return el("div", { className: "item" }, el("span", { className: "grow" }, title),
+      pick(p.mode, [["none", "Standard"], ["solid", "Eine Farbe"], ["grad", "Farbverlauf"]], (v) => set("mode", v), title),
+      !["solid", "grad"].includes(p.mode) ? null : color("a", p.mode === "grad" ? "Von" : "Farbe"),
+      p.mode === "grad" ? color("b", "Nach") : null,
+      p.mode === "grad" ? pick(p.dir, [["br", "Oben links nach unten rechts"], ["bl", "Oben rechts nach unten links"], ["b", "Oben nach unten"], ["r", "Links nach rechts"]], (v) => set("dir", v), "Richtung") : null,
+      p.mode === "grad" ? el("button", { className: "btn", onclick: () => { [p.a, p.b] = [p.b, p.a]; save(); } }, "Farben tauschen") : null);
+  };
+  const pct = el("span", {}, look.clear + " %");
+  if (draft && draft.id !== lookId) draft = null;
+  const keysArea = () => {
+    const p = look.keys, mode = draft ? draft.mode : p.mode, box = area("keys", "Hintergrund der Knöpfe");
+    const sel = pick(mode, [["none", "Standard"], ["solid", "Eine Farbe"], ["grad", "Farbverlauf"], ["wall", "Ein großes Bild/GIF über alle Knöpfe"], ["media", "Dasselbe Bild/GIF in jedem Knopf"]], (v) => {
+      draft = null;
+      if ((v === "wall" || v === "media") && !p.media) { draft = { id: lookId, mode: v }; return draw(); }
+      p.mode = v; save();
+    }, "Hintergrund der Knöpfe");
+    sel.style.flexBasis = "250px";
+    box.querySelector("select").replaceWith(sel);
+    if (mode === "wall" || mode === "media") {
+      const use = (id) => { p.mode = mode; p.media = id; draft = null; return save(); }, dark = el("span", {}, p.dim + " %");
+      box.append(el("div", { className: "walls" }, ...ids.map((id) => el("button", { ariaPressed: String(id === p.media && !draft), ariaLabel: "Dieses Bild nehmen", onclick: () => use(id) }, thumb(id)))),
+        el("button", { className: "btn" + (ids.length ? "" : " pri"), onclick: () => { swap = null; wallFor = use; $("file").click(); } }, "Neues hochladen"),
+        pick(p.fit, [["cover", "Füllen, Rand wird abgeschnitten"], ["fill", "Strecken, wird verzerrt"]], (v) => { p.fit = v; if (!draft) save(); }, "Darstellung"),
+        el("label", { className: "col grow" }, "Abdunkeln", el("input", { type: "range", className: "grow", min: 0, max: 70, step: 5, value: p.dim, "data-k": "dim", oninput: (e) => { p.dim = +e.target.value; dark.textContent = p.dim + " %"; if (!draft) showLook(look); }, onchange: () => { if (!draft) save(); } }), dark));
+    }
+    const n = lay.layouts.find((l) => l.id === lookId).items.filter((x) => x.bg).length;
+    if (n) box.append(el("span", { className: "grow dim", style: "flex-basis:220px" }, n === 1 ? "1 Knopf hat einen eigenen Hintergrund." : n + " Knöpfe haben einen eigenen Hintergrund."), el("button", { className: "btn", onclick: () => run(async () => { const now = await api("layouts"); now.layouts.forEach((l) => { if (l.id === lookId) l.items.forEach((x) => { delete x.bg; }); }); await api("layouts", now); }, "Alle Knöpfe nehmen jetzt den gemeinsamen Hintergrund.") }, "Eigene entfernen"));
+    return box;
+  };
+  $("look").replaceChildren(
+    el("div", { className: "item" }, el("span", { className: "grow" }, "Layout"), pick(lookId, names, (v) => { lookId = v; showLook(); draw(); }, "Layout")),
+    el("div", { className: "bar" }, ...THEMES.map(([t, a, b]) => el("button", { className: "btn theme", style: `background:linear-gradient(to bottom right,${a},${b})`, onclick: () => { look.back = { mode: "grad", a, b, dir: "br" }; save(); } }, t))),
+    area("back", "Hintergrund"), area("gap", "Zwischen den Knöpfen"), keysArea(),
+    el("label", { className: "item" }, el("span", { className: "grow" }, "Knöpfe durchsichtig"), el("input", { type: "range", className: "grow", min: 0, max: 70, step: 5, value: look.clear, "data-k": "clear", oninput: (e) => { look.clear = +e.target.value; pct.textContent = look.clear + " %"; showLook(look); }, onchange: save }), pct),
+    el("div", { className: "bar" }, el("button", { className: "btn", onclick: () => saveLook(look, true) }, "Für alle Layouts übernehmen"), el("button", { className: "btn", onclick: () => { const n = { back: NONE(), gap: NONE(), keys: NONE(), clear: 0, full: look.full }; draft = null; showLook(n); saveLook(n); } }, "Zurücksetzen")));
+  $("look").querySelectorAll("[aria-label=Richtung]").forEach((s) => s.classList.add("dir"));
+  const f = focus && $("look").querySelector(`[data-k="${focus}"]`);
+  if (f) f.focus();
+}
+
+
+function draw() {
+  $("barSwitch").checked = adm.bar;
+  $("autoSwitch").checked = adm.auto; $("ruleBox").disabled = !adm.auto;
+  $("autoHint").textContent = adm.auto ? "Die oberste Regel, die zutrifft, gewinnt. Handys im Modus Auto wechseln sofort mit." : "Auto ist aus. Du wechselst das Layout am Handy selbst, per Tipp oder Wischen. Deine Regeln bleiben gespeichert.";
+  const names = lay.layouts.map((l) => [l.id, l.name]);
+  // Wo man das aktive Profil bearbeitet, steht sein Name dabei.
+  const full = lay.layouts.map((l) => [l.id, l.name + (l.profiles.length > 1 ? " · " + l.profiles.find((p) => p.id === l.profile).name : "")]);
+  drawGifs(full);
+  drawLook(full);
+  drawGrid(full);
+  drawDevices(names);
+  $('rules').replaceChildren(...adm.rules.map((r, i) => {
+    const val = el('input', { className: 'grow', value: r.value, placeholder: 'Programm, z. B. obs64', ariaLabel: 'Programm', onchange: () => { r.value = val.value; saveRules(); } });
+    val.setAttribute('list', 'procs'); val.hidden = r.cond === 'game';
+    return el('div', { className: 'item', 'data-rule': i }, el('span', {}, 'Wenn'),
+      pick(r.cond, [['game', 'ein Spiel läuft'], ['running', 'Programm läuft'], ['front', 'Programm vorne ist']], (v) => { r.cond = v; saveRules(); }, 'Bedingung'), val, el('span', {}, 'dann'),
+      pick(r.layout, names, (v) => { r.layout = v; saveRules(); }, 'Layout'),
+      el('button', { className: 'btn', ariaLabel: 'Regel nach oben', disabled: !i, onclick: () => { adm.rules.splice(i - 1, 0, adm.rules.splice(i, 1)[0]); saveRules(); } }, '↑'),
+      el('button', { className: 'btn', onclick: () => { adm.rules.splice(i, 1); saveRules(); } }, 'Löschen'));
+  }), el('div', { className: 'item' }, el('span', { className: 'grow' }, 'In allen anderen Fällen'), pick(adm.fallback, names, (v) => { adm.fallback = v; saveRules(); }, 'Standard-Layout')));
+  $('extra').value = adm.extraGames.join(', ');
+  $('games').textContent = adm.games + ' installierte Spiele aus Steam und Epic werden automatisch erkannt.';
+  drawLayouts();
+}
+// Der PC gibt den Code nur heraus, solange das Pop-up offen ist. Nur dann lässt sich ein Handy koppeln.
+async function showCode() {
+  const p = await api("admin/code", { open: true }), t = p.address + "#k=" + p.code;
+  if (t !== qrText) { qrText = t; $("qr").setAttribute("d", qrPath(t)); $("addr").textContent = p.address; $("code").textContent = p.code; }
+}
+$("openPair").onclick = async () => {
+  try { await showCode(); } catch (e) { return say("Handy-Deck antwortet nicht."); }
+  $("pairBox").append($("msg")); // Meldungen sollen über dem Pop-up liegen
+  $("pairBox").showModal();
+};
+$("closePair").onclick = () => $("pairBox").close();
+$("pairBox").onclick = (e) => { if (e.target === $("pairBox")) $("pairBox").close(); };
+$("pairBox").onclose = () => { document.body.append($("msg")); api("admin/code", { open: false }).catch(() => {}); };
+async function refresh(force) {
+  try {
+    const a = await api('admin');
+    const typing = document.activeElement && document.activeElement.matches('main input:not([type=checkbox]), main select, #devices input, #devices select');
+    const fresh = await api("layouts"), list = (await api("gifs")).ids;
+    const sig = (x, l, g) => JSON.stringify([x.devices, x.auto, x.bar, x.rules, x.fallback, x.extraGames, l.rev, g]);
+    if (force || !lay || (!typing && !sorting && sig(a, fresh, list) !== sig(adm, lay, ids))) {
+      if (adm && $("pairBox").open && a.devices.length > adm.devices.length) say("Handy gekoppelt.");
+      adm = a; lay = fresh; ids = list; draw();
+      $('procs').replaceChildren(...[...new Set(a.processes)].map((p) => el('option', { value: p })));
+    }
+    drawDiscord(a.discord);
+    $("auto").checked = a.autostart; $("ver").textContent = "Version " + a.version + ".";
+    if ($("pairBox").open) await showCode();
+    const l = lay.layouts.find((x) => x.id === a.layout);
+    $("pcName").firstChild.textContent = a.pc; $("pcName").hidden = !$("pcEdit").hidden;
+    $('status').textContent = !a.auto ? ' Auto ist aus, du wechselst selbst.' : ' zeigt gerade ' + (l ? l.name : '–') + ': ' + a.why + '.';
+  } catch { $("pcName").hidden = true; $('status').textContent = 'Handy-Deck läuft nicht. Starte Handy-Deck.exe.'; }
+}
+// Kontakt unter der Versionszeile
+$("askName").onclick = () => navigator.clipboard.writeText("edaterhater66").then(() => say("Name kopiert."), () => say("Kopieren hat nicht geklappt."));
+$("askInvite").onclick = () => api("admin/discord", { invite: true }).catch((e) => say(e.message));
+$("upload").onclick = () => $("file").click();
+$("file").addEventListener("cancel", () => { wallFor = null; });
+$("file").onchange = async () => { await upload([...$("file").files]); $("file").value = ""; };
+// Neben der Fläche fallen gelassene Dateien sollen die Seite nicht ersetzen.
+addEventListener("dragover", (e) => { e.preventDefault(); $("drop").classList.toggle("over", $("drop").contains(e.target)); });
+addEventListener("dragleave", () => $("drop").classList.remove("over"));
+addEventListener("drop", (e) => { e.preventDefault(); $("drop").classList.remove("over"); if (e.dataTransfer.files.length) upload([...e.dataTransfer.files]); });
+$("barSwitch").onchange = (e) => run(() => api("admin/bar", { on: e.target.checked }), e.target.checked ? "Leiste wird angezeigt." : "Leiste ist ausgeblendet.");
+$("autoSwitch").onchange = (e) => run(() => api("admin/auto", { on: e.target.checked }), e.target.checked ? "Auto ist an." : "Auto ist aus.");
+$('addRule').onclick = () => { adm.rules.push({ cond: 'running', value: '', layout: lay.layouts[0].id }); saveRules(); };
+$('extra').onchange = () => { adm.extraGames = $('extra').value.split(',').map((s) => s.trim()).filter(Boolean); saveRules(); };
+$("addLayout").onclick = () => addLayout({ id: "l" + Date.now(), name: "Neu " + (lay.layouts.length + 1), items: [] }, "Layout angelegt. Gib ihm jetzt einen Namen.");
+$('prog').onsubmit = (e) => { e.preventDefault(); const f = e.target; run(async () => { await api('admin/program', { name: f.elements.name.value, path: f.elements.path.value }); f.reset(); $('frame').contentWindow.location.reload(); }, 'Programm hinzugefügt.'); };
+// Ruft das Deck auf, wenn es ein Fenster öffnet: Der Rahmen liegt dann durchsichtig über der ganzen Seite.
+window.coverPage = (on) => {
+  const b = $("box");
+  if (on) b.style.minHeight = b.offsetHeight + "px"; else b.style.minHeight = "";
+  b.classList.toggle("cover", on);
+  $("side").style.zIndex = on ? 5 : "";
+  document.documentElement.style.overflow = on ? "hidden" : "";
+};
+$("frame").addEventListener("load", () => coverPage(false));
+// Vorschau im Querformat: wird als Ganzes verkleinert, damit das Deck genauso aussieht wie am Handy.
+const FULL = 860, HIGH = 392, SMALL = 320;
+let wishW = +localStorage.getItem("preview") || FULL;
+function fitPreview() {
+  const on = $("side").classList.contains("wide"), w = Math.max(SMALL, Math.min(wishW, FULL, $("side").clientWidth));
+  $("box").style.width = on ? w + "px" : ""; $("box").style.height = on ? w * HIGH / FULL + "px" : "";
+  $("frame").style.transform = on ? `scale(${w / FULL})` : "";
+  return w;
+}
+function setPreview(w) { wishW = Math.max(SMALL, Math.min(FULL, w)); wishW = fitPreview(); localStorage.setItem("preview", Math.round(wishW)); }
+$("grip").onpointerdown = (d) => {
+  if (d.button) return;
+  const from = fitPreview(), g = $("grip");
+  g.setPointerCapture(d.pointerId); $("box").classList.add("sizing");
+  // Die Ecke folgt der Maus, egal ob man seitlich oder nach oben zieht.
+  g.onpointermove = (m) => { const x = m.clientX - d.clientX, y = (m.clientY - d.clientY) * FULL / HIGH; setPreview(from + (Math.abs(x) > Math.abs(y) ? x : y)); };
+  g.onpointerup = g.onpointercancel = () => { g.onpointermove = g.onpointerup = g.onpointercancel = null; $("box").classList.remove("sizing"); };
+};
+$("grip").ondblclick = () => setPreview(FULL);
+$("grip").onkeydown = (e) => { const s = { ArrowLeft: -40, ArrowUp: -40, ArrowRight: 40, ArrowDown: 40 }[e.key]; if (s) { e.preventDefault(); setPreview(fitPreview() + s); } };
+addEventListener("resize", fitPreview);
+const view = (w) => { $("side").classList.toggle("wide", w); $("wide").setAttribute("aria-pressed", w); $("tall").setAttribute("aria-pressed", !w); fitPreview(); };
+$("wide").onclick = () => view(true);
+$("tall").onclick = () => view(false);
+// PC-Namen direkt oben ändern. Enter oder Wegklicken speichert, Esc bricht ab.
+$("pcName").onclick = () => { const n = $("pcEdit"); n.value = $("pcName").textContent; $("pcName").hidden = true; n.hidden = false; n.focus(); n.select(); };
+$("pcEdit").onkeydown = (e) => { if (e.key === "Escape") e.target.value = $("pcName").textContent; if (e.key === "Enter" || e.key === "Escape") e.target.blur(); };
+$("pcEdit").onblur = () => {
+  const n = $("pcEdit"), v = n.value.trim(), old = $("pcName").textContent;
+  n.hidden = true; $("pcName").hidden = false;
+  if (v === old) return;
+  $("pcName").firstChild.textContent = v || old;
+  run(() => api("admin/name", { name: v }), v ? "Name geändert." : "Wieder der Name aus Windows.");
+};
+$("auto").onchange = (e) => run(() => api("admin/autostart", { on: e.target.checked }), e.target.checked ? "Startet jetzt mit Windows." : "Startet nicht mehr mit Windows.");
+refresh(); setInterval(refresh, 3000);
+</script>
+</body>
+</html>

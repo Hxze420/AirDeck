@@ -1,0 +1,128 @@
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Reflection;
+using System.Windows.Forms;
+using Microsoft.Win32;
+
+[assembly: AssemblyTitle("Handy-Deck Setup")]
+[assembly: AssemblyVersion("1.15.1.0")]
+
+// Installiert Handy-Deck für den angemeldeten Benutzer, ohne Administratorrechte.
+static class Setup
+{
+    [STAThread]
+    static int Main(string[] args)
+    {
+        Paths.Init(args);
+        if (Array.IndexOf(args, "--silent") >= 0) { try { Install(true, false); return 0; } catch (Exception e) { File.WriteAllText(Path.Combine(Path.GetTempPath(), "handy-deck-setup.log"), e.ToString()); return 1; } }
+        Application.EnableVisualStyles();
+        Application.Run(new SetupForm());
+        return 0;
+    }
+
+    [System.Runtime.InteropServices.DllImport("shell32")] static extern void SHChangeNotify(int what, int flags, IntPtr a, IntPtr b);
+
+    static void Link(string folder, string exe)
+    {
+        Directory.CreateDirectory(folder);
+        dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+        dynamic l = shell.CreateShortcut(Path.Combine(folder, Paths.Name + ".lnk"));
+        l.TargetPath = exe; l.Arguments = Paths.TestArg.Trim(); l.WorkingDirectory = Paths.App; l.Description = "Handy-Deck: dein Handy als Stream Deck";
+        l.Save();
+    }
+
+    public static string Import() { return Path.Combine(Path.GetDirectoryName(Paths.Exe), "config.json"); }
+
+    // Gibt zurück, ob Einstellungen des Prototyps übernommen wurden.
+    public static bool Install(bool desktop, bool autostart)
+    {
+        if (!Paths.Quit())
+        {
+            // Der Prototyp kennt das Zeichen zum Beenden noch nicht.
+            foreach (var p in Process.GetProcessesByName("Handy-Deck")) using (p) if (Paths.Test == "") { p.Kill(); p.WaitForExit(3000); }
+            if (!Paths.Quit()) throw new Exception("Handy-Deck läuft noch. Beende es über das Symbol neben der Uhr und versuche es nochmal.");
+        }
+        Directory.CreateDirectory(Paths.App);
+        string exe = Path.Combine(Paths.App, "Handy-Deck.exe");
+        using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("Handy-Deck.exe")) using (var f = File.Create(exe)) s.CopyTo(f);
+
+        // Vorhandene Einstellungen werden nie überschrieben.
+        Directory.CreateDirectory(Paths.Data);
+        bool taken = false;
+        string to = Path.Combine(Paths.Data, "config.json");
+        if (File.Exists(Import()) && !File.Exists(to))
+        {
+            foreach (var part in new[] { "gifs", "profile" })
+            {
+                string from = Path.Combine(Path.GetDirectoryName(Import()), part);
+                if (!Directory.Exists(from)) continue;
+                Directory.CreateDirectory(Path.Combine(Paths.Data, part));
+                foreach (var g in Directory.GetFiles(from)) File.Copy(g, Path.Combine(Paths.Data, part, Path.GetFileName(g)), true);
+            }
+            File.Copy(Import(), to);
+            taken = true;
+        }
+
+        Link(Paths.StartMenu, exe);
+        if (desktop) Link(Paths.Desktop, exe);
+        Paths.SetAutostart(autostart, exe);
+        using (var k = Registry.CurrentUser.CreateSubKey(Paths.UninstallKey))
+        {
+            k.SetValue("DisplayName", Paths.Name); k.SetValue("DisplayVersion", Paths.Version); k.SetValue("DisplayIcon", exe); k.SetValue("InstallLocation", Paths.App);
+            k.SetValue("UninstallString", "\"" + exe + "\" --uninstall" + Paths.TestArg);
+            k.SetValue("EstimatedSize", (int)(new FileInfo(exe).Length / 1024)); k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1);
+        }
+        SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero); // Windows soll das neue Symbol gleich zeigen
+        return taken;
+    }
+
+    public static void Start() { Process.Start(new ProcessStartInfo(Path.Combine(Paths.App, "Handy-Deck.exe"), Paths.TestArg.Trim()) { WorkingDirectory = Paths.App }); }
+}
+
+class SetupForm : Form
+{
+    readonly Label text = new Label();
+    readonly CheckBox desk = new CheckBox(), auto = new CheckBox();
+    readonly Button go = new Button();
+    bool done;
+
+    public SetupForm()
+    {
+        AutoScaleDimensions = new SizeF(96, 96); AutoScaleMode = AutoScaleMode.Dpi;
+        Text = "Handy-Deck Setup"; Icon = Icon.ExtractAssociatedIcon(Paths.Exe);
+        ClientSize = new Size(480, 330); FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen;
+        BackColor = Color.FromArgb(15, 17, 19); ForeColor = Color.FromArgb(244, 245, 246); Font = new Font("Segoe UI", 10.5f);
+        var title = new Label { Text = "Handy-Deck installieren", Font = new Font("Segoe UI Semibold", 18f), Location = new Point(24, 20), Size = new Size(432, 40) };
+        text.Location = new Point(26, 68); text.Size = new Size(430, 104);
+        text.Text = "Dein Handy wird zum Stream Deck für diesen PC. Installiert wird nur für dein Benutzerkonto." +
+            (File.Exists(Import()) ? "\n\nDeine bisherigen Layouts, GIFs und gekoppelten Handys werden übernommen." : "");
+        desk.Text = "Symbol auf dem Desktop"; desk.Checked = true; desk.Location = new Point(28, 180); desk.Size = new Size(420, 28);
+        auto.Text = "Mit Windows starten"; auto.Checked = Paths.Autostart; auto.Location = new Point(28, 210); auto.Size = new Size(420, 28);
+        go.Text = "Installieren"; go.Location = new Point(296, 268); go.Size = new Size(160, 42); go.FlatStyle = FlatStyle.Flat; go.FlatAppearance.BorderSize = 0;
+        go.BackColor = Color.FromArgb(242, 193, 78); go.ForeColor = Color.FromArgb(23, 25, 28); go.Font = new Font("Segoe UI Semibold", 11f);
+        go.Click += delegate { Click1(); };
+        AcceptButton = go;
+        Controls.AddRange(new Control[] { title, text, desk, auto, go });
+    }
+
+    static string Import() { string to = Path.Combine(Paths.Data, "config.json"); return File.Exists(to) ? "" : Setup.Import(); }
+
+    void Click1()
+    {
+        if (done) { Setup.Start(); Close(); return; }
+        go.Enabled = false; Cursor = Cursors.WaitCursor;
+        try
+        {
+            bool taken = Setup.Install(desk.Checked, auto.Checked);
+            done = true;
+            desk.Visible = auto.Visible = false;
+            text.Height = 180;
+            text.Text = "Fertig installiert." + (taken ? " Deine Einstellungen sind übernommen." : "") + "\n\nWichtig: Fragt Windows gleich nach der Firewall, klick auf „Zulassen“. Sonst erreicht dein Handy den PC nicht.";
+            go.Text = "Starten";
+        }
+        catch (Exception e) { MessageBox.Show("Die Installation hat nicht geklappt:\n" + e.Message, "Handy-Deck Setup", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        go.Enabled = true; Cursor = Cursors.Default;
+    }
+}
