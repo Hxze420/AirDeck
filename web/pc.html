@@ -55,12 +55,12 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--gold)}
 /* Die Seiten liegen über der Leiste und gleiten beim Umschalten zur Seite, siehe slim(). */
 #app{position:relative;height:100%;overflow:hidden;display:grid;grid-template-columns:228px minmax(0,1fr);background:var(--pane)}
 #app.slim{grid-template-columns:64px minmax(0,1fr)}
-.nav{position:relative;display:flex;flex-direction:column;gap:4px;padding:18px 12px 12px;min-height:0;overflow:auto}
+.nav{display:flex;flex-direction:column;gap:4px;padding:18px 12px 12px;min-height:0;overflow:auto}
 .nav.ghost{position:absolute;left:0;top:0;bottom:0;overflow:hidden;pointer-events:none}
-.logo{display:flex;align-items:center;gap:11px;padding:0 8px 16px;font-size:21px;font-weight:700}
+/* Die Symbole stehen breit wie schmal an derselben Stelle, Mitte bei 32 Pixeln. */
+.logo{display:flex;align-items:center;gap:11px;padding:0 2px 16px;font-size:21px;font-weight:700}
 .logo svg{width:36px;height:36px}
-#fold{position:absolute;top:16px;right:10px}
-.nav .to{display:flex;align-items:center;gap:12px;flex:none;min-height:44px;padding:0 12px;border-radius:10px;font-weight:600;color:var(--dim)}
+.nav .to{display:flex;align-items:center;gap:12px;flex:none;min-height:44px;padding:0 10px;border-radius:10px;font-weight:600;color:var(--dim)}
 .nav .to:hover{color:var(--text)}
 .nav .to[aria-current=page]{background:var(--up);color:var(--text)}
 .nav .to[aria-current=page] svg{color:var(--gold)}
@@ -94,10 +94,8 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--gold)}
 .slim .links{flex-direction:column;align-items:center;margin:4px 0 0}
 .slim .links .ico:last-child{margin:0}
 .nav.slim .to{justify-content:center;padding:0}
-.nav.slim #fold{position:static;margin:auto auto 0}
-.slim #openPair{padding:0}
-.nav.slim #fold[hidden]+#openPair{margin-top:auto}
-@media (max-height:700px){.nav.slim .to{min-height:36px}.nav.slim :is(.links,.ver) .ico{height:32px}.nav.slim .links{gap:0}}
+.slim #openPair{margin-top:auto;padding:0}
+@media (max-height:700px){.nav .to{min-height:36px}.nav.slim :is(.links,.ver) .ico{height:32px}.nav.slim .links{gap:0}}
 
 /* Seiten */
 #pages{position:relative;z-index:1;min-width:0;min-height:0;background:var(--bg);box-shadow:-1px 0 0 var(--line)}
@@ -258,8 +256,8 @@ dialog.slim{width:min(440px,calc(100vw - 32px))}
   <nav class="nav" id="nav" aria-label="Bereiche">
     <div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#1d2024"/><rect x="7" y="7" width="15" height="15" rx="4.5" fill="#2f62c9"/><rect x="26" y="7" width="15" height="15" rx="4.5" fill="#7350bd"/><rect x="7" y="26" width="15" height="15" rx="4.5" fill="#1e8a4c"/><path d="M22 20.5v18a2 2 0 0 0 3.1 1.7l13.8-9a2 2 0 0 0 0-3.4l-13.8-9a2 2 0 0 0-3.1 1.7z" fill="#f2c14e" stroke="#1d2024" stroke-width="3"/></svg><span>AirDeck</span></div>
     <div id="tos" style="display:contents"></div>
+    <button class="to" id="fold" type="button"></button>
     <div class="state" id="state"></div>
-    <button class="ico" id="fold" type="button"></button>
     <button class="btn pri" id="openPair" aria-haspopup="dialog"></button>
     <div class="ver" id="ver"></div>
     <div class="links" id="links"></div>
@@ -423,7 +421,7 @@ try { folded = localStorage.getItem('folded') === '1'; } catch {}
 function drawFold() {
   const small = narrow.matches || folded, t = small ? T('Leiste ausklappen') : T('Leiste einklappen'), b = $('fold');
   b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-expanded', String(!small));
-  b.replaceChildren(ic(small ? 'unfold' : 'fold'));
+  b.replaceChildren(ic(small ? 'unfold' : 'fold'), h('span', {}, t));
   b.hidden = narrow.matches && !(adm && adm.scale); // im Browser lässt sich das Fenster nicht vergrößern
 }
 async function fold() {
