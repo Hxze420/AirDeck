@@ -22,4 +22,4 @@ jobs:
         run: call .\build.cmd
       - name: Ergebnis prüfen
         shell: powershell
-        run: Get-Item fertig\AirDeck.exe, fertig\AirDeck-Setup.exe -ErrorAction Stop | Select-Object Name, Length
+        run: Get-Item fertig\AirDeck.exe, fertig\AirDeck-Setup.exe, fertig\AirDeck-Portable.zip -ErrorAction Stop | Select-Object Name, Length

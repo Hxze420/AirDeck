@@ -30,13 +30,15 @@ Macht dein Handy oder Tablet zum Tastenfeld für den Windows-PC, ähnlich wie ei
 3. Klick in AirDeck links auf **Handy koppeln** und scanne den QR-Code mit der Handy-Kamera. Handy und PC müssen im selben Netzwerk sein.
 4. Am iPhone im Browser **Teilen → Zum Home-Bildschirm** wählen. So startet das Deck wie eine App.
 
+**Portabel:** Willst du nichts installieren, lade [`AirDeck-Portable.zip`](https://github.com/Hxze420/AirDeck/releases/latest/download/AirDeck-Portable.zip), entpack es in einen eigenen Ordner und starte `AirDeck.exe`. Layouts, Bilder und Einstellungen bleiben in diesem Ordner. Updates gehen dort genauso.
+
 Das Setup ist nicht signiert, deshalb kann Windows SmartScreen beim ersten Start warnen.
 
 Schließt du das Fenster, läuft AirDeck neben der Uhr weiter. Beenden kannst du es dort mit einem Rechtsklick auf das Symbol.
 
 **Aktualisieren:** Gibt es beim Öffnen eine neue Version, fragt AirDeck, ob es sie installieren soll. Selbst suchen: unten links auf die Versionsnummer klicken. Mit **Ältere Version …** kommst du dort auch zurück, bis 1.18.0. Von Version 1.17.0 oder älter, auch wenn sie noch Handy-Deck heißt, einmal das neue Setup darüber installieren. Die Einstellungen bleiben.
 
-**Entfernen:** Windows-Einstellungen, Apps, AirDeck.
+**Entfernen:** Windows-Einstellungen, Apps, AirDeck. Bei der portablen Version „Mit Windows starten“ ausschalten, AirDeck beenden und den Ordner löschen.
 
 ## Funktionen
 
@@ -73,7 +75,7 @@ Windows 11 bringt alles mit, du musst nichts installieren:
 .\build.cmd
 ```
 
-Das baut Programm und Setup aus `src`, `web` und `setup` in den Ordner `fertig`.
+Das baut Programm, Setup und portables ZIP aus `src`, `web` und `setup` in den Ordner `fertig`.
 
 ## Rechtliches
 

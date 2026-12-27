@@ -30,13 +30,15 @@ Turns your phone or tablet into a button panel for your Windows PC, much like a 
 3. In AirDeck, click **Pair phone** on the left and scan the QR code with your phone's camera. Phone and PC have to be on the same network.
 4. On an iPhone, choose **Share → Add to Home Screen** in the browser. The deck then opens like an app.
 
+**Portable:** if you don't want to install anything, download [`AirDeck-Portable.zip`](https://github.com/Hxze420/AirDeck/releases/latest/download/AirDeck-Portable.zip), unpack it into a folder of your own, and start `AirDeck.exe`. Layouts, pictures, and settings stay in that folder. Updates work there too.
+
 The setup is not signed, so Windows SmartScreen may warn you the first time you start it.
 
 If you close the window, AirDeck keeps running next to the clock. To quit, right-click its icon there.
 
 **Updating:** when you open AirDeck and there is a new version, it asks whether to install it. To check yourself, click the version number at the bottom left. **Older version …** there takes you back, down to 1.18.0. From version 1.17.0 or older, including those still called Handy-Deck, install the new setup over the old one once. Your settings stay.
 
-**Removing:** Windows settings, Apps, AirDeck.
+**Removing:** Windows settings, Apps, AirDeck. For the portable version, turn off **Start with Windows**, quit AirDeck, and delete the folder.
 
 ## Features
 
@@ -73,7 +75,7 @@ Windows 11 comes with everything you need, so there is nothing to install:
 .\build.cmd
 ```
 
-This builds the program and the setup from `src`, `web`, and `setup` into the `fertig` folder.
+This builds the program, the setup, and the portable ZIP from `src`, `web`, and `setup` into the `fertig` folder.
 
 ## Legal
 

@@ -1,5 +1,5 @@
-# Veröffentlicht zu jeder neuen Version in version.json ein Release mit dem Setup und version.json aus dem Repo.
-# AirDeck sucht Updates ab 1.19.2 in diesem Release, beide Dateien müssen deshalb immer daran hängen.
+# Veröffentlicht zu jeder neuen Version in version.json ein Release mit dem Setup, dem portablen ZIP und version.json aus dem Repo.
+# AirDeck sucht Updates ab 1.19.2 in diesem Release, Setup und version.json müssen deshalb immer daran hängen.
 # Gibt es das Release schon, passiert nichts. Passt die Prüfsumme nicht zum Setup, bricht der Lauf ab.
 name: release
 
@@ -30,8 +30,15 @@ jobs:
           if gh release view "v$version" > /dev/null 2>&1; then echo "v$version gibt es schon."; exit 0; fi
           sha=$(jq -r '.sha256 | ascii_downcase' version.json)
           echo "$sha  AirDeck-Setup.exe" | sha256sum --check || { echo "::error::Die Prüfsumme in version.json passt nicht zu AirDeck-Setup.exe."; exit 1; }
+          # Im ZIP muss dasselbe Programm stecken wie im Setup.
+          python3 - <<'PY' || { echo "::error::AirDeck-Portable.zip fehlt oder passt nicht zu AirDeck-Setup.exe."; exit 1; }
+          import sys, zipfile
+          z = zipfile.ZipFile("AirDeck-Portable.zip")
+          z.getinfo("AirDeck/portable.txt")
+          sys.exit(z.read("AirDeck/AirDeck.exe") not in open("AirDeck-Setup.exe", "rb").read())
+          PY
           {
             jq -r '"## Neu", "", (.notes[]? | "- " + .)' version.json
-            printf '\n## Installieren\n\n`AirDeck-Setup.exe` laden und starten. Vorhandene Einstellungen bleiben. Das Setup ist nicht signiert, deshalb kann Windows SmartScreen warnen.\n\nSHA256: `%s`\n' "$sha"
+            printf '\n## Installieren\n\n`AirDeck-Setup.exe` laden und starten. Vorhandene Einstellungen bleiben. Das Setup ist nicht signiert, deshalb kann Windows SmartScreen warnen.\n\nOhne Installation: `AirDeck-Portable.zip` entpacken und `AirDeck.exe` starten.\n\nSHA256 Setup: `%s`\nSHA256 Portable: `%s`\n' "$sha" "$(sha256sum AirDeck-Portable.zip | cut -d' ' -f1)"
           } > notes.md
-          gh release create "v$version" AirDeck-Setup.exe version.json --target "$GITHUB_SHA" --title "AirDeck $version" --notes-file notes.md --latest
+          gh release create "v$version" AirDeck-Setup.exe AirDeck-Portable.zip version.json --target "$GITHUB_SHA" --title "AirDeck $version" --notes-file notes.md --latest

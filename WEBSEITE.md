@@ -15,6 +15,16 @@ Hier steht, was auf https://airdeck.nilszh.de noch fehlt. Die Webseite liegt in 
 - **Text Englisch:** Click a button on the PC and change it right next to it: name, color, size, and what it does.
 - **Bild:** `bilder/pc.jpg` und `bilder/pc-en.jpg` (neu). Logo: `bilder/logo.svg`
 
+### Nächste Version: portable Version
+
+- **Art:** neu
+- **Was ist anders:** Neben dem Setup gibt es `AirDeck-Portable.zip`. Entpacken und starten, ohne Installation. Einstellungen und Bilder bleiben im Ordner, Updates gehen dort genauso.
+- **Stelle auf der Webseite:** Download, Einrichtung
+- **Text Deutsch:** Ohne Installation: ZIP entpacken und AirDeck.exe starten. Alles bleibt in einem Ordner.
+- **Text Englisch:** No installation: unpack the ZIP and start AirDeck.exe. Everything stays in one folder.
+- **Link:** https://github.com/Hxze420/AirDeck/releases/latest/download/AirDeck-Portable.zip
+- **Bild:** keins
+
 ### Nächste Version: mehr Spiele
 
 - **Art:** geändert

@@ -9,6 +9,7 @@ static class Uninstall
     // Entfernt nur, was das Setup angelegt hat. Layouts und GIFs nur auf Wunsch.
     public static void Run(bool silent)
     {
+        if (Paths.Portable) return; // hier hat das Setup nichts angelegt
         bool all = false;
         if (!silent)
         {

@@ -72,6 +72,7 @@ static class Lang
         { "PC sperren", "Lock PC" },
         { "Spiel beenden", "Close game" },
         { "Stream-Setup", "Stream setup" },
+        { "Es läuft schon ein anderes AirDeck. Beende es zuerst mit einem Rechtsklick auf das Symbol neben der Uhr.", "Another AirDeck is already running. Quit it first by right-clicking its icon next to the clock." },
         { "Alltag", "Everyday" },
         { "Standard", "Default" },
         { "https://www.google.de/", "https://www.google.com/" },

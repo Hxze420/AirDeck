@@ -9,6 +9,7 @@ using Microsoft.Win32;
 static class Paths
 {
     public const string Version = "1.19.2";
+    public static bool Portable;
     public static bool Lan; // --lan: Auch der Testbetrieb ist im Heimnetz erreichbar, sonst nur auf diesem PC.
     public static string Test = "", Name = "AirDeck", App, Data, Cache, StartMenu, Desktop;
     // Bis 1.15.1 hieß das Programm Handy-Deck. Das Setup zieht solche Installationen um.
@@ -35,9 +36,10 @@ static class Paths
         OldCache = t ? Path.Combine(Test, "cache") : In(Environment.SpecialFolder.LocalApplicationData, @"Handy-Deck\Fenster");
         StartMenu = t ? Path.Combine(Test, "start") : Environment.GetFolderPath(Environment.SpecialFolder.Programs);
         Desktop = t ? Path.Combine(Test, "desktop") : Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-        // Liegt eine config.json neben der EXE, läuft das Programm direkt aus dem Ordner (so arbeitet der Prototyp).
+        // Portabel: Liegt portable.txt oder eine config.json neben der EXE, bleibt alles in diesem Ordner.
         string here = Path.GetDirectoryName(Exe);
-        if (Path.GetFileName(Exe).IndexOf("Setup", StringComparison.OrdinalIgnoreCase) < 0 && File.Exists(Path.Combine(here, "config.json"))) { Data = here; Cache = Path.Combine(here, "fenster"); }
+        Portable = Path.GetFileName(Exe).IndexOf("Setup", StringComparison.OrdinalIgnoreCase) < 0 && (File.Exists(Path.Combine(here, "portable.txt")) || File.Exists(Path.Combine(here, "config.json")));
+        if (Portable) { Data = here; Cache = Path.Combine(here, "fenster"); }
     }
 
     public static string TestArg { get { return Test == "" ? "" : " \"--test=" + Test + "\"" + (Port == 8766 ? "" : " --port=" + Port) + (Lan ? " --lan" : ""); } }
@@ -47,23 +49,27 @@ static class Paths
 
     public static EventWaitHandle Signal(string what) { return new EventWaitHandle(false, EventResetMode.AutoReset, "HandyDeck" + what /* bleibt so, damit das Setup auch alte Versionen beenden kann */  + Port); }
 
+    // Eigener Eintrag, damit die portable Version den einer installierten nicht überschreibt.
+    static string RunName { get { return Portable ? Name + " Portable" : Name; } }
+
     public static bool Autostart
     {
-        get { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue(Name) != null; }
+        get { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue(RunName) != null; }
         set { SetAutostart(value, Exe); }
     }
 
     public static void SetAutostart(bool on, string exe)
     {
         using (var k = Registry.CurrentUser.CreateSubKey(RunKey))
-            if (on) k.SetValue(Name, "\"" + exe + "\" --no-open" + TestArg); else k.DeleteValue(Name, false);
+            if (on) k.SetValue(RunName, "\"" + exe + "\" --no-open" + TestArg); else k.DeleteValue(RunName, false);
     }
 
     public static bool OldAutostart { get { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue(OldName) != null; } }
 
-    // Startete bisher Handy-Deck mit Windows, startet jetzt AirDeck.
+    // Startete bisher Handy-Deck mit Windows, startet jetzt AirDeck. Die portable Version trägt nur ein, wo ihr Ordner jetzt liegt.
     public static void MoveAutostart()
     {
+        if (Portable) { if (Autostart) Autostart = true; return; }
         if (!OldAutostart) return;
         Autostart = true;
         DropOldAutostart();

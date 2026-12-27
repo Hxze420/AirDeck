@@ -1,0 +1,13 @@
+AirDeck portable
+
+English
+Start AirDeck.exe. Everything stays in this folder: layouts, pictures, paired devices, and settings.
+Keep this file next to AirDeck.exe, it switches on the portable mode.
+To remove AirDeck, turn off "Start with Windows" in its settings, quit it, and delete this folder.
+On another PC, connect Discord again: its sign-in is encrypted for this PC only.
+
+Deutsch
+Starte AirDeck.exe. Alles bleibt in diesem Ordner: Layouts, Bilder, gekoppelte Geräte und Einstellungen.
+Lass diese Datei neben AirDeck.exe liegen, sie schaltet den portablen Betrieb ein.
+Zum Entfernen in den Einstellungen "Mit Windows starten" ausschalten, AirDeck beenden und den Ordner löschen.
+An einem anderen PC Discord neu verbinden: Die Anmeldung ist nur für diesen PC verschlüsselt.

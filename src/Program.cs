@@ -164,6 +164,14 @@ static class Program
     public static Icon Symbol(Size n) { using (var s = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("icon.ico")) return new Icon(s, n); }
     static string WebVersion() { string p = Path.Combine(webDir, "app.html"); return File.GetLastWriteTimeUtc(File.Exists(p) ? p : Paths.Exe).Ticks + Lang.Code; }
 
+    // Läuft genau diese EXE schon?
+    static bool Myself()
+    {
+        foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(Paths.Exe)))
+            using (p) if (p.Id != Process.GetCurrentProcess().Id && Paths.Exe.Equals(Native.PathOf(p.Id), StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+
     [STAThread]
     static void Main(string[] args)
     {
@@ -175,6 +183,7 @@ static class Program
         if (Array.IndexOf(args, "--uninstall") >= 0) { Uninstall.Run(Array.IndexOf(args, "--silent") >= 0); return; }
         using (new Mutex(true, "HandyDeckPrototyp" + Port, out first))
         {
+            if (!first && !quiet && Paths.Portable && !Myself()) { MessageBox.Show(Lang.T("Es läuft schon ein anderes AirDeck. Beende es zuerst mit einem Rechtsklick auf das Symbol neben der Uhr."), "AirDeck"); return; }
             if (!first) { if (!quiet) { Native.AllowSetForegroundWindow(-1); using (var s = Paths.Signal("Show")) s.Set(); } return; }
             TcpListener l;
             try

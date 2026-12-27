@@ -171,11 +171,10 @@ static class Updates
             string dir = Path.Combine(Path.GetTempPath(), Prefix + Guid.NewGuid().ToString("N")), exe = Path.Combine(dir, File1), here = Path.GetDirectoryName(Paths.Exe);
             Directory.CreateDirectory(dir);
             File.WriteAllBytes(exe, b);
-            // Läuft AirDeck direkt aus einem Ordner, wird es dort ersetzt statt neu installiert.
-            bool portable = string.Equals(Paths.Data, here, StringComparison.OrdinalIgnoreCase);
+            // Die portable Version wird in ihrem Ordner ersetzt statt neu installiert.
             lock (gate) state = "start";
             // Das Setup beendet dieses Programm und startet danach die andere Version.
-            using (Process.Start(new ProcessStartInfo(exe, "--silent --update" + (portable ? " \"--here=" + here + "\"" : "") + Paths.TestArg) { UseShellExecute = false, WorkingDirectory = dir })) { }
+            using (Process.Start(new ProcessStartInfo(exe, "--silent --update" + (Paths.Portable ? " \"--here=" + here + "\"" : "") + Paths.TestArg) { UseShellExecute = false, WorkingDirectory = dir })) { }
             Thread.Sleep(60000); // Lebt AirDeck danach noch, hat das Setup selbst Bescheid gegeben.
         }
         catch (Bad e) { wrong = e.Message; }
