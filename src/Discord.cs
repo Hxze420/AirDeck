@@ -104,13 +104,13 @@ static class Discord
 
     static void NeedOn()
     {
-        if (status != "on") throw new Bad(status == "closed" ? "Discord ist am PC nicht geöffnet." : "Discord ist noch nicht verbunden. Das geht am PC in Handy-Deck unter „Discord“.");
+        if (status != "on") throw new Bad(status == "closed" ? "Discord ist am PC nicht geöffnet." : "Discord ist noch nicht verbunden. Das geht am PC in AirDeck unter „Discord“.");
     }
 
     static void NeedCall()
     {
         NeedOn();
-        if (!canShare) throw new Bad("Discord erlaubt das Streamen über Handy-Deck gerade nicht.");
+        if (!canShare) throw new Bad("Discord erlaubt das Streamen über AirDeck gerade nicht.");
         if (Ask("GET_SELECTED_VOICE_CHANNEL", new D(), null, 6000) == null) throw new Bad("Geh in Discord zuerst in einen Sprachkanal.");
     }
 
@@ -354,7 +354,7 @@ static class Discord
     {
         ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; // TLS 1.2
         var q = (HttpWebRequest)WebRequest.Create(TokenUrl);
-        q.Method = "POST"; q.ContentType = "application/x-www-form-urlencoded"; q.UserAgent = "Handy-Deck"; q.Timeout = 15000;
+        q.Method = "POST"; q.ContentType = "application/x-www-form-urlencoded"; q.UserAgent = "AirDeck"; q.Timeout = 15000;
         var body = Encoding.UTF8.GetBytes(form + "&client_id=" + J.S(s, "id") + "&client_secret=" + Uri.EscapeDataString(J.S(s, "secret")));
         string text;
         try

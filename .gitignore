@@ -1,6 +1,6 @@
 # Gebautes
 fertig/
-/Handy-Deck.exe
+/AirDeck.exe
 # Persönliche Daten, falls das Programm direkt aus diesem Ordner läuft
 config*.json
 discord.dat

@@ -10,7 +10,7 @@ static class Log
 {
     public static void Write(string s)
     {
-        try { lock (typeof(Log)) File.AppendAllText(Path.Combine(Config.Dir, "handy-deck.log"), DateTime.Now.ToString("s") + " " + s + "\r\n"); } catch { }
+        try { lock (typeof(Log)) File.AppendAllText(Path.Combine(Config.Dir, "airdeck.log"), DateTime.Now.ToString("s") + " " + s + "\r\n"); } catch { }
     }
 }
 

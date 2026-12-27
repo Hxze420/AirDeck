@@ -1,4 +1,4 @@
 using System.Reflection;
-[assembly: AssemblyTitle("Handy-Deck")]
-[assembly: AssemblyProduct("Handy-Deck")]
-[assembly: AssemblyVersion("1.15.1.0")]
+[assembly: AssemblyTitle("AirDeck")]
+[assembly: AssemblyProduct("AirDeck")]
+[assembly: AssemblyVersion("1.16.0.0")]

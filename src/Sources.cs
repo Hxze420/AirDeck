@@ -28,7 +28,7 @@ static class Sources
     [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
     [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int a, out int v, int size);
 
-    static readonly HashSet<string> skip = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Discord", "DiscordPTB", "DiscordCanary", "TextInputHost", "ShellExperienceHost", "SearchHost", "StartMenuExperienceHost", "LockApp", "Handy-Deck", "RazerAppEngine", "NVIDIA Overlay" };
+    static readonly HashSet<string> skip = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Discord", "DiscordPTB", "DiscordCanary", "TextInputHost", "ShellExperienceHost", "SearchHost", "StartMenuExperienceHost", "LockApp", "AirDeck", "RazerAppEngine", "NVIDIA Overlay" };
 
     public static List<Source> Windows()
     {

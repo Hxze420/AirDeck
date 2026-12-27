@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Handy-Deck Einstellungen</title>
+<title>AirDeck Einstellungen</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap">
 <link rel="icon" href="/icon.png">
@@ -126,7 +126,7 @@ h3{margin:8px 0 0;font-size:17px;line-height:24px;font-weight:700}
 </head>
 <body>
 <div class="page">
-<header><div><h1>Handy-Deck</h1><p class="dim"><button id="pcName" title="Namen ändern" hidden><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></button><input id="pcEdit" maxlength="24" aria-label="Name des PCs" hidden><span id="status">Verbinde …</span></p></div><button class="btn qrbtn" id="openPair" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path fill="currentColor" d="M13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg>Handy koppeln</button></header>
+<header><div><h1>AirDeck</h1><p class="dim"><button id="pcName" title="Namen ändern" hidden><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></button><input id="pcEdit" maxlength="24" aria-label="Name des PCs" hidden><span id="status">Verbinde …</span></p></div><button class="btn qrbtn" id="openPair" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path fill="currentColor" d="M13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg>Handy koppeln</button></header>
 <main>
   <section>
     <h2>Layouts</h2>
@@ -190,7 +190,7 @@ h3{margin:8px 0 0;font-size:17px;line-height:24px;font-weight:700}
   <section>
     <h2>Programm</h2>
     <label class="item"><input type="checkbox" id="auto">Mit Windows starten</label>
-    <p class="dim">Schließt du das Fenster, läuft Handy-Deck neben der Uhr weiter. Beenden kannst du es dort mit einem Rechtsklick. <span id="ver"></span></p>
+    <p class="dim">Schließt du das Fenster, läuft AirDeck neben der Uhr weiter. Beenden kannst du es dort mit einem Rechtsklick. <span id="ver"></span></p>
     <p class="dim">Fragen? Discord: <button class="link" id="askName" title="Name kopieren">edaterhater66</button> · <button class="link" id="askInvite" title="Im Browser öffnen">discord.gg/7M2S966R8e</button></p>
   </section>
 </main>
@@ -289,7 +289,7 @@ function drawGifs(names) {
 
 // ---- Discord ----
 function drawDiscord(d) {
-  const text = { off: "Noch nicht eingerichtet", closed: "Discord ist nicht geöffnet. Sobald du es startest, verbindet sich Handy-Deck.", wait: "Verbindet sich mit Discord …", ask: d.note, login: d.note, error: d.note, on: "Verbunden" + (d.user ? " als " + d.user : "") + (d.share ? "." : ". Streamen erlaubt Discord gerade nicht.") };
+  const text = { off: "Noch nicht eingerichtet", closed: "Discord ist nicht geöffnet. Sobald du es startest, verbindet sich AirDeck.", wait: "Verbindet sich mit Discord …", ask: d.note, login: d.note, error: d.note, on: "Verbunden" + (d.user ? " als " + d.user : "") + (d.share ? "." : ". Streamen erlaubt Discord gerade nicht.") };
   $("dcState").textContent = text[d.status] || d.note;
   $("dcDot").className = "dot" + (d.status === "on" ? " on" : d.status === "error" || d.status === "login" ? " bad" : "");
   $("dcSetup").hidden = d.known && !["login", "error"].includes(d.status);
@@ -534,7 +534,7 @@ async function showCode() {
   if (t !== qrText) { qrText = t; $("qr").setAttribute("d", qrPath(t)); $("addr").textContent = p.address; $("code").textContent = p.code; }
 }
 $("openPair").onclick = async () => {
-  try { await showCode(); } catch (e) { return say("Handy-Deck antwortet nicht."); }
+  try { await showCode(); } catch (e) { return say("AirDeck antwortet nicht."); }
   $("pairBox").append($("msg")); // Meldungen sollen über dem Pop-up liegen
   $("pairBox").showModal();
 };
@@ -558,7 +558,7 @@ async function refresh(force) {
     const l = lay.layouts.find((x) => x.id === a.layout);
     $("pcName").firstChild.textContent = a.pc; $("pcName").hidden = !$("pcEdit").hidden;
     $('status').textContent = !a.auto ? ' Auto ist aus, du wechselst selbst.' : ' zeigt gerade ' + (l ? l.name : '–') + ': ' + a.why + '.';
-  } catch { $("pcName").hidden = true; $('status').textContent = 'Handy-Deck läuft nicht. Starte Handy-Deck.exe.'; }
+  } catch { $("pcName").hidden = true; $('status').textContent = 'AirDeck läuft nicht. Starte AirDeck.exe.'; }
 }
 // Kontakt unter der Versionszeile
 $("askName").onclick = () => navigator.clipboard.writeText("edaterhater66").then(() => say("Name kopiert."), () => say("Kopieren hat nicht geklappt."));

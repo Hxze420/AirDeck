@@ -326,7 +326,7 @@ dialog .bar p:empty{display:none}
 <body>
 <section id="pair" hidden>
   <h1>Mit dem PC koppeln</h1>
-  <p>Klick am PC in Handy-Deck oben rechts auf „Handy koppeln“. Dort stehen QR-Code und Code.</p>
+  <p>Klick am PC in AirDeck oben rechts auf „Handy koppeln“. Dort stehen QR-Code und Code.</p>
   <form id="pairForm" style="display:flex;flex-direction:column;gap:14px">
     <label>Code<input type="text" id="code" autocomplete="off" autocapitalize="characters" maxlength="8" required></label>
     <button class="btn pri">Koppeln</button>
@@ -955,7 +955,7 @@ async function fullscreen() {
   d.replaceChildren(el("header", {}, el("h1", { id: "sheetTitle" }, "Vollbild einrichten"), el("button", { type: "button", className: "btn", style: "flex:none", onclick: () => d.close() }, "Schließen")),
     el("p", {}, "Dein Browser blendet die Adresse nicht aus. Als App vom Home-Bildschirm startet das Deck ohne sie. Das machst du nur einmal:"),
     el("ol", { className: "steps" }, step("Tippe im Browser auf das Teilen-Symbol, das Quadrat mit dem Pfeil nach oben."), step("Wähle „Zum Home-Bildschirm“. Siehst du „Als Web-App öffnen“, lass es eingeschaltet."), step("Tippe auf „Hinzufügen“ und öffne das Deck über das neue Symbol.")),
-    el("p", {}, "Fragt es dort nach einem Code, klick am PC in Handy-Deck oben rechts auf „Handy koppeln“."));
+    el("p", {}, "Fragt es dort nach einem Code, klick am PC in AirDeck oben rechts auf „Handy koppeln“."));
   openBox(d);
 }
 document.addEventListener("fullscreenchange", () => { if (layouts.length) draw(); });

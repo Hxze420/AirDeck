@@ -179,7 +179,8 @@ static class Program
                 l = new TcpListener(Paths.Test == "" ? IPAddress.Any : IPAddress.Loopback, Port);
                 l.Start();
             }
-            catch (Exception e) { Log.Write("Start: " + e); MessageBox.Show("Handy-Deck konnte nicht starten:\n" + e.Message, "Handy-Deck"); return; }
+            catch (Exception e) { Log.Write("Start: " + e); MessageBox.Show("AirDeck konnte nicht starten:\n" + e.Message, "AirDeck"); return; }
+            try { Paths.MoveAutostart(); } catch (Exception e) { Log.Write("Autostart: " + e.Message); }
             int w, io; ThreadPool.GetMinThreads(out w, out io); ThreadPool.SetMinThreads(Math.Max(w, 32), io); // wartende Geräte sollen niemanden aufhalten
             Watcher.Start();
             Discord.Start();
@@ -201,7 +202,7 @@ static class Program
             if (!quiet) OpenPage();
 
             var menu = new ContextMenu();
-            menu.MenuItems.Add("Handy-Deck öffnen", delegate { OpenPage(); });
+            menu.MenuItems.Add("AirDeck öffnen", delegate { OpenPage(); });
             var auto = menu.MenuItems.Add("Mit Windows starten", delegate { Paths.Autostart = !Paths.Autostart; });
             menu.Popup += delegate { auto.Checked = Paths.Autostart; };
             menu.MenuItems.Add("Beenden", delegate { Application.Exit(); });
@@ -317,7 +318,7 @@ static class Program
     {
         lock (pairGate)
         {
-            if ((DateTime.UtcNow - pageSeen).TotalSeconds > 15) throw new Bad("Klick am PC in Handy-Deck oben rechts auf „Handy koppeln“ und versuche es nochmal.");
+            if ((DateTime.UtcNow - pageSeen).TotalSeconds > 15) throw new Bad("Klick am PC in AirDeck oben rechts auf „Handy koppeln“ und versuche es nochmal.");
             if (J.S(b, "code").Trim().ToUpperInvariant() != code)
             {
                 Thread.Sleep(500);

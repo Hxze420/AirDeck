@@ -8,8 +8,10 @@ using Microsoft.Win32;
 // --test=ORDNER legt alles in einen eigenen Ordner, damit Tests die echte Installation nicht berühren.
 static class Paths
 {
-    public const string Version = "1.15.1";
-    public static string Test = "", Name = "Handy-Deck", App, Data, Cache, StartMenu, Desktop;
+    public const string Version = "1.16.0";
+    public static string Test = "", Name = "AirDeck", App, Data, Cache, StartMenu, Desktop;
+    // Bis 1.15.1 hieß das Programm Handy-Deck. Das Setup zieht solche Installationen um.
+    public static string OldName = "Handy-Deck", OldApp, OldData, OldCache;
     public static int Port = 8765;
     public static readonly string Exe = Assembly.GetExecutingAssembly().Location;
 
@@ -19,13 +21,16 @@ static class Paths
     {
         foreach (var a in args)
         {
-            if (a.StartsWith("--test=")) { Test = Path.GetFullPath(a.Substring(7)); Name = "Handy-Deck Test"; Port = 8766; }
+            if (a.StartsWith("--test=")) { Test = Path.GetFullPath(a.Substring(7)); Name = "AirDeck Test"; OldName = "Handy-Deck Test"; Port = 8766; }
             if (a.StartsWith("--port=")) int.TryParse(a.Substring(7), out Port);
         }
         bool t = Test != "";
-        App = t ? Path.Combine(Test, "app") : In(Environment.SpecialFolder.LocalApplicationData, @"Programs\Handy-Deck");
-        Data = t ? Path.Combine(Test, "data") : In(Environment.SpecialFolder.ApplicationData, "Handy-Deck");
-        Cache = t ? Path.Combine(Test, "cache") : In(Environment.SpecialFolder.LocalApplicationData, @"Handy-Deck\Fenster");
+        App = t ? Path.Combine(Test, "programm") : In(Environment.SpecialFolder.LocalApplicationData, @"Programs\AirDeck");
+        Data = t ? Path.Combine(Test, "daten") : In(Environment.SpecialFolder.ApplicationData, "AirDeck");
+        Cache = t ? Path.Combine(Test, "fenster") : In(Environment.SpecialFolder.LocalApplicationData, @"AirDeck\Fenster");
+        OldApp = t ? Path.Combine(Test, "app") : In(Environment.SpecialFolder.LocalApplicationData, @"Programs\Handy-Deck");
+        OldData = t ? Path.Combine(Test, "data") : In(Environment.SpecialFolder.ApplicationData, "Handy-Deck");
+        OldCache = t ? Path.Combine(Test, "cache") : In(Environment.SpecialFolder.LocalApplicationData, @"Handy-Deck\Fenster");
         StartMenu = t ? Path.Combine(Test, "start") : Environment.GetFolderPath(Environment.SpecialFolder.Programs);
         Desktop = t ? Path.Combine(Test, "desktop") : Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
         // Liegt eine config.json neben der EXE, läuft das Programm direkt aus dem Ordner (so arbeitet der Prototyp).
@@ -34,10 +39,11 @@ static class Paths
     }
 
     public static string TestArg { get { return Test == "" ? "" : " \"--test=" + Test + "\""; } }
-    public static string UninstallKey { get { return @"Software\Microsoft\Windows\CurrentVersion\Uninstall\" + Name; } }
+    public static string UninstallKey { get { return Uninstalls + Name; } }
+    public const string Uninstalls = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\";
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
-    public static EventWaitHandle Signal(string what) { return new EventWaitHandle(false, EventResetMode.AutoReset, "HandyDeck" + what + Port); }
+    public static EventWaitHandle Signal(string what) { return new EventWaitHandle(false, EventResetMode.AutoReset, "HandyDeck" + what /* bleibt so, damit das Setup auch alte Versionen beenden kann */  + Port); }
 
     public static bool Autostart
     {
@@ -51,7 +57,18 @@ static class Paths
             if (on) k.SetValue(Name, "\"" + exe + "\" --no-open" + TestArg); else k.DeleteValue(Name, false);
     }
 
-    // Bittet ein laufendes Handy-Deck, sich zu beenden. true, wenn danach keins mehr läuft.
+    public static bool OldAutostart { get { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue(OldName) != null; } }
+
+    // Startete bisher Handy-Deck mit Windows, startet jetzt AirDeck.
+    public static void MoveAutostart()
+    {
+        if (!OldAutostart) return;
+        Autostart = true;
+        DropOldAutostart();
+    }
+    public static void DropOldAutostart() { using (var k = Registry.CurrentUser.CreateSubKey(RunKey)) k.DeleteValue(OldName, false); }
+
+    // Bittet ein laufendes AirDeck, sich zu beenden. true, wenn danach keins mehr läuft.
     public static bool Quit()
     {
         using (var q = Signal("Quit")) q.Set();

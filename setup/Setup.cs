@@ -6,17 +6,17 @@ using System.Reflection;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("Handy-Deck Setup")]
-[assembly: AssemblyVersion("1.15.1.0")]
+[assembly: AssemblyTitle("AirDeck Setup")]
+[assembly: AssemblyVersion("1.16.0.0")]
 
-// Installiert Handy-Deck für den angemeldeten Benutzer, ohne Administratorrechte.
+// Installiert AirDeck für den angemeldeten Benutzer, ohne Administratorrechte.
 static class Setup
 {
     [STAThread]
     static int Main(string[] args)
     {
         Paths.Init(args);
-        if (Array.IndexOf(args, "--silent") >= 0) { try { Install(true, false); return 0; } catch (Exception e) { File.WriteAllText(Path.Combine(Path.GetTempPath(), "handy-deck-setup.log"), e.ToString()); return 1; } }
+        if (Array.IndexOf(args, "--silent") >= 0) { try { Install(true, Paths.Autostart || Paths.OldAutostart); return 0; } catch (Exception e) { File.WriteAllText(Path.Combine(Path.GetTempPath(), "airdeck-setup.log"), e.ToString()); return 1; } }
         Application.EnableVisualStyles();
         Application.Run(new SetupForm());
         return 0;
@@ -29,11 +29,42 @@ static class Setup
         Directory.CreateDirectory(folder);
         dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
         dynamic l = shell.CreateShortcut(Path.Combine(folder, Paths.Name + ".lnk"));
-        l.TargetPath = exe; l.Arguments = Paths.TestArg.Trim(); l.WorkingDirectory = Paths.App; l.Description = "Handy-Deck: dein Handy als Stream Deck";
+        l.TargetPath = exe; l.Arguments = Paths.TestArg.Trim(); l.WorkingDirectory = Paths.App; l.Description = "AirDeck: dein Handy als Stream Deck";
         l.Save();
     }
 
     public static string Import() { return Path.Combine(Path.GetDirectoryName(Paths.Exe), "config.json"); }
+
+    static bool Has(string dir) { return File.Exists(Path.Combine(dir, "config.json")); }
+    public static bool OldSettings { get { return Has(Paths.OldData) && !Has(Paths.Data); } }
+
+    // Einstellungen aus der Zeit als Handy-Deck. Klappt das nicht, bricht das Setup ab, bevor etwas entfernt ist.
+    static void TakeOver()
+    {
+        if (!OldSettings) return;
+        if (!Directory.Exists(Paths.Data)) { Directory.CreateDirectory(Path.GetDirectoryName(Paths.Data)); Directory.Move(Paths.OldData, Paths.Data); }
+        else
+        {
+            foreach (var part in new[] { "gifs", "profile", "" })
+            {
+                string from = Path.Combine(Paths.OldData, part), to = Path.Combine(Paths.Data, part);
+                if (!Directory.Exists(from)) continue;
+                Directory.CreateDirectory(to);
+                foreach (var f in Directory.GetFiles(from)) if (!File.Exists(Path.Combine(to, Path.GetFileName(f)))) File.Copy(f, Path.Combine(to, Path.GetFileName(f)));
+            }
+        }
+        try { if (Directory.Exists(Paths.OldCache) && !Directory.Exists(Paths.Cache)) { Directory.CreateDirectory(Path.GetDirectoryName(Paths.Cache)); Directory.Move(Paths.OldCache, Paths.Cache); } } catch { }
+    }
+
+    // Räumt nur weg, was das alte Setup angelegt hat.
+    static void DropOld()
+    {
+        Paths.DropOldAutostart();
+        foreach (var d in new[] { Paths.StartMenu, Paths.Desktop }) File.Delete(Path.Combine(d, Paths.OldName + ".lnk"));
+        Registry.CurrentUser.DeleteSubKey(Paths.Uninstalls + Paths.OldName, false);
+        try { File.Delete(Path.Combine(Paths.OldApp, "Handy-Deck.exe")); Directory.Delete(Paths.OldApp); } catch { }
+        try { if (Paths.Test == "") Directory.Delete(Path.GetDirectoryName(Paths.OldCache)); } catch { }
+    }
 
     // Gibt zurück, ob Einstellungen des Prototyps übernommen wurden.
     public static bool Install(bool desktop, bool autostart)
@@ -41,12 +72,14 @@ static class Setup
         if (!Paths.Quit())
         {
             // Der Prototyp kennt das Zeichen zum Beenden noch nicht.
-            foreach (var p in Process.GetProcessesByName("Handy-Deck")) using (p) if (Paths.Test == "") { p.Kill(); p.WaitForExit(3000); }
-            if (!Paths.Quit()) throw new Exception("Handy-Deck läuft noch. Beende es über das Symbol neben der Uhr und versuche es nochmal.");
+            foreach (var n in new[] { "AirDeck", "Handy-Deck" })
+                foreach (var p in Process.GetProcessesByName(n)) using (p) if (Paths.Test == "") { p.Kill(); p.WaitForExit(3000); }
+            if (!Paths.Quit()) throw new Exception("AirDeck läuft noch. Beende es über das Symbol neben der Uhr und versuche es nochmal.");
         }
+        TakeOver();
         Directory.CreateDirectory(Paths.App);
-        string exe = Path.Combine(Paths.App, "Handy-Deck.exe");
-        using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("Handy-Deck.exe")) using (var f = File.Create(exe)) s.CopyTo(f);
+        string exe = Path.Combine(Paths.App, "AirDeck.exe");
+        using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("AirDeck.exe")) using (var f = File.Create(exe)) s.CopyTo(f);
 
         // Vorhandene Einstellungen werden nie überschrieben.
         Directory.CreateDirectory(Paths.Data);
@@ -74,11 +107,12 @@ static class Setup
             k.SetValue("UninstallString", "\"" + exe + "\" --uninstall" + Paths.TestArg);
             k.SetValue("EstimatedSize", (int)(new FileInfo(exe).Length / 1024)); k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1);
         }
+        DropOld();
         SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero); // Windows soll das neue Symbol gleich zeigen
         return taken;
     }
 
-    public static void Start() { Process.Start(new ProcessStartInfo(Path.Combine(Paths.App, "Handy-Deck.exe"), Paths.TestArg.Trim()) { WorkingDirectory = Paths.App }); }
+    public static void Start() { Process.Start(new ProcessStartInfo(Path.Combine(Paths.App, "AirDeck.exe"), Paths.TestArg.Trim()) { WorkingDirectory = Paths.App }); }
 }
 
 class SetupForm : Form
@@ -91,15 +125,15 @@ class SetupForm : Form
     public SetupForm()
     {
         AutoScaleDimensions = new SizeF(96, 96); AutoScaleMode = AutoScaleMode.Dpi;
-        Text = "Handy-Deck Setup"; Icon = Icon.ExtractAssociatedIcon(Paths.Exe);
+        Text = "AirDeck Setup"; Icon = Icon.ExtractAssociatedIcon(Paths.Exe);
         ClientSize = new Size(480, 330); FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.FromArgb(15, 17, 19); ForeColor = Color.FromArgb(244, 245, 246); Font = new Font("Segoe UI", 10.5f);
-        var title = new Label { Text = "Handy-Deck installieren", Font = new Font("Segoe UI Semibold", 18f), Location = new Point(24, 20), Size = new Size(432, 40) };
+        var title = new Label { Text = "AirDeck installieren", Font = new Font("Segoe UI Semibold", 18f), Location = new Point(24, 20), Size = new Size(432, 40) };
         text.Location = new Point(26, 68); text.Size = new Size(430, 104);
         text.Text = "Dein Handy wird zum Stream Deck für diesen PC. Installiert wird nur für dein Benutzerkonto." +
-            (File.Exists(Import()) ? "\n\nDeine bisherigen Layouts, GIFs und gekoppelten Handys werden übernommen." : "");
+            (Setup.OldSettings || File.Exists(Import()) ? "\n\nDeine bisherigen Layouts, GIFs und gekoppelten Handys werden übernommen." : "");
         desk.Text = "Symbol auf dem Desktop"; desk.Checked = true; desk.Location = new Point(28, 180); desk.Size = new Size(420, 28);
-        auto.Text = "Mit Windows starten"; auto.Checked = Paths.Autostart; auto.Location = new Point(28, 210); auto.Size = new Size(420, 28);
+        auto.Text = "Mit Windows starten"; auto.Checked = Paths.Autostart || Paths.OldAutostart; auto.Location = new Point(28, 210); auto.Size = new Size(420, 28);
         go.Text = "Installieren"; go.Location = new Point(296, 268); go.Size = new Size(160, 42); go.FlatStyle = FlatStyle.Flat; go.FlatAppearance.BorderSize = 0;
         go.BackColor = Color.FromArgb(242, 193, 78); go.ForeColor = Color.FromArgb(23, 25, 28); go.Font = new Font("Segoe UI Semibold", 11f);
         go.Click += delegate { Click1(); };
@@ -122,7 +156,7 @@ class SetupForm : Form
             text.Text = "Fertig installiert." + (taken ? " Deine Einstellungen sind übernommen." : "") + "\n\nWichtig: Fragt Windows gleich nach der Firewall, klick auf „Zulassen“. Sonst erreicht dein Handy den PC nicht.";
             go.Text = "Starten";
         }
-        catch (Exception e) { MessageBox.Show("Die Installation hat nicht geklappt:\n" + e.Message, "Handy-Deck Setup", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        catch (Exception e) { MessageBox.Show("Die Installation hat nicht geklappt:\n" + e.Message, "AirDeck Setup", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         go.Enabled = true; Cursor = Cursors.Default;
     }
 }
