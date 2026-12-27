@@ -1,0 +1,104 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Net;
+using System.Security.Cryptography;
+using System.Threading;
+using System.Windows.Forms;
+
+// Sucht auf GitHub nach einer neuen Version. Geladen und installiert wird nur nach einem Ja.
+static class Updates
+{
+    // version.json: { "version": "1.18.0", "sha256": "…", "notes": ["…"] }, daneben liegt das Setup.
+    static string Feed = "https://github.com/Hxze420/Handy-Desk/raw/main/";
+    const string File1 = "AirDeck-Setup.exe", Prefix = "AirDeck-Update-";
+    const int MaxBytes = 60 * 1024 * 1024;
+    static int busy;
+    static string refused = ""; // „Nein“ gilt bis zum nächsten Start, damit das Öffnen nicht nervt
+
+    public static void Init(string[] args)
+    {
+        // Nur im Testbetrieb darf die Quelle eine andere sein.
+        if (Paths.Test != "") { Feed = ""; foreach (var a in args) if (a.StartsWith("--feed=")) Feed = a.Substring(7); }
+        try { foreach (var d in Directory.GetDirectories(Path.GetTempPath(), Prefix + "*")) if (Directory.GetCreationTimeUtc(d) < DateTime.UtcNow.AddHours(-1)) Directory.Delete(d, true); } catch { }
+    }
+
+    static byte[] Load(string name, int max)
+    {
+        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+        var q = WebRequest.Create(Feed + name);
+        q.Timeout = 15000;
+        var h = q as HttpWebRequest;
+        if (h != null) { h.UserAgent = "AirDeck"; h.ReadWriteTimeout = 15000; }
+        using (var r = q.GetResponse()) using (var s = r.GetResponseStream()) using (var m = new MemoryStream())
+        {
+            var b = new byte[65536]; int n;
+            while ((n = s.Read(b, 0, b.Length)) > 0) { m.Write(b, 0, n); if (m.Length > max) throw new Bad("Die Datei ist zu groß."); }
+            return m.ToArray();
+        }
+    }
+
+    // manual: Der Nutzer hat selbst gesucht und bekommt immer eine Antwort.
+    public static void Check(Control ui, Func<Form> window, bool manual)
+    {
+        if (Feed == "" || Interlocked.Exchange(ref busy, 1) == 1) return;
+        ThreadPool.QueueUserWorkItem(delegate
+        {
+            string version = "", sha = "", notes = "", error = "";
+            try
+            {
+                var j = Config.Parse(System.Text.Encoding.UTF8.GetString(Load("version.json", 65536)));
+                version = new Version(J.S(j, "version")).ToString(); sha = J.S(j, "sha256");
+                foreach (var n in J.A(j, "notes")) { string t = n.ToString(); notes += "\n•  " + (t.Length > 160 ? t.Substring(0, 160) + "…" : t); if (notes.Length > 900) break; }
+            }
+            catch (Exception e) { error = "Die Suche nach Updates hat nicht geklappt. Prüf deine Internetverbindung und versuch es später nochmal."; Log.Write("Update-Suche: " + e.Message); }
+            bool fresh = error == "" && new Version(version) > new Version(Paths.Version);
+            ui.BeginInvoke((Action)delegate
+            {
+                bool go = false;
+                try
+                {
+                    if (error != "") { if (manual) Say(window(), error, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+                    else if (!fresh) { if (manual) Say(window(), "Du hast schon die neueste Version (" + Paths.Version + ").", MessageBoxButtons.OK, MessageBoxIcon.Information); }
+                    else if (manual || refused != version)
+                    {
+                        go = Say(window(), "Möchtest du das Update " + version + " herunterladen?" + (notes == "" ? "" : "\n\nDas ist neu:" + notes) +
+                            "\n\nAirDeck installiert es danach gleich und startet kurz neu. Deine Einstellungen bleiben erhalten.", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+                        if (!go) refused = version;
+                    }
+                }
+                finally { if (!go) busy = 0; }
+                if (go) ThreadPool.QueueUserWorkItem(delegate { Install(ui, window, sha); });
+            });
+        });
+    }
+
+    static void Install(Control ui, Func<Form> window, string sha)
+    {
+        string error = "";
+        try
+        {
+            var b = Load(File1, MaxBytes);
+            string have;
+            using (var h = SHA256.Create()) have = BitConverter.ToString(h.ComputeHash(b)).Replace("-", "");
+            if (!have.Equals(sha, StringComparison.OrdinalIgnoreCase)) throw new Bad("Das Update wird gerade erst veröffentlicht oder ist unvollständig. Versuch es in ein paar Minuten nochmal.");
+            string dir = Path.Combine(Path.GetTempPath(), Prefix + Guid.NewGuid().ToString("N")), exe = Path.Combine(dir, File1), here = Path.GetDirectoryName(Paths.Exe);
+            Directory.CreateDirectory(dir);
+            File.WriteAllBytes(exe, b);
+            // Läuft AirDeck direkt aus einem Ordner, wird es dort ersetzt statt neu installiert.
+            bool portable = string.Equals(Paths.Data, here, StringComparison.OrdinalIgnoreCase);
+            // Das Setup beendet dieses Programm und startet danach die neue Version.
+            using (Process.Start(new ProcessStartInfo(exe, "--silent --update" + (portable ? " \"--here=" + here + "\"" : "") + Paths.TestArg) { UseShellExecute = false, WorkingDirectory = dir })) { }
+        }
+        catch (Bad e) { error = e.Message; }
+        catch (Exception e) { error = "Das Update ließ sich nicht laden. Versuch es später nochmal."; Log.Write("Update: " + e); }
+        if (error != "") ui.BeginInvoke((Action)delegate { busy = 0; Say(window(), error, MessageBoxButtons.OK, MessageBoxIcon.Warning); });
+    }
+
+    static DialogResult Say(Form owner, string text, MessageBoxButtons b, MessageBoxIcon i)
+    {
+        if (owner != null && !owner.IsDisposed && owner.Visible && owner.WindowState != FormWindowState.Minimized) return MessageBox.Show(owner, text, "AirDeck Update", b, i);
+        using (var top = new Form { TopMost = true }) return MessageBox.Show(top, text, "AirDeck Update", b, i); // sonst läge die Frage hinter anderen Fenstern
+    }
+}

@@ -8,7 +8,7 @@ using Microsoft.Win32;
 // --test=ORDNER legt alles in einen eigenen Ordner, damit Tests die echte Installation nicht berühren.
 static class Paths
 {
-    public const string Version = "1.17.0";
+    public const string Version = "1.18.0";
     public static string Test = "", Name = "AirDeck", App, Data, Cache, StartMenu, Desktop;
     // Bis 1.15.1 hieß das Programm Handy-Deck. Das Setup zieht solche Installationen um.
     public static string OldName = "Handy-Deck", OldApp, OldData, OldCache;

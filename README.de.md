@@ -23,7 +23,7 @@ Das Setup ist nicht signiert, deshalb kann Windows SmartScreen beim ersten Start
 
 Schließt du das Fenster, läuft AirDeck neben der Uhr weiter. Beenden kannst du es dort mit einem Rechtsklick auf das Symbol.
 
-**Aktualisieren:** Neues Setup einfach darüber installieren, die Einstellungen bleiben. Das gilt auch für alte Versionen, die noch Handy-Deck hießen.
+**Aktualisieren:** Gibt es beim Öffnen eine neue Version, fragt AirDeck, ob es sie herunterladen soll. Selbst suchen: Rechtsklick auf das Symbol neben der Uhr, **Nach Updates suchen**. Von Version 1.17.0 oder älter, auch wenn sie noch Handy-Deck heißt, einmal das neue Setup darüber installieren. Die Einstellungen bleiben.
 
 **Entfernen:** Windows-Einstellungen, Apps, AirDeck.
 
@@ -45,7 +45,7 @@ Schließt du das Fenster, läuft AirDeck neben der Uhr weiter. Beenden kannst du
 - Nur gekoppelte Geräte dürfen etwas auslösen. Koppeln geht nur, solange das Fenster „Handy koppeln“ am PC offen ist.
 - Das Handy kann nur Programme und Spiele wählen, die der PC selbst gefunden hat oder die du am PC eingetragen hast, dazu Webadressen, feste Ordner und feste Befehle.
 - Die Verbindung ist im Heimnetz unverschlüsselt. Nicht in fremden WLANs verwenden.
-- Die Schrift lädt AirDeck von Google Fonts, auch am Handy. Symbole von Webseiten holt es einmal direkt von der jeweiligen Seite. Verbindest du Discord, spricht es auch mit Discord.
+- Die Schrift lädt AirDeck von Google Fonts, auch am Handy. Symbole von Webseiten holt es einmal direkt von der jeweiligen Seite. Verbindest du Discord, spricht es auch mit Discord. Für die Update-Suche fragt es diese GitHub-Seite ab.
 
 ## Dateien
 

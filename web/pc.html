@@ -190,7 +190,7 @@ h3{margin:8px 0 0;font-size:17px;line-height:24px;font-weight:700}
   <section>
     <h2>Programm</h2>
     <label class="item"><input type="checkbox" id="auto">Mit Windows starten</label>
-    <p class="dim">Schließt du das Fenster, läuft AirDeck neben der Uhr weiter. Beenden kannst du es dort mit einem Rechtsklick. <span id="ver"></span></p>
+    <p class="dim">Schließt du das Fenster, läuft AirDeck neben der Uhr weiter. Beenden kannst du es dort mit einem Rechtsklick. <span id="ver"></span> <button class="link" id="findUpdate">Nach Updates suchen</button></p>
     <p class="dim">Fragen? Discord: <button class="link" id="askName" title="Name kopieren">edaterhater66</button> · <button class="link" id="askInvite" title="Im Browser öffnen">discord.gg/7M2S966R8e</button></p>
   </section>
 </main>
@@ -562,6 +562,7 @@ async function refresh(force) {
 }
 // Kontakt unter der Versionszeile
 $("askName").onclick = () => navigator.clipboard.writeText("edaterhater66").then(() => say("Name kopiert."), () => say("Kopieren hat nicht geklappt."));
+$("findUpdate").onclick = () => api("admin/update", {}).then(() => say("Sucht nach Updates …"), (e) => say(e.message));
 $("askInvite").onclick = () => api("admin/discord", { invite: true }).catch((e) => say(e.message));
 $("upload").onclick = () => $("file").click();
 $("file").addEventListener("cancel", () => { wallFor = null; });

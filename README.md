@@ -23,7 +23,7 @@ The setup is not signed, so Windows SmartScreen may warn you the first time you 
 
 If you close the window, AirDeck keeps running next to the clock. To quit, right-click its icon there.
 
-**Updating:** install the new setup over the old one, your settings stay. This also works for old versions that were still called Handy-Deck.
+**Updating:** when you open AirDeck and there is a new version, it asks whether to download it. To check yourself, right-click its icon next to the clock and choose **Nach Updates suchen** (check for updates). From version 1.17.0 or older, including those still called Handy-Deck, install the new setup over the old one once. Your settings stay.
 
 **Removing:** Windows settings, Apps, AirDeck.
 
@@ -45,7 +45,7 @@ If you close the window, AirDeck keeps running next to the clock. To quit, right
 - Only paired devices can trigger anything. Pairing only works while the pairing window is open on the PC.
 - The phone can only choose programs and games that the PC found itself or that you added on the PC, plus web addresses, fixed folders, and fixed commands.
 - The connection on your home network is not encrypted. Don't use it on other people's Wi-Fi.
-- AirDeck loads its font from Google Fonts, on the phone too, and fetches website icons once, directly from each site. If you connect Discord, it also talks to Discord.
+- AirDeck loads its font from Google Fonts, on the phone too, and fetches website icons once, directly from each site. If you connect Discord, it also talks to Discord. To look for updates, it asks this GitHub page.
 
 ## Files
 

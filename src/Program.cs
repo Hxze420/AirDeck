@@ -139,6 +139,13 @@ static class Program
         if (window.WindowState == FormWindowState.Minimized) window.WindowState = FormWindowState.Normal;
         window.Activate();
         Native.Focus(window.Handle);
+        FindUpdate(false);
+    }
+
+    static void FindUpdate(bool manual)
+    {
+        if (window != null && !window.IsDisposed && window.Loading) { window.Loaded = delegate { FindUpdate(manual); }; return; }
+        Updates.Check(ui, delegate { return window; }, manual);
     }
 
     // Wartet auf Zeichen anderer Prozesse: Fenster zeigen (zweiter Start) oder beenden (Setup).
@@ -166,6 +173,7 @@ static class Program
     {
         bool quiet = Array.IndexOf(args, "--no-open") >= 0, first;
         Paths.Init(args);
+        Updates.Init(args);
         Application.EnableVisualStyles();
         if (Array.IndexOf(args, "--uninstall") >= 0) { Uninstall.Run(Array.IndexOf(args, "--silent") >= 0); return; }
         using (new Mutex(true, "HandyDeckPrototyp" + Port, out first))
@@ -206,6 +214,7 @@ static class Program
             menu.MenuItems.Add("AirDeck öffnen", delegate { OpenPage(); });
             var auto = menu.MenuItems.Add("Mit Windows starten", delegate { Paths.Autostart = !Paths.Autostart; });
             menu.Popup += delegate { auto.Checked = Paths.Autostart; };
+            menu.MenuItems.Add("Nach Updates suchen", delegate { FindUpdate(true); });
             menu.MenuItems.Add("Beenden", delegate { Application.Exit(); });
             using (var icon = new NotifyIcon { Icon = Program.Symbol(SystemInformation.SmallIconSize), Text = Paths.Name, Visible = true, ContextMenu = menu })
             {
@@ -347,6 +356,7 @@ static class Program
             else if (path == "/api/admin/device") Config.SetDevice(J.S(b, "id"), J.S(b, "name"), J.S(b, "layout"));
             else if (path == "/api/admin/auto") Config.Auto = J.S(b, "on") == "True";
             else if (path == "/api/admin/bar") Config.Bar = J.S(b, "on") == "True";
+            else if (path == "/api/admin/update") ui.BeginInvoke((Action)delegate { FindUpdate(true); });
             else if (path == "/api/admin/discord") Discord.Setup(b);
             else if (path == "/api/admin/name") Config.SetPcName(J.S(b, "name"));
             else if (path == "/api/admin/autostart") Paths.Autostart = J.S(b, "on") == "True";

@@ -7,7 +7,7 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("AirDeck Setup")]
-[assembly: AssemblyVersion("1.17.0.0")]
+[assembly: AssemblyVersion("1.18.0.0")]
 
 // Installiert AirDeck für den angemeldeten Benutzer, ohne Administratorrechte.
 static class Setup
@@ -16,10 +16,44 @@ static class Setup
     static int Main(string[] args)
     {
         Paths.Init(args);
+        if (Array.IndexOf(args, "--update") >= 0) return Update(args);
         if (Array.IndexOf(args, "--silent") >= 0) { try { Install(true, Paths.Autostart || Paths.OldAutostart); return 0; } catch (Exception e) { File.WriteAllText(Path.Combine(Path.GetTempPath(), "airdeck-setup.log"), e.ToString()); return 1; } }
         Application.EnableVisualStyles();
         Application.Run(new SetupForm());
         return 0;
+    }
+
+    // Vom Programm selbst gestartet, nachdem der Nutzer dem Update zugestimmt hat. Danach läuft AirDeck in jedem Fall wieder.
+    static int Update(string[] args)
+    {
+        string here = "";
+        foreach (var a in args) if (a.StartsWith("--here=")) here = a.Substring(7);
+        int code = 0;
+        try
+        {
+            if (here == "") Install(File.Exists(Path.Combine(Paths.Desktop, Paths.Name + ".lnk")), Paths.Autostart || Paths.OldAutostart);
+            else { Paths.App = here; Stop(); Unpack(Path.Combine(here, "AirDeck.exe")); }
+        }
+        catch (Exception e)
+        {
+            code = 1;
+            MessageBox.Show("Das Update hat nicht geklappt, deine bisherige Version bleibt.\n" + e.Message, "AirDeck Update", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        try { Start(); } catch { }
+        return code;
+    }
+
+    // Erst vollständig daneben schreiben, dann tauschen: Bricht etwas ab, bleibt die alte Version heil.
+    static void Unpack(string exe)
+    {
+        string part = exe + ".neu";
+        using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("AirDeck.exe")) using (var f = File.Create(part)) s.CopyTo(f);
+        for (int i = 0; ; i++)
+        {
+            try { File.Delete(exe); break; } // Das beendete Programm gibt seine Datei manchmal erst kurz danach frei.
+            catch (Exception) { if (i == 40) { File.Delete(part); throw; } System.Threading.Thread.Sleep(250); }
+        }
+        File.Move(part, exe);
     }
 
     [System.Runtime.InteropServices.DllImport("shell32")] static extern void SHChangeNotify(int what, int flags, IntPtr a, IntPtr b);
@@ -66,8 +100,7 @@ static class Setup
         try { if (Paths.Test == "") Directory.Delete(Path.GetDirectoryName(Paths.OldCache)); } catch { }
     }
 
-    // Gibt zurück, ob Einstellungen des Prototyps übernommen wurden.
-    public static bool Install(bool desktop, bool autostart)
+    static void Stop()
     {
         if (!Paths.Quit())
         {
@@ -76,10 +109,16 @@ static class Setup
                 foreach (var p in Process.GetProcessesByName(n)) using (p) if (Paths.Test == "") { p.Kill(); p.WaitForExit(3000); }
             if (!Paths.Quit()) throw new Exception("AirDeck läuft noch. Beende es über das Symbol neben der Uhr und versuche es nochmal.");
         }
+    }
+
+    // Gibt zurück, ob Einstellungen des Prototyps übernommen wurden.
+    public static bool Install(bool desktop, bool autostart)
+    {
+        Stop();
         TakeOver();
         Directory.CreateDirectory(Paths.App);
         string exe = Path.Combine(Paths.App, "AirDeck.exe");
-        using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("AirDeck.exe")) using (var f = File.Create(exe)) s.CopyTo(f);
+        Unpack(exe);
 
         // Vorhandene Einstellungen werden nie überschrieben.
         Directory.CreateDirectory(Paths.Data);
