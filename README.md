@@ -48,9 +48,10 @@ If you close the window, AirDeck keeps running next to the clock. To quit, right
 - **Appearance:** your own colors, pictures, and GIFs, for the whole deck or single buttons. Portrait and landscape each have their own arrangement.
 - **Safety prompt:** AirDeck asks before a button ends a game or a stream.
 - **Editing:** click a button in the preview on the PC and change it next to it, or edit right on the phone.
+- **Size:** make the PC window smaller or larger in the settings, from 80% to 200%, or with **Ctrl** and plus, minus, or the mouse wheel.
 - **Language:** English or German. Switch in the settings (gear at the bottom left), on the phone under **Edit**, or by right-clicking the icon next to the clock. New installations start in English.
 
-![AirDeck on the PC: layouts and profiles on the left, a preview of the deck on the right](bilder/pc-en.jpg)
+![AirDeck on the PC: a preview of the deck in the middle, the settings of the selected button on the right](bilder/pc-en.jpg)
 
 ## Security
 

@@ -63,6 +63,13 @@ static class Config
 
     public static string[] Strings(string k) { lock (gate) return Array.ConvertAll(J.A(data, k), delegate(object o) { return "" + o; }); }
 
+    // Größe des PC-Fensters in Prozent, kommt zur Skalierung von Windows dazu.
+    static readonly int[] Scales = { 80, 90, 100, 110, 125, 150, 175, 200 };
+    public static int Scale
+    {
+        get { lock (gate) { int n = J.I(data, "scale"); return Array.IndexOf(Scales, n) < 0 ? 100 : n; } }
+        set { if (Array.IndexOf(Scales, value) < 0) throw new Bad(Lang.T("Diese Größe gibt es nicht.")); lock (gate) { data["scale"] = value; Save(); } }
+    }
     public static void SetLang(bool en) { lock (gate) { Lang.En = en; data["lang"] = Lang.Code; Save(); } }
 
     // ---- Kopplung ----

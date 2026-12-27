@@ -129,6 +129,8 @@ static class Program
     }
 
     static DeckWindow window;
+    // Nur das eigene Fenster lässt sich von hier vergrößern, ein Browser hat dafür seinen eigenen Zoom.
+    static bool Own { get { var w = window; return w != null && !w.IsDisposed; } }
     static Control ui;
     static string Page { get { return "http://localhost:" + Port + "/pc"; } }
     static void OpenBrowser() { try { Process.Start(Page); } catch { } }
@@ -180,7 +182,7 @@ static class Program
                 Directory.CreateDirectory(Paths.Data);
                 Library.Scan();
                 Config.Load();
-                l = new TcpListener(Paths.Test == "" ? IPAddress.Any : IPAddress.Loopback, Port);
+                l = new TcpListener(Paths.Test == "" || Paths.Lan ? IPAddress.Any : IPAddress.Loopback, Port);
                 l.Start();
             }
             catch (Exception e) { Log.Write("Start: " + e); MessageBox.Show(Lang.T("AirDeck konnte nicht starten:\n") + e.Message, "AirDeck"); return; }
@@ -358,6 +360,7 @@ static class Program
             else if (path == "/api/admin/device") Config.SetDevice(J.S(b, "id"), J.S(b, "name"), J.S(b, "layout"));
             else if (path == "/api/admin/auto") Config.Auto = J.S(b, "on") == "True";
             else if (path == "/api/admin/bar") Config.Bar = J.S(b, "on") == "True";
+            else if (path == "/api/admin/scale") { Config.Scale = J.I(b, "scale"); ui.BeginInvoke((Action)delegate { if (Own) window.Zoom(); }); }
             else if (path == "/api/admin/update")
             {
                 string how = J.S(b, "how");
@@ -385,7 +388,7 @@ static class Program
         var n = Watcher.Now;
         var names = new List<string>(n.Names);
         names.Sort(StringComparer.OrdinalIgnoreCase);
-        r["pc"] = Config.PcName(); r["processes"] = names; r["layout"] = n.Layout; r["why"] = n.Why; r["games"] = Library.Games.Count; r["autostart"] = Paths.Autostart; r["version"] = Paths.Version; r["lang"] = Lang.Code; r["discord"] = Discord.Info(); r["update"] = Updates.Info();
+        r["pc"] = Config.PcName(); r["processes"] = names; r["layout"] = n.Layout; r["why"] = n.Why; r["games"] = Library.Games.Count; r["autostart"] = Paths.Autostart; r["version"] = Paths.Version; r["lang"] = Lang.Code; r["scale"] = Own ? Config.Scale : 0; r["discord"] = Discord.Info(); r["update"] = Updates.Info();
         return r;
     }
 

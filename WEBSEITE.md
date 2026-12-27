@@ -9,11 +9,20 @@ Hier steht, was auf https://airdeck.nilszh.de noch fehlt. Die Webseite liegt in 
 ### Nächste Version: neues Fenster am PC und neues Logo
 
 - **Art:** geändert
-- **Was ist anders:** Das PC-Fenster ist neu aufgeteilt: links die Bereiche Deck, Automatik, Geräte und Bilder, in der Mitte die Vorschau, rechts die Einstellungen zu dem, was man anklickt. „Handy koppeln“ steht jetzt links statt oben rechts, die Sprache in den Einstellungen statt als „DE EN“ oben. Programm, Setup und das Symbol auf dem Handy zeigen das Logo von GitHub.
+- **Was ist anders:** Das PC-Fenster ist neu aufgeteilt: links die Bereiche Deck, Automatik, Geräte, Bilder und Discord, in der Mitte die Vorschau, rechts die Einstellungen zu dem, was man anklickt. „Handy koppeln“ steht jetzt links statt oben rechts, die Sprache in den Einstellungen statt als „DE EN“ oben. Programm, Setup und das Symbol auf dem Handy zeigen das Logo von GitHub.
 - **Stelle auf der Webseite:** Startbereich (Bild, Logo), Funktionen, Einrichten („oben rechts“ und „DE EN“ ersetzen)
 - **Text Deutsch:** Klick am PC auf eine Taste und ändere sie direkt daneben: Name, Farbe, Größe und was sie macht.
 - **Text Englisch:** Click a button on the PC and change it right next to it: name, color, size, and what it does.
-- **Bild:** `bilder/pc.jpg` und `bilder/pc-en.jpg` zeigen noch das alte Fenster und werden mit der Version erneuert. Logo: `bilder/logo.svg`
+- **Bild:** `bilder/pc.jpg` und `bilder/pc-en.jpg` (neu). Logo: `bilder/logo.svg`
+
+### Nächste Version: Größe des PC-Fensters
+
+- **Art:** neu
+- **Was ist anders:** Das PC-Fenster lässt sich in den Einstellungen von 80 bis 200 % kleiner oder größer stellen, auch mit Strg und Plus, Minus oder Mausrad. Das kommt zur Skalierung von Windows dazu.
+- **Stelle auf der Webseite:** Funktionen
+- **Text Deutsch:** Zu klein oder zu groß? Stell das PC-Fenster von 80 bis 200 % ein.
+- **Text Englisch:** Too small or too big? Set the PC window to anything from 80% to 200%.
+- **Bild:** keins
 
 ### Nächste Version: Englisch als Standardsprache
 

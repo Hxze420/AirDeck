@@ -36,6 +36,7 @@ static class Lang
     static readonly Dictionary<string, string> Words = new Dictionary<string, string>
     {
         // Einstellungen
+        { "Diese Größe gibt es nicht.", "This size doesn't exist." },
         { "Das Gerät braucht einen Namen.", "The device needs a name." },
         { "Dieses Layout gibt es nicht mehr.", "This layout no longer exists." },
         { "Dieses Gerät ist nicht mehr gekoppelt.", "This device is no longer paired." },

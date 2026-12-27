@@ -64,7 +64,9 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--gold)}
 .state b{color:var(--text)}
 .state .row{gap:8px}
 #openPair{min-height:46px;flex:none}
-.ver{display:flex;align-items:center;gap:2px;margin:10px 0 0 12px}
+.ver{display:flex;align-items:center;gap:2px;flex:none;margin-top:8px;padding:6px 4px 6px 12px;border-radius:12px;transition:background .15s}
+.ver:is(:hover,:focus-within){background:var(--card)}
+.ver:is(:hover,:focus-within) .round{box-shadow:inset 0 0 0 2px var(--gold)}
 .ver .t{flex:1;min-width:0;display:flex;flex-direction:column;padding:4px 0;border-radius:8px;font-size:14px;line-height:19px;color:var(--dim)}
 .ver .t b{font-size:15px;color:var(--text)}
 .ver .t span{white-space:nowrap}
@@ -220,10 +222,10 @@ dialog.slim{width:min(440px,calc(100vw - 32px))}
 .dropping .drop{border-color:var(--gold);background:var(--card)}
 @media (max-width:1080px){
   #app{grid-template-columns:64px minmax(0,1fr)}
-  .nav{padding:14px 8px}
+  .nav{padding:14px 8px;scrollbar-width:none}
   .logo{padding:0 6px 12px}
   .logo span,.nav .to span,.state,#openPair span,.ver .t{display:none}
-  .ver{flex-direction:column;margin:10px 0 0}
+  .ver{flex-direction:column;padding:6px 0}
   .links{flex-direction:column;align-items:center;margin:4px 0 0}
   .links .ico:last-child{margin:0}
   .nav .to{justify-content:center;padding:0}
@@ -277,6 +279,7 @@ const ICONS = {
   app: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18c-5-5-5-13 0-18', chat: 'M4 4h16v12H10l-5 4v-4H4zM8 9h8M8 12h5', edit: 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4', stop: 'M5 5l14 14M19 5L5 19',
   plus: 'M12 5v14M5 12h14', dots: 'M5 12v.1M12 12v.1M19 12v.1', down: 'M6 9l6 6l6-6', up: 'M6 15l6-6l6 6', left: 'M15 6l-6 6l6 6', right: 'M9 6l6 6l-6 6', copy: 'M8 8h12v12H8zM16 8V4H4v12h4', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', move: 'M12 3v18M3 12h18M9 6l3-3l3 3M9 18l3 3l3-3M6 9l-3 3l3 3M18 9l3 3l-3 3',
   search: 'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l4.500 4.500', phone: 'M7 2h10v20H7zM11 19h2', image: 'M3 4h18v16H3zM3 16l5-5l5 5l3-3l5 5M15.500 8.500v.1', swap: 'M4 8h15l-4-4M20 16H5l4 4', clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 7v5l3 2', chart: 'M5 20v-7M12 20V4M19 20v-11', check: 'M5 12l5 5l9-10', sync: 'M20 11A8 8 0 1 0 18 17M20 5v6h-6', github: 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12', load: 'M12 4v11M7 10l5 5l5-5M4 20h16',
+  head: 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5.500a1.500 1.500 0 0 1-1.500-1.500zM20 14h-3v6h1.500a1.500 1.500 0 0 0 1.500-1.500z',
   qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2',
   gear: 'M10.0 5.3L10.3 2.6L13.7 2.6L14.0 5.3L15.4 5.9L17.5 4.1L19.9 6.5L18.1 8.6L18.7 10.0L21.4 10.3L21.4 13.7L18.7 14.0L18.1 15.4L19.9 17.5L17.5 19.9L15.4 18.1L14.0 18.7L13.7 21.4L10.3 21.4L10.0 18.7L8.6 18.1L6.5 19.9L4.1 17.5L5.9 15.4L5.3 14.0L2.6 13.7L2.6 10.3L5.3 10.0L5.9 8.6L4.1 6.5L6.5 4.1L8.6 5.9zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6'
 };
@@ -661,7 +664,7 @@ async function openPicker(old) {
     }
     const note = (t) => h('p', { c: 'extra dim small' }, t), all = LIB[st.cat];
     list.replaceChildren(...(st.cat === 'url' ? [address()] : []), ...all.map((x) => opt(st.cat, x)),
-      ...(st.cat === 'app' ? [ownForm(() => openPicker(old))] : st.cat === 'game' ? [note(T('Spiele aus Steam und Epic Games findet AirDeck selbst.'))] : st.cat === 'dc' && adm.discord.status !== 'on' ? [note(T('Discord ist gerade nicht verbunden. Einrichten kannst du es unter „Einstellungen“.'))] : []));
+      ...(st.cat === 'app' ? [ownForm(() => openPicker(old))] : st.cat === 'game' ? [note(T('Spiele aus Steam und Epic Games findet AirDeck selbst.'))] : st.cat === 'dc' && adm.discord.status !== 'on' ? [note(T('Discord ist gerade nicht verbunden. Einrichten kannst du es links unter „Discord“.'))] : []));
   }
   fill();
   dialog(old ? T('Wodurch ersetzen?') : T('Was soll hierhin?'), h('div', { c: 'picker' }, h('div', { c: 'find' }, ic('search'), search), h('div', { c: 'pick' }, cats, list)), false, () => { if (!done && !old && dk()) dk().clear(); });
@@ -678,7 +681,7 @@ function ownForm(after) {
 }
 
 // ---- Seiten ----
-const PAGES = [['deck', 'Deck', 'app'], ['auto', T('Automatik'), 'swap'], ['dev', T('Geräte'), 'phone'], ['pics', T('Bilder'), 'image']];
+const PAGES = [['deck', 'Deck', 'app'], ['auto', T('Automatik'), 'swap'], ['dev', T('Geräte'), 'phone'], ['pics', T('Bilder'), 'image'], ['dc', 'Discord', 'head']];
 const names = () => lay.layouts.map((l) => [l.id, l.name]);
 const head = (t, sub) => h('header', {}, h('h1', {}, t), h('p', {}, sub));
 function go(p) {
@@ -694,10 +697,10 @@ function drawNav() {
 let pageSig = '';
 function drawPage(force) {
   if (page === 'deck' || !adm) return;
-  const s = JSON.stringify([page, adm.devices, adm.auto, adm.bar, adm.rules, adm.fallback, adm.extraGames, adm.games, adm.pc, adm.autostart, adm.version, adm.discord, adm.update.version, adm.update.state, lay.rev, ids, dcOpen]);
+  const s = JSON.stringify([page, adm.devices, adm.auto, adm.bar, adm.rules, adm.fallback, adm.extraGames, adm.games, adm.pc, adm.autostart, adm.version, adm.scale, adm.discord, adm.update.version, adm.update.state, lay.rev, ids, dcOpen]);
   if (!force && (s === pageSig || typing($('page')))) return;
   pageSig = s;
-  refill($('page'), ({ auto: autoPage, dev: devPage, pics: picsPage, set: setPage })[page]());
+  refill($('page'), ({ auto: autoPage, dev: devPage, pics: picsPage, dc: discordPage, set: setPage })[page]());
 }
 const saveRules = () => run(() => api('admin/rules', { rules: adm.rules, fallback: adm.fallback, extraGames: adm.extraGames }), T('Gespeichert.'));
 function autoPage() {
@@ -747,20 +750,47 @@ const dcForm = h('form', { c: 'body', s: 'padding:4px 16px 18px;flex:none', onsu
     h('li', {}, T('Kopier auf derselben Seite die „Client ID“ hier hinein. Klick dann auf „Reset Secret“ und kopier auch das „Client Secret“.')), h('li', {}, T('Klick hier auf „Verbinden“ und bestätige das Fenster, das in Discord aufgeht.'))),
   h('div', { c: 'two' }, h('input', { type: 'text', name: 'id', placeholder: 'Client ID', 'aria-label': 'Client ID', inputMode: 'numeric', autocomplete: 'off', required: true }), h('input', { type: 'password', name: 'secret', placeholder: 'Client Secret', 'aria-label': 'Client Secret', autocomplete: 'off', required: true })),
   h('p', { c: 'dim small' }, T('Beides bleibt verschlüsselt auf diesem PC und geht nur an Discord. Gib das Client Secret niemandem weiter.')), h('button', { c: 'btn pri' }, T('Verbinden')));
-function discordCard() {
+function discordPage() {
   const d = adm.discord, bad = ['login', 'error'].includes(d.status);
-  const text = { off: T('Mikro, Sound und Bildschirm-Stream per Taste schalten.'), closed: T('Discord ist nicht geöffnet. Sobald du es startest, verbindet sich AirDeck.'), wait: T('Verbindet sich mit Discord …'), on: T('Verbunden') + (d.user ? T(' als ') + d.user : '') + (d.share ? '.' : T('. Streamen erlaubt Discord gerade nicht.')) };
-  return h('div', { c: 'card' }, line('Discord', [d.known && h('i', { c: 'dot' + (d.status === 'on' ? '' : bad ? ' bad' : ' off'), s: 'display:inline-block;margin-right:7px' }), text[d.status] || d.note],
+  const text = { off: T('Danach findest du die Tasten im Deck unter „Discord“.'), closed: T('Discord ist nicht geöffnet. Sobald du es startest, verbindet sich AirDeck.'), wait: T('Verbindet sich mit Discord …'), on: T('Verbunden') + (d.user ? T(' als ') + d.user : '') + (d.share ? '.' : T('. Streamen erlaubt Discord gerade nicht.')) };
+  return [head('Discord', T('Mikro, Sound und Bildschirm-Stream per Taste schalten.')),
+    h('div', { c: 'card' }, line(d.known ? T('Verbindung') : T('Noch nicht eingerichtet'), [d.known && h('i', { c: 'dot' + (d.status === 'on' ? '' : bad ? ' bad' : ' off'), s: 'display:inline-block;margin-right:7px' }), text[d.status] || d.note],
     bad && d.known && btn(T('Verbinden'), '', () => run(() => api('admin/discord', { connect: true })), 'pri'), d.known && btn(T('Trennen'), '', () => run(() => api('admin/discord', { off: true }), T('Discord ist getrennt.'))),
-    (!d.known || bad) && btn(dcOpen ? T('Schließen') : T('Einrichten'), '', () => { dcOpen = !dcOpen; drawPage(true); }, !d.known && !dcOpen ? 'pri' : '')), (!d.known || bad) && dcOpen && dcForm);
+    d.known && bad && btn(dcOpen ? T('Schließen') : T('Neu einrichten'), '', () => { dcOpen = !dcOpen; drawPage(true); }))),
+    (!d.known || bad && dcOpen) && h('div', { c: 'card' }, h('div', { c: 'title' }, h('h2', {}, T('Einrichten'))), dcForm)];
 }
+// Größe des ganzen Fensters. Ohne eigenes Fenster ist scale 0, dann gilt der Zoom des Browsers.
+const SCALES = [80, 90, 100, 110, 125, 150, 175, 200];
+function setScale(n) {
+  if (!adm || !adm.scale || !n || n === adm.scale) return;
+  turn++; adm.scale = n;
+  api('admin/scale', { scale: n }).then(() => { say(T('Größe: ') + n + ' %' + (n === 100 ? '' : T('. Zurück mit Strg + 0.'))); drawPage(); }, (e) => say(e.message));
+}
+const stepScale = (d) => setScale(SCALES[SCALES.indexOf(adm.scale) + d]);
+let wheeled = 0;
+function scaleKeys(w) {
+  w.addEventListener('keydown', (e) => {
+    const d = { '+': 1, '=': 1, '-': -1, 0: 0 }[e.key];
+    if (!e.ctrlKey || e.altKey || d === undefined || !adm || !adm.scale) return;
+    e.preventDefault();
+    if (d) stepScale(d); else setScale(100);
+  }, true);
+  w.addEventListener('wheel', (e) => {
+    if (!e.ctrlKey || !adm || !adm.scale) return;
+    e.preventDefault();
+    if (e.timeStamp - wheeled < 120 || !e.deltaY) return;
+    wheeled = e.timeStamp; stepScale(e.deltaY < 0 ? 1 : -1);
+  }, { passive: false, capture: true });
+}
+scaleKeys(window);
+$('frame').addEventListener('load', () => scaleKeys($('frame').contentWindow));
 function setPage() {
   const u = adm.update, n = h('input', { type: 'text', value: adm.pc, maxLength: 24, 'aria-label': T('Name des PCs'), onkeydown: enterSaves, onchange: () => run(() => api('admin/name', { name: n.value }), n.value.trim() ? T('Name geändert.') : T('Wieder der Name aus Windows.')) });
   return [head(T('Einstellungen'), T('Alles, was du selten brauchst.')),
     h('div', { c: 'card' }, line(T('Name des PCs'), T('So heißt er auf dem Handy. Leer gilt der Name aus Windows.'), n),
       line(T('Sprache'), T('Gilt für den PC und alle Geräte.'), seg([['de', 'Deutsch'], ['en', 'English']], EN ? 'en' : 'de', (lang) => api('lang', { lang }).then(() => location.reload(), (e) => say(e.message)), T('Sprache'))),
+      adm.scale > 0 && line(T('Größe'), T('Kommt zur Skalierung von Windows dazu. Geht auch mit Strg und Plus, Minus oder Mausrad. Strg + 0 stellt immer 100 % ein.'), select(SCALES.map((n) => [n, n + ' %']), adm.scale, (n) => setScale(+n), T('Größe'))),
       line(T('Mit Windows starten'), T('Schließt du das Fenster, läuft AirDeck neben der Uhr weiter. Beenden kannst du es dort mit einem Rechtsklick.'), sw(adm.autostart, (on) => run(() => api('admin/autostart', { on }), on ? T('Startet jetzt mit Windows.') : T('Startet nicht mehr mit Windows.')), T('Mit Windows starten')))),
-    discordCard(),
     h('div', { c: 'card' }, line(T('Eigene Programme'), T('Für Programme, die AirDeck nicht selbst findet. Danach liegen sie in der Auswahl für Tasten.'), btn(T('Hinzufügen'), 'plus', () => dialog(T('Eigenes Programm'), h('div', { c: 'body' }, ownForm(() => $('dlg').close())), true)))),
     h('div', { c: 'card' }, line(u.fresh ? 'Version ' + u.version + T(' ist da') : 'Version ' + adm.version, u.fresh ? T('Du benutzt Version ') + adm.version + '.' : T('Beim Öffnen sucht AirDeck selbst nach Updates.'), btn(T('Ältere Version …'), '', openOlder, '', { disabled: !!u.state }), u.fresh ? btn(T('Jetzt aktualisieren'), '', () => askVersion(u.version), 'pri', { disabled: !!u.state }) : btn(T('Nach Updates suchen'), '', searchUpdate, '', { disabled: !!u.state })),
       line(T('Fragen?'), [T('Schreib auf Discord an '), h('b', {}, 'edaterhater66'), '.'], btn(T('Name kopieren'), '', () => navigator.clipboard.writeText('edaterhater66').then(() => say(T('Name kopiert.')), () => say(T('Kopieren hat nicht geklappt.')))), btn(T('Server öffnen'), '', () => api('admin/open', { what: 'discord' }).catch((e) => say(e.message)))))];
@@ -800,7 +830,7 @@ function drawVer() {
   const st = u.state === 'search' ? T('Wird gesucht …') : u.state ? T('Wird installiert …') : u.fresh ? T('Update verfügbar') : u.version ? T('Aktuell') : T('Nicht geprüft'), i = ic('sync');
   if (u.state) i.classList.add('spin');
   refill($('ver'), h('button', { type: 'button', c: 't', 'aria-haspopup': 'true', 'aria-label': 'AirDeck ' + adm.version + ', ' + st, onclick: verMenu }, h('b', {}, 'AirDeck ' + adm.version), h('span', { c: u.fresh && !u.state ? 'new' : '' }, st)),
-    h('button', { type: 'button', c: 'ico round', title: T('Nach Updates suchen'), 'aria-label': T('Nach Updates suchen'), disabled: !!u.state, onclick: searchUpdate }, i), h('button', { type: 'button', c: 'ico arrow', title: T('Versionen'), 'aria-label': T('Versionen'), 'aria-haspopup': 'true', onclick: verMenu }, ic('up')));
+    h('button', { type: 'button', c: 'ico round', title: u.fresh ? 'Version ' + u.version + T(' ist verfügbar') : T('Nach Updates suchen'), 'aria-label': T('Nach Updates suchen'), disabled: !!u.state, onclick: searchUpdate }, i), h('button', { type: 'button', c: 'ico arrow', title: T('Versionen'), 'aria-label': T('Versionen'), 'aria-haspopup': 'true', onclick: verMenu }, ic('up')));
 }
 function verMenu(e) {
   const u = adm.update, disabled = !!u.state;

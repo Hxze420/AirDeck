@@ -53,6 +53,7 @@ class DeckWindow : Form
     readonly string url;
     readonly Action failed;
     IController view;
+    readonly float dpi;
     object keep1, keep2; // Rückrufe leben, bis das Fenster zu ist
 
     public DeckWindow(string url, Action failed)
@@ -61,11 +62,20 @@ class DeckWindow : Form
         Text = Paths.Name;
         Icon = Program.Symbol(SystemInformation.IconSize);
         BackColor = Color.FromArgb(15, 17, 19);
-        float s; using (var g = CreateGraphics()) s = g.DpiX / 96f;
+        using (var g = CreateGraphics()) dpi = g.DpiX / 96f;
         var area = Screen.PrimaryScreen.WorkingArea;
-        MinimumSize = new Size((int)(480 * s), (int)(500 * s));
-        Size = new Size(Math.Min((int)(1280 * s), area.Width), Math.Min((int)(940 * s), area.Height));
+        Size = new Size(Math.Min((int)(1280 * dpi), area.Width), Math.Min((int)(940 * dpi), area.Height));
+        Zoom();
         StartPosition = FormStartPosition.CenterScreen;
+    }
+
+    // Übernimmt die Größe aus den Einstellungen. Größer dargestellt braucht das Fenster auch mehr Platz.
+    public void Zoom()
+    {
+        float z = Config.Scale / 100f, s = dpi * Math.Max(1, z);
+        var area = Screen.FromControl(this).WorkingArea;
+        MinimumSize = new Size(Math.Min((int)(480 * s), area.Width), Math.Min((int)(500 * s), area.Height));
+        if (view != null) view.SetZoom(z);
     }
 
     static string Runtime()
@@ -126,7 +136,7 @@ class DeckWindow : Form
             if (IsDisposed) { if (c != null) c.Close(); return; }
             Marshal.ThrowExceptionForHR(hr);
             view = c;
-            Fit();
+            Fit(); Zoom();
             var web = c.GetWeb();
             var set = web.GetSettings();
             set.SetStatusBar(0); set.SetDevTools(0); set.SetMenus(0);

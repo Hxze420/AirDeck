@@ -9,6 +9,7 @@ using Microsoft.Win32;
 static class Paths
 {
     public const string Version = "1.19.2";
+    public static bool Lan; // --lan: Auch der Testbetrieb ist im Heimnetz erreichbar, sonst nur auf diesem PC.
     public static string Test = "", Name = "AirDeck", App, Data, Cache, StartMenu, Desktop;
     // Bis 1.15.1 hieß das Programm Handy-Deck. Das Setup zieht solche Installationen um.
     public static string OldName = "Handy-Deck", OldApp, OldData, OldCache;
@@ -22,6 +23,7 @@ static class Paths
         foreach (var a in args)
         {
             if (a.StartsWith("--test=")) { Test = Path.GetFullPath(a.Substring(7)); Name = "AirDeck Test"; OldName = "Handy-Deck Test"; Port = 8766; }
+            if (a == "--lan") Lan = true;
             if (a.StartsWith("--port=")) int.TryParse(a.Substring(7), out Port);
         }
         bool t = Test != "";
@@ -38,7 +40,7 @@ static class Paths
         if (Path.GetFileName(Exe).IndexOf("Setup", StringComparison.OrdinalIgnoreCase) < 0 && File.Exists(Path.Combine(here, "config.json"))) { Data = here; Cache = Path.Combine(here, "fenster"); }
     }
 
-    public static string TestArg { get { return Test == "" ? "" : " \"--test=" + Test + "\"" + (Port == 8766 ? "" : " --port=" + Port); } }
+    public static string TestArg { get { return Test == "" ? "" : " \"--test=" + Test + "\"" + (Port == 8766 ? "" : " --port=" + Port) + (Lan ? " --lan" : ""); } }
     public static string UninstallKey { get { return Uninstalls + Name; } }
     public const string Uninstalls = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\";
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
