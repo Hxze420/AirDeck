@@ -25,6 +25,7 @@ Die Update-Suche im Programm liest `version.json` und lädt `AirDeck-Setup.exe` 
 - Eine veröffentlichte Nummer nie noch einmal verwenden. Auch eine kleine Korrektur am Programm bekommt eine neue.
 - Name und Ort von `AirDeck-Setup.exe` und `version.json` nicht ändern. Installierte Versionen, die README und die Webseite greifen darauf zu.
 - Änderungen nur an README oder Bildern brauchen keine neue Version.
+- Das Repo hieß früher `Handy-Desk`. Die Update-Suche in `src/Updates.cs` (`Feed`) nutzt noch die alte Adresse, GitHub leitet sie weiter. Mit der nächsten Version auf `https://github.com/Hxze420/AirDeck/raw/main/` umstellen. Unter dem alten Namen nie ein neues Repo anlegen, sonst finden ältere Versionen keine Updates mehr.
 
 ## Bauen und testen
 
@@ -42,7 +43,7 @@ Die Update-Suche im Programm liest `version.json` und lädt `AirDeck-Setup.exe` 
 ## README und Webseite
 
 - `README.md` ist Englisch, `README.de.md` Deutsch. Jede Änderung in beiden machen. Neue Funktionen dort ergänzen, wenn sie für Nutzer wichtig sind.
-- Download-Links zeigen auf `https://github.com/Hxze420/Handy-Desk/releases/latest/download/AirDeck-Setup.exe`.
+- Download-Links zeigen auf `https://github.com/Hxze420/AirDeck/releases/latest/download/AirDeck-Setup.exe`.
 - Die Webseite https://airdeck.nilszh.de liegt in einem eigenen Repo, das nur nilszh ändern kann. Jede Änderung, die dort etwas betrifft, deshalb in `WEBSEITE.md` eintragen, im selben Commit und ohne Nachfrage. Das gilt für neue, geänderte oder entfernte Funktionen, Einrichtung, Voraussetzungen, Aussehen, Updates, Sicherheit und jede neue Verbindung ins Internet (Datenschutz). Reine Fehlerbehebungen brauchen keinen Eintrag.
 - Einträge in `WEBSEITE.md` erst löschen, wenn die Änderung auf der Webseite online ist.
 

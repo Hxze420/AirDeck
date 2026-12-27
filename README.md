@@ -6,7 +6,7 @@
 [![C#](https://img.shields.io/badge/C%23-.NET%20Framework%204.8-512bd4)](src)
 [![Phone: browser only](https://img.shields.io/badge/phone-browser%20only-f2c14e)](#get-started)
 
-[**Download**](https://github.com/Hxze420/Handy-Desk/releases/latest/download/AirDeck-Setup.exe) · [All versions](https://github.com/Hxze420/Handy-Desk/releases) · [**Website**](https://airdeck.nilszh.de) · [Report a bug or suggest an idea](https://github.com/Hxze420/Handy-Desk/issues/new)
+[**Download**](https://github.com/Hxze420/AirDeck/releases/latest/download/AirDeck-Setup.exe) · [All versions](https://github.com/Hxze420/AirDeck/releases) · [**Website**](https://airdeck.nilszh.de) · [Report a bug or suggest an idea](https://github.com/Hxze420/AirDeck/issues/new)
 
 Turns your phone or tablet into a button panel for your Windows PC, much like a Stream Deck: start programs, games, and websites with one tap. Free and without an account. In English and German.
 
@@ -14,7 +14,7 @@ Turns your phone or tablet into a button panel for your Windows PC, much like a 
 
 ## Get started
 
-1. Download and start [`AirDeck-Setup.exe`](https://github.com/Hxze420/Handy-Desk/releases/latest/download/AirDeck-Setup.exe). It installs AirDeck for your user account and needs no administrator rights.
+1. Download and start [`AirDeck-Setup.exe`](https://github.com/Hxze420/AirDeck/releases/latest/download/AirDeck-Setup.exe). It installs AirDeck for your user account and needs no administrator rights.
 2. If Windows asks about the firewall at the first start, allow access. Otherwise your phone can't reach the PC.
 3. In AirDeck, click **Pair phone** in the upper right and scan the QR code with your phone's camera. Phone and PC have to be on the same network.
 4. On an iPhone, choose **Share → Add to Home Screen** in the browser. The deck then opens like an app.
