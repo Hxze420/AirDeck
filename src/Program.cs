@@ -363,6 +363,7 @@ static class Program
             else if (path == "/api/admin/bar") Config.Bar = J.S(b, "on") == "True";
             else if (path == "/api/admin/edit") Config.Edit = J.S(b, "on") == "True";
             else if (path == "/api/admin/scale") { Config.Scale = J.I(b, "scale"); ui.BeginInvoke((Action)delegate { if (Own) window.Zoom(); }); }
+            else if (path == "/api/admin/widen") ui.BeginInvoke((Action)delegate { if (Own) window.Widen(); });
             else if (path == "/api/admin/update")
             {
                 string how = J.S(b, "how");

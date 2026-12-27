@@ -78,6 +78,16 @@ class DeckWindow : Form
         if (view != null) view.SetZoom(z);
     }
 
+    // Macht das Fenster gerade so breit, dass die Leiste links ausgeklappt hineinpasst: ab 1081 Pixeln, siehe „narrow“ in pc.html.
+    public void Widen()
+    {
+        if (WindowState != FormWindowState.Normal) return;
+        int need = (int)Math.Ceiling(1082 * dpi * Config.Scale / 100f) + Width - ClientSize.Width;
+        var area = Screen.FromControl(this).WorkingArea;
+        int w = Math.Min(need, area.Width);
+        if (w > Width) SetBounds(Math.Max(area.Left, Math.Min(Left, area.Right - w)), Top, w, Height);
+    }
+
     static string Runtime()
     {
         const string id = @"Microsoft\EdgeUpdate\ClientState\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
