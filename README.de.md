@@ -8,6 +8,10 @@ Macht dein Handy oder Tablet zum Tastenfeld für den Windows-PC, ähnlich wie ei
 
 [**Download**](https://github.com/Hxze420/AirDeck/releases/latest/download/AirDeck-Setup.exe) · [Alle Versionen](https://github.com/Hxze420/AirDeck/releases) · [**Webseite**](https://airdeck.nilszh.de/de) · [Fehler melden oder Idee vorschlagen](https://github.com/Hxze420/AirDeck/issues/new)
 
+[![Build](https://github.com/Hxze420/AirDeck/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Hxze420/AirDeck/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/Hxze420/AirDeck?label=release&color=0d9488)](https://github.com/Hxze420/AirDeck/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Hxze420/AirDeck/total?label=downloads&color=8b5cf6)](https://github.com/Hxze420/AirDeck/releases)
+[![Lizenz: alle Rechte vorbehalten](https://img.shields.io/badge/license-all%20rights%20reserved-64748b)](https://choosealicense.com/no-permission/)
 [![Windows 11](https://img.shields.io/badge/Windows-11-0078d4)](#starten)
 [![C#](https://img.shields.io/badge/C%23-.NET%20Framework%204.8-512bd4)](src)
 [![Handy: nur Browser](https://img.shields.io/badge/Handy-nur%20Browser-f2c14e)](#starten)

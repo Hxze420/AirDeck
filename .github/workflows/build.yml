@@ -1,0 +1,25 @@
+# Prüft bei jeder Änderung am Programm, ob es sich bauen lässt. Veröffentlicht nichts, das macht release.yml.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths: [src/**, setup/**, web/**, build.cmd, .github/workflows/build.yml]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Programm und Setup bauen
+        shell: cmd
+        run: call .\build.cmd
+      - name: Ergebnis prüfen
+        shell: powershell
+        run: Get-Item fertig\AirDeck.exe, fertig\AirDeck-Setup.exe -ErrorAction Stop | Select-Object Name, Length

@@ -19,7 +19,7 @@ Die Update-Suche im Programm liest `version.json` und lädt `AirDeck-Setup.exe` 
 3. `fertig\AirDeck-Setup.exe` nach `AirDeck-Setup.exe` im Hauptordner kopieren.
 4. `version.json` anpassen: `version`, `sha256`, `notes` (kurze Sätze auf Deutsch, was für Nutzer neu ist) und `notes_en` (dieselben Sätze auf Englisch, für die Update-Frage). Die Prüfsumme liefert `(Get-FileHash AirDeck-Setup.exe -Algorithm SHA256).Hash.ToLower()`. Nach jedem neuen Bauen neu berechnen.
 5. Prüfen, ob die Änderung in `WEBSEITE.md` gehört, siehe „README und Webseite“. Dann Code, Setup und `version.json` in einem gemeinsamen Commit hochladen.
-6. Prüfen, ob die GitHub Action `release` grün ist und das Release `vX.Y.Z` das Setup enthält.
+6. Prüfen, ob die GitHub Actions `Build` und `release` grün sind und das Release `vX.Y.Z` das Setup enthält.
 
 - Das Release legt `.github/workflows/release.yml` selbst an, nicht von Hand. Passt die Prüfsumme nicht, bricht die Action ab.
 - Eine veröffentlichte Nummer nie noch einmal verwenden. Auch eine kleine Korrektur am Programm bekommt eine neue.

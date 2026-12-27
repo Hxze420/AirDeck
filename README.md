@@ -8,6 +8,10 @@ Turns your phone or tablet into a button panel for your Windows PC, much like a 
 
 [**Download**](https://github.com/Hxze420/AirDeck/releases/latest/download/AirDeck-Setup.exe) · [All versions](https://github.com/Hxze420/AirDeck/releases) · [**Website**](https://airdeck.nilszh.de) · [Report a bug or suggest an idea](https://github.com/Hxze420/AirDeck/issues/new)
 
+[![Build](https://github.com/Hxze420/AirDeck/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Hxze420/AirDeck/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/Hxze420/AirDeck?label=release&color=0d9488)](https://github.com/Hxze420/AirDeck/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Hxze420/AirDeck/total?label=downloads&color=8b5cf6)](https://github.com/Hxze420/AirDeck/releases)
+[![License: all rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-64748b)](https://choosealicense.com/no-permission/)
 [![Windows 11](https://img.shields.io/badge/Windows-11-0078d4)](#get-started)
 [![C#](https://img.shields.io/badge/C%23-.NET%20Framework%204.8-512bd4)](src)
 [![Phone: browser only](https://img.shields.io/badge/phone-browser%20only-f2c14e)](#get-started)
