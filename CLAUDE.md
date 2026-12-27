@@ -1,0 +1,46 @@
+# Regeln für AirDeck
+
+Gelten für alle, die hier mitarbeiten, und für ihr Claude. An diesem Repo arbeiten Hxze420 und nilszh gemeinsam.
+
+## Git
+
+- Vor jeder Änderung `git pull --ff-only`. Die andere Person kann inzwischen etwas hochgeladen haben.
+- Direkt auf `main` committen, ohne Pull Request. Erst hochladen, wenn der Nutzer es möchte.
+- Wird der Push abgelehnt: neuen Stand holen, zusammenführen, neu bauen und prüfen. Nie `--force` auf `main`.
+- Nur Dateien committen, die zur Änderung gehören, kein `git add -A`. Fremde lokale Dateien nicht löschen.
+- Das Repo ist öffentlich. Keine Zugangsdaten, persönlichen Daten, privaten Adressen oder Inhalte aus `%APPDATA%\AirDeck` hineinschreiben, auch nicht in Screenshots.
+
+## Neue Version veröffentlichen
+
+Die Update-Suche im Programm liest `version.json` und lädt `AirDeck-Setup.exe` von `main`. Beide müssen deshalb immer zusammenpassen.
+
+1. Neue Nummer `X.Y.Z` an allen Stellen eintragen: `src/Paths.cs` (`Version`), `src/Info.cs` und `setup/Setup.cs` (jeweils `AssemblyVersion`, als `X.Y.Z.0`).
+2. `.\build.cmd` ausführen und das Ergebnis testen, siehe unten.
+3. `fertig\AirDeck-Setup.exe` nach `AirDeck-Setup.exe` im Hauptordner kopieren.
+4. `version.json` anpassen: `version`, `sha256` und `notes` (kurze Sätze auf Deutsch, was für Nutzer neu ist). Die Prüfsumme liefert `(Get-FileHash AirDeck-Setup.exe -Algorithm SHA256).Hash.ToLower()`. Nach jedem neuen Bauen neu berechnen.
+5. Code, Setup und `version.json` in einem gemeinsamen Commit hochladen.
+6. Prüfen, ob die GitHub Action `release` grün ist und das Release `vX.Y.Z` das Setup enthält.
+
+- Das Release legt `.github/workflows/release.yml` selbst an, nicht von Hand. Passt die Prüfsumme nicht, bricht die Action ab.
+- Eine veröffentlichte Nummer nie noch einmal verwenden. Auch eine kleine Korrektur am Programm bekommt eine neue.
+- Name und Ort von `AirDeck-Setup.exe` und `version.json` nicht ändern. Installierte Versionen, die README und die Webseite greifen darauf zu.
+- Änderungen nur an README oder Bildern brauchen keine neue Version.
+
+## Bauen und testen
+
+- `.\build.cmd` baut in den Ordner `fertig` und braucht keine zusätzliche Software. Der Compiler von .NET Framework 4.8 kennt nur C# 5, also kein `$"…"`, `?.` oder `nameof`.
+- Immer mit eigenem Datenordner testen, nie mit der echten Installation: `.\fertig\AirDeck.exe "--test=C:\Pfad\zum\Testordner"`. Der Testbetrieb nutzt Port 8766 statt 8765. Weitere Optionen: `--port=`, `--no-open` und `--feed=` für eine eigene Update-Quelle.
+- Änderungen an `web/app.html` und `web/pc.html` in Hoch- und Querformat und in Handybreite (375 Pixel) ansehen.
+
+## README und Webseite
+
+- `README.md` ist Englisch, `README.de.md` Deutsch. Jede Änderung in beiden machen. Neue Funktionen dort ergänzen, wenn sie für Nutzer wichtig sind.
+- Download-Links zeigen auf `https://github.com/Hxze420/Handy-Desk/releases/latest/download/AirDeck-Setup.exe`.
+- Die Webseite https://airdeck.nilszh.de pflegt nilszh in einem eigenen Repo. Bei größeren neuen Funktionen oder geänderten Voraussetzungen den Nutzer daran erinnern, dass sie angepasst werden muss.
+
+## Sicherheit
+
+- Nur gekoppelte Geräte dürfen etwas auslösen. Das Handy darf keine eigenen Programmpfade oder Befehle schicken, sondern nur wählen, was der PC anbietet.
+- Vor allem, was ein Spiel oder einen Stream beendet, fragt AirDeck nach.
+- Updates nur nach einem Ja und nur mit passender Prüfsumme installieren.
+- Spricht das Programm mit einem neuen Dienst im Internet, gehört das in beide READMEs unter „Sicherheit“.
