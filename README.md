@@ -4,8 +4,6 @@
 
 # AirDeck
 
-Turns your phone or tablet into a button panel for your Windows PC, much like a Stream Deck: start programs, games, and websites with one tap. Free and without an account. In English and German.
-
 **English** | [Deutsch](README.de.md)
 
 [![Build](https://github.com/Hxze420/AirDeck/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Hxze420/AirDeck/actions/workflows/build.yml)
@@ -16,6 +14,8 @@ Turns your phone or tablet into a button panel for your Windows PC, much like a 
 [![C#](https://img.shields.io/badge/C%23-.NET%20Framework%204.8-512bd4)](src)
 
 [**Download**](https://github.com/Hxze420/AirDeck/releases/latest/download/AirDeck-Setup.exe) · [All versions](https://github.com/Hxze420/AirDeck/releases) · [**Website**](https://airdeck.nilszh.de) · [Report a bug or suggest an idea](https://github.com/Hxze420/AirDeck/issues/new)
+
+Turns your phone or tablet into a button panel for your Windows PC, much like a Stream Deck: start programs, games, and websites with one tap. Free and without an account. In English and German.
 
 </div>
 
