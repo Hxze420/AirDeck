@@ -48,7 +48,7 @@ Schließt du das Fenster, läuft AirDeck neben der Uhr weiter. Beenden kannst du
 - **Aussehen:** eigene Farben, Bilder und GIFs, für das ganze Deck oder einzelne Tasten. Hoch- und Querformat haben ihre eigene Anordnung.
 - **Sicherheitsfrage:** AirDeck fragt nach, bevor eine Taste ein Spiel oder einen Stream beendet.
 - **Bearbeiten:** am PC eine Taste in der Vorschau anklicken und daneben ändern oder direkt am Handy.
-- **Sprache:** Deutsch oder Englisch. Umschalten in den Einstellungen (Zahnrad unten links), am Handy unter **Bearbeiten** oder per Rechtsklick auf das Symbol neben der Uhr. Neue Installationen richten sich nach der Sprache von Windows.
+- **Sprache:** Deutsch oder Englisch. Umschalten in den Einstellungen (Zahnrad unten links), am Handy unter **Bearbeiten** oder per Rechtsklick auf das Symbol neben der Uhr. Neue Installationen starten auf Englisch.
 
 ![AirDeck am PC: links Layouts und Profile, rechts die Vorschau des Decks](bilder/pc.jpg)
 

@@ -15,6 +15,15 @@ Hier steht, was auf https://airdeck.nilszh.de noch fehlt. Die Webseite liegt in 
 - **Text Englisch:** Click a button on the PC and change it right next to it: name, color, size, and what it does.
 - **Bild:** `bilder/pc.jpg` und `bilder/pc-en.jpg` zeigen noch das alte Fenster und werden mit der Version erneuert. Logo: `bilder/logo.svg`
 
+### Nächste Version: Englisch als Standardsprache
+
+- **Art:** geändert
+- **Was ist anders:** Setup und Programm starten bei neuen Installationen immer auf Englisch, nicht mehr in der Sprache von Windows. Vorhandene Installationen behalten ihre Sprache. Umschalten geht im Setup, in den Einstellungen, am Handy und per Rechtsklick auf das Symbol neben der Uhr.
+- **Stelle auf der Webseite:** Einrichten
+- **Text Deutsch:** AirDeck startet auf Englisch. Auf Deutsch stellst du schon im Setup oder später in den Einstellungen um.
+- **Text Englisch:** AirDeck starts in English. You can switch to German in the setup or later in the settings.
+- **Bild:** keins
+
 ### Nächste Version: ältere Versionen laden
 
 - **Art:** neu

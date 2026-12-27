@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
 
@@ -10,11 +9,11 @@ static class Lang
     public static bool En;
     public static string Code { get { return En ? "en" : "de"; } }
 
-    // Reihenfolge: --lang=, gespeicherte Wahl, sonst bei neuen Installationen die Sprache von Windows.
+    // Reihenfolge: --lang=, gespeicherte Wahl, sonst Englisch, also bei neuen Installationen.
     // Einstellungen von vor 1.19.0 kennen keine Sprache und bleiben deutsch.
     public static void Init(string[] args, params string[] configs)
     {
-        En = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "de";
+        En = true;
         foreach (var f in configs) if (File.Exists(f))
         {
             try { En = Regex.IsMatch(File.ReadAllText(f), "\"lang\"\\s*:\\s*\"en\""); } catch (IOException) { }
