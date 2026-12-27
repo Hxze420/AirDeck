@@ -1,14 +1,20 @@
+<div align="center">
+
+<img src="bilder/logo.svg" width="112" height="112" alt="">
+
 # AirDeck
 
-[English](README.md) | **Deutsch**
+Macht dein Handy oder Tablet zum Tastenfeld für den Windows-PC, ähnlich wie ein Stream Deck: Programme, Spiele und Webseiten per Tipp starten. Kostenlos und ohne Konto. Auf Deutsch und Englisch.
+
+[**Download**](https://github.com/Hxze420/AirDeck/releases/latest/download/AirDeck-Setup.exe) · [Alle Versionen](https://github.com/Hxze420/AirDeck/releases) · [**Webseite**](https://airdeck.nilszh.de/de) · [Fehler melden oder Idee vorschlagen](https://github.com/Hxze420/AirDeck/issues/new)
 
 [![Windows 11](https://img.shields.io/badge/Windows-11-0078d4)](#starten)
 [![C#](https://img.shields.io/badge/C%23-.NET%20Framework%204.8-512bd4)](src)
 [![Handy: nur Browser](https://img.shields.io/badge/Handy-nur%20Browser-f2c14e)](#starten)
 
-[**Download**](https://github.com/Hxze420/AirDeck/releases/latest/download/AirDeck-Setup.exe) · [Alle Versionen](https://github.com/Hxze420/AirDeck/releases) · [**Webseite**](https://airdeck.nilszh.de/de) · [Fehler melden oder Idee vorschlagen](https://github.com/Hxze420/AirDeck/issues/new)
+[English](README.md) | **Deutsch**
 
-Macht dein Handy oder Tablet zum Tastenfeld für den Windows-PC, ähnlich wie ein Stream Deck: Programme, Spiele und Webseiten per Tipp starten. Kostenlos und ohne Konto. Auf Deutsch und Englisch.
+</div>
 
 ![AirDeck im Querformat mit Tasten für Programme, PC-Leistung und Lautstärke](bilder/deck-quer.jpg)
 

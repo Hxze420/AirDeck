@@ -1,14 +1,20 @@
+<div align="center">
+
+<img src="bilder/logo.svg" width="112" height="112" alt="">
+
 # AirDeck
 
-**English** | [Deutsch](README.de.md)
+Turns your phone or tablet into a button panel for your Windows PC, much like a Stream Deck: start programs, games, and websites with one tap. Free and without an account. In English and German.
+
+[**Download**](https://github.com/Hxze420/AirDeck/releases/latest/download/AirDeck-Setup.exe) · [All versions](https://github.com/Hxze420/AirDeck/releases) · [**Website**](https://airdeck.nilszh.de) · [Report a bug or suggest an idea](https://github.com/Hxze420/AirDeck/issues/new)
 
 [![Windows 11](https://img.shields.io/badge/Windows-11-0078d4)](#get-started)
 [![C#](https://img.shields.io/badge/C%23-.NET%20Framework%204.8-512bd4)](src)
 [![Phone: browser only](https://img.shields.io/badge/phone-browser%20only-f2c14e)](#get-started)
 
-[**Download**](https://github.com/Hxze420/AirDeck/releases/latest/download/AirDeck-Setup.exe) · [All versions](https://github.com/Hxze420/AirDeck/releases) · [**Website**](https://airdeck.nilszh.de) · [Report a bug or suggest an idea](https://github.com/Hxze420/AirDeck/issues/new)
+**English** | [Deutsch](README.de.md)
 
-Turns your phone or tablet into a button panel for your Windows PC, much like a Stream Deck: start programs, games, and websites with one tap. Free and without an account. In English and German.
+</div>
 
 ![AirDeck in landscape with buttons for programs, PC load, and volume](bilder/deck-quer.jpg)
 
