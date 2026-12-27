@@ -18,7 +18,7 @@ Die Update-Suche im Programm liest `version.json` und lädt `AirDeck-Setup.exe` 
 2. `.\build.cmd` ausführen und das Ergebnis testen, siehe unten.
 3. `fertig\AirDeck-Setup.exe` nach `AirDeck-Setup.exe` im Hauptordner kopieren.
 4. `version.json` anpassen: `version`, `sha256` und `notes` (kurze Sätze auf Deutsch, was für Nutzer neu ist). Die Prüfsumme liefert `(Get-FileHash AirDeck-Setup.exe -Algorithm SHA256).Hash.ToLower()`. Nach jedem neuen Bauen neu berechnen.
-5. Code, Setup und `version.json` in einem gemeinsamen Commit hochladen.
+5. Prüfen, ob die Änderung in `WEBSEITE.md` gehört, siehe „README und Webseite“. Dann Code, Setup und `version.json` in einem gemeinsamen Commit hochladen.
 6. Prüfen, ob die GitHub Action `release` grün ist und das Release `vX.Y.Z` das Setup enthält.
 
 - Das Release legt `.github/workflows/release.yml` selbst an, nicht von Hand. Passt die Prüfsumme nicht, bricht die Action ab.
@@ -36,7 +36,8 @@ Die Update-Suche im Programm liest `version.json` und lädt `AirDeck-Setup.exe` 
 
 - `README.md` ist Englisch, `README.de.md` Deutsch. Jede Änderung in beiden machen. Neue Funktionen dort ergänzen, wenn sie für Nutzer wichtig sind.
 - Download-Links zeigen auf `https://github.com/Hxze420/Handy-Desk/releases/latest/download/AirDeck-Setup.exe`.
-- Die Webseite https://airdeck.nilszh.de pflegt nilszh in einem eigenen Repo. Bei größeren neuen Funktionen oder geänderten Voraussetzungen den Nutzer daran erinnern, dass sie angepasst werden muss.
+- Die Webseite https://airdeck.nilszh.de liegt in einem eigenen Repo, das nur nilszh ändern kann. Jede Änderung, die dort etwas betrifft, deshalb in `WEBSEITE.md` eintragen, im selben Commit und ohne Nachfrage. Das gilt für neue, geänderte oder entfernte Funktionen, Einrichtung, Voraussetzungen, Aussehen, Updates, Sicherheit und jede neue Verbindung ins Internet (Datenschutz). Reine Fehlerbehebungen brauchen keinen Eintrag.
+- Einträge in `WEBSEITE.md` erst löschen, wenn die Änderung auf der Webseite online ist.
 
 ## Sicherheit
 
