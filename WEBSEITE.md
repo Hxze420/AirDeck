@@ -15,6 +15,15 @@ Hier steht, was auf https://airdeck.nilszh.de noch fehlt. Die Webseite liegt in 
 - **Text Englisch:** Click a button on the PC and change it right next to it: name, color, size, and what it does.
 - **Bild:** `bilder/pc.jpg` und `bilder/pc-en.jpg` (neu). Logo: `bilder/logo.svg`
 
+### Nächste Version: Handy und Tablet nur zum Drücken
+
+- **Art:** neu
+- **Was ist anders:** Am PC lässt sich unter „Geräte“ das Bearbeiten am Handy und Tablet abschalten. Freie Plätze zeigen dort dann kein „+“ mehr. Ohne Layout-Leiste füllen die Tasten das ganze Display, Wischen nach oben oder unten zeigt die Leiste kurz.
+- **Stelle auf der Webseite:** Funktionen
+- **Text Deutsch:** Nur drücken, nichts verstellen: Schalte das Bearbeiten am Handy ab und lass die Tasten das ganze Display füllen.
+- **Text Englisch:** Just press, change nothing: turn off editing on the phone and let the buttons fill the whole display.
+- **Bild:** keins
+
 ### Nächste Version: Größe des PC-Fensters
 
 - **Art:** neu

@@ -312,6 +312,7 @@ static class Program
         string body = path == "/api/gifs" ? "" : Encoding.UTF8.GetString(raw);
         try
         {
+            if (!local && method == "POST" && !Config.Edit && Allowed(h, loop) && Array.IndexOf(new[] { "/api/layouts", "/api/gifs", "/api/gifs/delete", "/api/lang" }, path) >= 0) throw new Bad(Lang.T("Das Deck lässt sich nur am PC ändern."));
             object r;
             if (path == "/api/pair" && method == "POST") r = Pair(Config.Parse(body));
             else if (local && path.StartsWith("/api/admin")) r = AdminApi(path, method, Config.Parse(body));
@@ -360,6 +361,7 @@ static class Program
             else if (path == "/api/admin/device") Config.SetDevice(J.S(b, "id"), J.S(b, "name"), J.S(b, "layout"));
             else if (path == "/api/admin/auto") Config.Auto = J.S(b, "on") == "True";
             else if (path == "/api/admin/bar") Config.Bar = J.S(b, "on") == "True";
+            else if (path == "/api/admin/edit") Config.Edit = J.S(b, "on") == "True";
             else if (path == "/api/admin/scale") { Config.Scale = J.I(b, "scale"); ui.BeginInvoke((Action)delegate { if (Own) window.Zoom(); }); }
             else if (path == "/api/admin/update")
             {
@@ -449,7 +451,7 @@ static class Program
                 var n = Watcher.Now;
                 string own = Config.DeviceLayout(token);
                 var sw = Switches();
-                return J.New("v", WebVersion(), "pc", Config.PcName(), "rev", Config.Rev(), "layout", own == "" ? n.Layout : own, "why", own == "" ? n.Why : Lang.T("am PC für dieses Gerät eingestellt"), "own", own, "auto", Config.Auto, "bar", Config.Bar, "running", Config.Running(n), "cpu", n.Cpu, "ram", n.Ram,
+                return J.New("v", WebVersion(), "pc", Config.PcName(), "rev", Config.Rev(), "layout", own == "" ? n.Layout : own, "why", own == "" ? n.Why : Lang.T("am PC für dieses Gerät eingestellt"), "own", own, "auto", Config.Auto, "bar", Config.Bar, "edit", Config.Edit, "running", Config.Running(n), "cpu", n.Cpu, "ram", n.Ram,
                     "gpu", n.Gpu, "gpuTemp", n.GpuTemp, "volume", sw["volume"], "title", n.Title, "artist", n.Artist, "playing", n.Playing,
                     // 1 = an, 0 = aus, -1 = unbekannt
                     "game", n.GamePid != 0 ? n.GameName : "", "sw", sw);

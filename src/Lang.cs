@@ -36,6 +36,7 @@ static class Lang
     static readonly Dictionary<string, string> Words = new Dictionary<string, string>
     {
         // Einstellungen
+        { "Das Deck lässt sich nur am PC ändern.", "The deck can only be changed on the PC." },
         { "Diese Größe gibt es nicht.", "This size doesn't exist." },
         { "Das Gerät braucht einen Namen.", "The device needs a name." },
         { "Dieses Layout gibt es nicht mehr.", "This layout no longer exists." },

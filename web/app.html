@@ -62,6 +62,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .free{border-width:1.5px;border-color:#FFFFFF4D;color:#FFFFFF99}
 .look .free{background:#0F111366}
 .free:active{background:#363B43}
+.free.off:not(.bg){background:none;border-color:transparent}
 .sel{border-color:#F2C14E!important;border-style:solid}
 .near{border-color:#8D96A1}
 .edit .cell{touch-action:none;cursor:grab}
@@ -97,6 +98,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #msg.err{color:#FFB4B4}
 .steps{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:12px;font-weight:600}
 .bar{display:flex;gap:8px}
+.foot:empty{display:none}
 .btn{flex:1;min-height:48px;padding:0 12px;border-radius:14px;background:#24282D;color:#F4F5F6;font-weight:600}
 .pri{background:#F2C14E;color:#17191C;font-weight:700}
 input[type=text],input[type=url],input[type=search]{width:100%;height:48px;padding:0 14px;border:1px solid #6B737E;border-radius:12px;background:#0F1113;font-size:17px}
@@ -178,20 +180,13 @@ dialog::backdrop{background:#000A}
   .row{font-size:15px;line-height:18px}
   .row span{font-size:13px}
 }
-/* Ohne Layout-Leiste */
-.nobar #tabs{display:none}
-@media (orientation:landscape){
-  .nobar .side{width:52px}
-  .nobar .foot{flex:1;justify-content:flex-end}
-  .nobar #foot .btn{display:grid;place-items:center;padding:0;font-size:13px}
-  .nobar .foot svg{width:22px;height:22px}
-  .nobar #msg{max-width:calc(100% - 100px)}
-}
-@media (orientation:landscape) and (min-width:700px) and (min-height:600px){
-  .nobar .side{width:72px}
-  .nobar #foot .btn{font-size:16px}
-  .nobar .foot svg{width:28px;height:28px}
-}
+/* Ohne Layout-Leiste gehört das ganze Display den Tasten. Meldungen und „Keine Verbindung“ liegen kurz darüber. */
+#deck.nobar{position:relative}
+#deck.nobar :is(.side,h1),#deck.nobar>header{display:none}
+#deck.nobar.lost>header{display:block;position:absolute;z-index:2;top:14px;left:14px;padding:6px 12px;border-radius:12px;background:#24282D}
+#deck.nobar #msg{position:absolute;z-index:1;left:16px;bottom:16px;max-width:calc(100% - 32px);padding:8px 14px;border-radius:12px;background:#F4F5F6;color:#17191C;font-weight:600;text-shadow:none;pointer-events:none;transition:opacity .2s}
+#deck.nobar #msg.err{background:#FFD0D0;color:#5A1010}
+#deck.nobar #msg:is(.old,:empty){opacity:0}
 /* Farbige Knöpfe */
 .full .key{background:rgb(var(--c)/var(--key,1));align-items:flex-start;justify-content:space-between;text-align:left;padding:10px 12px;gap:2px}
 .full .key:active{background:rgb(var(--c));filter:brightness(1.25)}
@@ -297,7 +292,7 @@ dialog::backdrop{background:#000A}
 .ask h1{font-size:22px}.ask p{color:#C3C8CE;overflow-wrap:anywhere}
 .ask .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.ask .stop{background:#B3322F;color:#fff;font-weight:700}
 /* Vorschau im PC-Fenster: nur Raster und Layout-Leiste, alles andere steht im Fenster drumherum */
-.bare :is(#deck>header,.foot,#msg,.nobar .side){display:none!important}
+.bare :is(#deck>header,.foot,#msg){display:none!important}
 .bare .edit .cell:not(.sel):hover{border-color:#8D96A1}
 .bare .edit .near:not(:hover){border-color:transparent}
 .bare .edit .empty.near:not(:hover){border-color:#59616B}
@@ -368,7 +363,7 @@ const ICONS = {
   cam: 'M3 7h12v10H3zM15 11l6-3v8l-6-3', bolt: 'M13 2L5 14h6l-1 8l9-13h-7z', stop: 'M5 5l14 14M19 5L5 19',
   mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M5 11a7 7 0 0 0 14 0M12 18v3', lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4',
   head: 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H5.500a1.500 1.500 0 0 1-1.500-1.500zM20 14h-3v6h1.500a1.500 1.500 0 0 0 1.500-1.500z', screen: 'M3 4h18v12H3zM8 20h8M12 16v4M10.500 7.500l4 2.500l-4 2.500z',
-  edit: 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4', full: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+  edit: 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4',
   prev: 'M19 5L9 12l10 7zM5 5v14', next: 'M5 5l10 7l-10 7zM19 5v14', pause: 'M8 5v14M16 5v14', start: 'M7 5l12 7l-12 7z', vol: 'M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6'
 };
 const COLORS = { Blau: '#2F62C9', Grün: '#23774A', Violett: '#7350BD', Rot: '#BB3B3B', Türkis: '#1C7480', Orange: '#AD541B', Grau: '#434A54' };
@@ -559,7 +554,19 @@ function dragable(e, it) {
 // Ist Auto am PC ausgeschaltet, bleibt jedes Gerät auf dem Layout, das es gerade zeigt.
 const autoOn = () => !state || state.auto !== false;
 // Layout-Leiste am PC ausgeblendet? Beim Bearbeiten ist sie immer da.
-const hiddenBar = () => !!state && state.bar === false && (!edit || BARE);
+const hiddenBar = () => !!state && state.bar === false && !peeking && (!edit || BARE);
+// Ohne Leiste holt Wischen nach oben oder unten sie für ein paar Sekunden zurück: für Auto, Bearbeiten, Profile und Vollbild.
+let peeking = false, peekEnd = 0;
+// Am PC lässt sich das Ändern an den Geräten abschalten. Dann sind sie nur zum Drücken da.
+const canEdit = () => BARE || !state || state.edit !== false;
+function peekBar(on) {
+  clearTimeout(peekEnd);
+  if (on) peekEnd = setTimeout(() => (held !== null || busy || choosing || $('sheet').open ? peekBar(true) : peekBar(false)), 6000);
+  if (peeking === on) return;
+  peeking = on;
+  if (!edit) draw();
+}
+$('side').addEventListener('pointerdown', () => { if (peeking) peekBar(true); });
 let lastId = '';
 function setMode(id) { mode = id; if (!LOCAL) store.set('mode', mode); }
 function pinMode() {
@@ -636,7 +643,11 @@ function setupSwipe() {
     const x = m.clientX - x0, y = m.clientY - y0;
     if (!on) {
       if (Math.hypot(x, y) < 14) return;
-      if (Math.abs(x) < Math.abs(y) * 1.2) { id = -1; return; }
+      if (Math.abs(x) < Math.abs(y) * 1.2) {
+        id = -1;
+        if (state && state.bar === false) { swiped = true; peekBar(!peeking); }
+        return;
+      }
       on = swiped = true;
     }
     if (!calm.matches) grid.style.transform = `translateX(${x * .3}px)`;
@@ -842,8 +853,8 @@ function draw() {
     if (isSwitch(it.action)) { paintSwitch(b, it, state || {}); live.push((s) => paintSwitch(b, it, s)); }
     place(b, it);
   }
-  // Freie Plätze sind immer zu sehen. Ein Tipp legt dort direkt eine Taste an.
-  for (let s = 0; s < count(g); s++) if (!at(s)) place(el('button', { className: 'cell empty' + (edit ? '' : ' free'), ariaLabel: T('Freier Platz ') + (s + 1) + (edit && !BARE ? '' : T(', Taste hinzufügen')), onclick: () => { if (edit) return tap(s); if (busy) return; sel = [s]; openSheet(null); } }, '+'), { [g.pos]: s, kind: "empty" });
+  // Auf freien Plätzen legt ein Tipp direkt eine Taste an. Darf das Gerät nichts ändern, bleiben sie leer.
+  for (let s = 0; s < count(g); s++) if (!at(s)) place(!canEdit() ? el('div', { className: 'cell empty free off' }) : el('button', { className: 'cell empty' + (edit ? '' : ' free'), ariaLabel: T('Freier Platz ') + (s + 1) + (edit && !BARE ? '' : T(', Taste hinzufügen')), onclick: () => { if (edit) return tap(s); if (busy) return; sel = [s]; openSheet(null); } }, '+'), { [g.pos]: s, kind: "empty" });
   grid.className = edit ? "edit" : "";
   grid.style.gridTemplate = `repeat(${g.rows},minmax(0,1fr)) / repeat(${g.cols},minmax(0,1fr))`;
   grid.replaceChildren(...kids);
@@ -1344,12 +1355,8 @@ function drawFoot() {
   $("deck").classList.toggle("picking", edit && sel.length > 0);
   const b = (t, f, pri) => el('button', { className: 'btn' + (pri ? ' pri' : ''), onclick: f }, t), f = $('foot');
   if (!edit) {
-    const slim = hiddenBar() && isWide(), p = more(current()) ? profOf(current()) : null;
-    const s = (t, ic, go) => (slim ? el('button', { className: 'btn', ariaLabel: t, title: t, onclick: go }, icon(ic)) : b(t, go));
-    const prof = p && profBtn(p);
-    if (prof && slim) { prof.title = p.name; if (p.icon) prof.lastChild.remove(); else prof.lastChild.textContent = p.name.slice(0, 2); }
-    return f.replaceChildren(...(hiddenBar() && autoOn() && mode !== 'auto' ? [b('Auto', () => choose('auto'))] : []),
-      s(T('Bearbeiten'), 'edit', () => { mode = current().id; if (!LOCAL) store.set('mode', mode); edit = true; sel = []; draw(); say(hint()); }), ...(prof ? [prof] : []), ...(LOCAL || asApp() ? [] : [s(document.fullscreenElement ? T("Vollbild aus") : T("Vollbild"), 'full', fullscreen)]));
+    const p = more(current()) ? profOf(current()) : null;
+    return f.replaceChildren(...(!canEdit() ? [] : [b(T('Bearbeiten'), () => { mode = current().id; if (!LOCAL) store.set('mode', mode); edit = true; sel = []; draw(); say(hint()); })]), ...(p ? [profBtn(p)] : []), ...(LOCAL || asApp() ? [] : [b(document.fullscreenElement ? T("Vollbild aus") : T("Vollbild"), fullscreen)]));
   }
   if (moving >= 0) return f.replaceChildren(b(T('Abbrechen'), () => { moving = -1; sel = []; draw(); say(hint()); }));
   const it = sel.length ? at(sel[0]) : null, wid = it && it.kind === 'widget';
@@ -1455,7 +1462,14 @@ async function tick() {
       pinMode();
       if (flip && layouts.length) { draw(); if (!s.auto) say(T('Auto ist aus. Du wechselst das Layout selbst.')); }
     }
-    if (was && was.bar !== s.bar && (!edit || BARE) && layouts.length) draw();
+    if (was && was.edit !== s.edit && !BARE && layouts.length) {
+      if (edit) { edit = false; sel = []; moving = -1; if ($('sheet').open) $('sheet').close(); }
+      draw();
+    }
+    if (was && was.bar !== s.bar && (!edit || BARE) && layouts.length) {
+      draw();
+      if (!s.bar && !BARE) say(T('Leiste ausgeblendet. Wisch nach oben oder unten, um sie kurz zu zeigen.'));
+    }
     if (version && version !== s.v && !edit && !$("sheet").open) return location.reload(); // neue Fassung am PC
     version = version || s.v;
     if (s.rev !== rev && !busy && !$('sheet').open) { await load(); if (!BARE || !sel.length || !at(sel[0])) sel = []; moving = -1; draw(); }

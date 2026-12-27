@@ -239,6 +239,7 @@ dialog.slim{width:min(440px,calc(100vw - 32px))}
   .stage{height:560px}
   .insp{border-left:0;border-top:1px solid var(--line);overflow:visible}
   .card>.line{flex-wrap:wrap}
+  .card>.line>.t{flex:1 1 160px}
   .rule :is(select,input){flex:1 1 40%!important}
   .pick{grid-template-columns:130px minmax(0,1fr)}
 }
@@ -697,7 +698,7 @@ function drawNav() {
 let pageSig = '';
 function drawPage(force) {
   if (page === 'deck' || !adm) return;
-  const s = JSON.stringify([page, adm.devices, adm.auto, adm.bar, adm.rules, adm.fallback, adm.extraGames, adm.games, adm.pc, adm.autostart, adm.version, adm.scale, adm.discord, adm.update.version, adm.update.state, lay.rev, ids, dcOpen]);
+  const s = JSON.stringify([page, adm.devices, adm.auto, adm.bar, adm.edit, adm.rules, adm.fallback, adm.extraGames, adm.games, adm.pc, adm.autostart, adm.version, adm.scale, adm.discord, adm.update.version, adm.update.state, lay.rev, ids, dcOpen]);
   if (!force && (s === pageSig || typing($('page')))) return;
   pageSig = s;
   refill($('page'), ({ auto: autoPage, dev: devPage, pics: picsPage, dc: discordPage, set: setPage })[page]());
@@ -729,7 +730,8 @@ function devPage() {
       ico('edit', T('Umbenennen'), () => rename(T('Gerät umbenennen'), d.name, 24, (v) => put(d, { name: v }, T('Umbenannt.')))), ico('trash', T('Entfernen'), () => ask(T('Gerät „') + d.name + T('“ entfernen?'), T('Das Gerät muss danach neu gekoppelt werden.'), T('Entfernen'), () => run(() => api('admin/remove', { id: d.id }), T('Gerät entfernt.')))))),
     !adm.devices.length && h('div', { c: 'line' }, h('p', { c: 'dim' }, T('Noch kein Gerät gekoppelt.'))),
     h('div', { c: 'line' }, btn(T('Handy koppeln'), 'qr', openPair, 'pri'))),
-    h('div', { c: 'card' }, line(T('Layout-Leiste auf dem Deck'), T('Ohne Leiste haben die Tasten mehr Platz. Du wechselst dann durch Wischen.'), sw(adm.bar, (on) => run(() => api('admin/bar', { on }), on ? T('Leiste wird angezeigt.') : T('Leiste ist ausgeblendet.')), T('Layout-Leiste auf dem Deck'))))];
+    h('div', { c: 'card' }, line(T('Layout-Leiste auf dem Deck'), T('Ohne Leiste füllen die Tasten das ganze Display. Wischen nach links oder rechts wechselt das Layout, nach oben oder unten zeigt die Leiste kurz.'), sw(adm.bar, (on) => run(() => api('admin/bar', { on }), on ? T('Leiste wird angezeigt.') : T('Leiste ist ausgeblendet.')), T('Layout-Leiste auf dem Deck'))),
+      line(T('Am Handy und Tablet bearbeiten'), T('Ist das aus, sind die Geräte nur zum Drücken da: ohne „+“ auf freien Plätzen und ohne „Bearbeiten“. Das Deck änderst du dann hier am PC.'), sw(adm.edit, (on) => run(() => api('admin/edit', { on }), on ? T('Bearbeiten geht jetzt auch am Handy.') : T('Bearbeiten geht jetzt nur noch am PC.')), T('Am Handy und Tablet bearbeiten'))))];
 }
 function picsPage() {
   const uses = (id) => lay.layouts.filter((l) => (l.look && l.look.keys && l.look.keys.media === id) || l.items.some((i) => i.media === id || (i.bg && i.bg.media === id))).map((l) => l.name);

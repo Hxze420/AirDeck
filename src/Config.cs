@@ -499,6 +499,13 @@ static class Config
 
     // ---- Regeln ----
     // Ist das aus, wechselt kein Gerät mehr von selbst. Fehlt die Angabe, ist es an.
+    // Darf man das Deck auch am Handy ändern? Ist das aus, dienen die Geräte nur zum Drücken.
+    public static bool Edit
+    {
+        get { lock (gate) return J.S(data, "edit") != "False"; }
+        set { lock (gate) { data["edit"] = value; Save(); } }
+    }
+
     // Layout-Leiste auf dem Deck. Ohne sie wechselt man nur durch Wischen.
     public static bool Bar
     {
@@ -568,7 +575,7 @@ static class Config
                 dev.Add(J.New("id", J.S(d, "id"), "name", J.S(d, "name"), "since", J.S(d, "since"), "layout", HasLayout(J.S(d, "layout")) ? J.S(d, "layout") : "",
                     "on", seen.TryGetValue(J.S(d, "id"), out t) && (DateTime.UtcNow - t).TotalSeconds < 8));
             }
-            return J.New("devices", dev, "auto", Auto, "bar", Bar, "rules", data["rules"], "fallback", data["fallback"], "extraGames", data["extraGames"]);
+            return J.New("devices", dev, "auto", Auto, "bar", Bar, "edit", Edit, "rules", data["rules"], "fallback", data["fallback"], "extraGames", data["extraGames"]);
         }
     }
 
