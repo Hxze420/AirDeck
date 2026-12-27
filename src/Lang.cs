@@ -154,8 +154,9 @@ static class Lang
         { "Nicht gefunden", "Not found" },
         { "Dieses Handy ist nicht gekoppelt.", "This phone isn't paired." },
         { "Das hat am PC nicht geklappt: ", "That didn't work on the PC: " },
-        { "Klick am PC in AirDeck oben rechts auf „Handy koppeln“ und versuche es nochmal.", "On the PC, click “Pair phone” at the top right of AirDeck and try again." },
+        { "Klick am PC in AirDeck auf „Handy koppeln“ und versuche es nochmal.", "On the PC, click “Pair phone” in AirDeck and try again." },
         { "Der Code stimmt nicht.", "The code is wrong." },
+        { "Bearbeiten ist am PC ausgeschaltet.", "Editing is turned off on the PC." },
         { "Diese Taste gibt es nicht mehr.", "This button no longer exists." },
         // Updates
         { "Die Datei ist zu groß.", "The file is too large." },

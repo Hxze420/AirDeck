@@ -324,13 +324,22 @@ dialog .bar p{flex:1 1 100%;margin:0}
 dialog .bar p:empty{display:none}
 .pop dialog .bar{bottom:-24px;margin:0 -24px -24px;padding:10px 24px 24px;background:#16181B}
 .size{display:flex;flex-direction:column;gap:6px;flex:none;font-size:15px;font-weight:600;color:#C3C8CE}
+/* Vorschau im PC-Fenster: nur das Deck selbst, ohne Kopf und Fußleiste */
+.host header,.host .foot,.host #msg{display:none!important}
+.host #deck{padding:14px}
+.host .nobar .side{display:none}
+.host .cell{cursor:grab}.host .empty{cursor:pointer}
+.host .cell:hover{filter:brightness(1.18)}
+.host .empty{border:1.5px dashed #FFFFFF4D;color:#FFFFFF99}
+.host .sel{border:4px solid #F2C14E!important}
+.host .over{border:3px solid #F2C14E!important;filter:brightness(1.4)}
 </style>
 
 </head>
 <body>
 <section id="pair" hidden>
   <h1>Mit dem PC koppeln</h1>
-  <p>Klick am PC in AirDeck oben rechts auf „Handy koppeln“. Dort stehen QR-Code und Code.</p>
+  <p>Klick am PC in AirDeck auf „Handy koppeln“. Dort stehen QR-Code und Code.</p>
   <form id="pairForm" style="display:flex;flex-direction:column;gap:14px">
     <label>Code<input type="text" id="code" autocomplete="off" autocapitalize="characters" maxlength="8" required></label>
     <button class="btn pri">Koppeln</button>
@@ -349,6 +358,10 @@ dialog .bar p:empty{display:none}
 translatePage();
 const $ = (id) => document.getElementById(id);
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).has('local');
+// Im PC-Fenster steckt das Deck als Vorschau zum Bearbeiten. Tasten einstellen übernimmt dort das Fenster selbst, siehe window.deck.
+const HOST = LOCAL && parent !== window && new URLSearchParams(location.search).has('pc');
+const tell = (what, x) => { if (HOST && parent.fromDeck) parent.fromDeck(what, x); };
+if (HOST) document.documentElement.classList.add('host');
 const ICONS = {
   globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18c-5-5-5-13 0-18',
   music: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0',
@@ -378,7 +391,7 @@ const store = { get: (k) => { try { return localStorage.getItem(k); } catch { re
 const params = new URLSearchParams(location.hash.slice(1));
 let token = store.get('token') || params.get('t') || '';
 let mode = LOCAL ? 'auto' : store.get('mode') || 'auto';
-let rev = -1, layouts = [], state = null, edit = false, sel = [], moving = -1, library = null, live = [], shown = '', busy = false;
+let rev = -1, layouts = [], state = null, edit = HOST, sel = [], moving = -1, library = null, live = [], shown = '', busy = false;
 
 function el(tag, props, ...kids) {
   const e = document.createElement(tag);
@@ -402,7 +415,7 @@ async function api(path, body) {
   return j;
 }
 let old;
-function say(t, err) { $("msg").textContent = t; $("msg").className = err ? "err" : ""; clearTimeout(old); old = setTimeout(() => $("msg").classList.add("old"), err || edit ? 5000 : 2500); }
+function say(t, err) { $("msg").textContent = t; if (HOST) { if (err) tell('say', t); return; } $("msg").className = err ? "err" : ""; clearTimeout(old); old = setTimeout(() => $("msg").classList.add("old"), err || edit ? 5000 : 2500); }
 const fail = (e) => say(e.known ? e.message : T('Der PC antwortet nicht.'), true);
 
 // ---- Kopplung ----
@@ -506,10 +519,11 @@ function moveTo(it, target) {
   if ((s === "h" || s === "q") && target % g.cols === g.cols - 1) target--;
   if ((s === "v" || s === "q") && target + g.cols >= count(g)) target -= g.cols;
   moving = -1; sel = [];
-  if (target === old) { draw(); return say(hint()); }
+  if (target === old) { if (HOST) sel = [old]; draw(); return say(hint()); }
   const l = current(), undo = JSON.stringify(l.items);
   it[g.pos] = target;
   if (!fit(l, g, it, before.filter((x) => !cellsOf(it).includes(x)))) { l.items = JSON.parse(undo); draw(); return say(T('Dort ist nicht genug Platz.'), true); }
+  if (HOST) { sel = [it[g.pos]]; tell('pick'); }
   save();
 }
 
@@ -547,7 +561,9 @@ function dragable(e, it) {
 // Ist Auto am PC ausgeschaltet, bleibt jedes Gerät auf dem Layout, das es gerade zeigt.
 const autoOn = () => !state || state.auto !== false;
 // Layout-Leiste am PC ausgeblendet? Beim Bearbeiten ist sie immer da.
-const hiddenBar = () => !!state && state.bar === false && !edit;
+const hiddenBar = () => !!state && state.bar === false && (HOST || !edit);
+// Am PC lässt sich das Bearbeiten für alle gekoppelten Geräte ausschalten.
+const canEdit = () => LOCAL || !!state && state.edit !== false;
 let lastId = '';
 function setMode(id) { mode = id; if (!LOCAL) store.set('mode', mode); }
 function pinMode() {
@@ -556,6 +572,7 @@ function pinMode() {
   setMode([state.own, lastId].find(has) || layouts[0].id);
 }
 function choose(id) {
+  if (HOST) return id === 'auto' ? undefined : tell('layout', id);
   setMode(id); sel = []; moving = -1; draw();
   if (mode === 'auto') return sayAuto();
   say(edit ? hint() : current().name + (autoOn() ? T(' bleibt fest, bis du wieder Auto wählst.') : ''));
@@ -725,7 +742,7 @@ function tile(it) {
   const glyph = () => { t.style.background = it.color; t.replaceChildren(icon(it.icon)); };
   // Eine neue Taste hat erst nach dem Speichern eine Nummer. Vorher gibt es kein Symbol abzuholen.
   const web = it.action.type === "url";
-  if (!web && it.action.type !== "app" || !it.id) { glyph(); return t; }
+  if (!["app", "game", "url"].includes(it.action.type) || !it.id) { glyph(); return t; }
   if (web) { t.classList.add("web"); glyph(); }
   const id = it.action.id, show = (u) => { if (u) { t.style.background = ""; t.replaceChildren(el("img", { src: u, alt: "", draggable: false })); } else glyph(); };
   if (id in pics && typeof pics[id] !== "object") show(pics[id]);
@@ -810,7 +827,7 @@ function draw() {
     if (edit) {
       if (it.kind !== "empty") dragable(e, it);
       if (cellsOf(it).some((s) => sel.includes(s))) e.classList.add('sel');
-      else if (sel.length === 1 && moving < 0 && (it.kind === 'empty' || single(it)) && (!at(sel[0]) || single(at(sel[0]))) && near(sel[0], p)) e.classList.add('near');
+      else if (!HOST && sel.length === 1 && moving < 0 && (it.kind === 'empty' || single(it)) && (!at(sel[0]) || single(at(sel[0]))) && near(sel[0], p)) e.classList.add('near');
     }
     if (it.kind !== 'empty') e.item = it;
     kids.push(e);
@@ -830,7 +847,7 @@ function draw() {
     place(b, it);
   }
   // Freie Plätze sind immer zu sehen. Ein Tipp legt dort direkt eine Taste an.
-  for (let s = 0; s < count(g); s++) if (!at(s)) place(el('button', { className: 'cell empty' + (edit ? '' : ' free'), ariaLabel: T('Freier Platz ') + (s + 1) + (edit ? '' : T(', Taste hinzufügen')), onclick: () => { if (edit) return tap(s); if (busy) return; sel = [s]; openSheet(null); } }, '+'), { [g.pos]: s, kind: "empty" });
+  for (let s = 0; s < count(g); s++) if (!at(s)) place(el('button', { className: 'cell empty' + (edit ? '' : ' free'), ariaLabel: T('Freier Platz ') + (s + 1) + (edit || !canEdit() ? '' : T(', Taste hinzufügen')), disabled: !canEdit(), onclick: () => { if (edit) return tap(s); if (busy) return; sel = [s]; openSheet(null); } }, canEdit() ? '+' : ''), { [g.pos]: s, kind: "empty" });
   grid.className = edit ? "edit" : "";
   grid.style.gridTemplate = `repeat(${g.rows},minmax(0,1fr)) / repeat(${g.cols},minmax(0,1fr))`;
   grid.replaceChildren(...kids);
@@ -839,6 +856,7 @@ function draw() {
   drawFoot();
   fitSize();
   paintBacks();
+  tell('drawn');
 }
 // Bei vielen Knöpfen rücken die Inhalte zusammen, je nach echter Höhe auf diesem Gerät.
 function fitSize() {
@@ -969,7 +987,7 @@ async function fullscreen() {
   d.replaceChildren(el("header", {}, el("h1", { id: "sheetTitle" }, T("Vollbild einrichten")), el("button", { type: "button", className: "btn", style: "flex:none", onclick: () => d.close() }, T("Schließen"))),
     el("p", {}, T("Dein Browser blendet die Adresse nicht aus. Als App vom Home-Bildschirm startet das Deck ohne sie. Das machst du nur einmal:")),
     el("ol", { className: "steps" }, step(T("Tippe im Browser auf das Teilen-Symbol, das Quadrat mit dem Pfeil nach oben.")), step(T("Wähle „Zum Home-Bildschirm“. Siehst du „Als Web-App öffnen“, lass es eingeschaltet.")), step(T("Tippe auf „Hinzufügen“ und öffne das Deck über das neue Symbol."))),
-    el("p", {}, T("Fragt es dort nach einem Code, klick am PC in AirDeck oben rechts auf „Handy koppeln“.")));
+    el("p", {}, T("Fragt es dort nach einem Code, klick am PC in AirDeck auf „Handy koppeln“.")));
   openBox(d);
 }
 document.addEventListener("fullscreenchange", () => { if (layouts.length) draw(); });
@@ -988,6 +1006,7 @@ const hint = () => {
 };
 function tap(slot) {
   if (dragged) return;
+  if (HOST) { const x = at(slot); sel = [x ? x[geo().pos] : slot]; draw(); return tell('pick'); }
   const it = at(slot), first = sel.length === 1 ? at(sel[0]) : null;
   if (moving >= 0) return moveTo(at(moving), slot);
   if (sel.includes(slot) || (it && !single(it) && sel.includes(it[geo().pos]))) sel = [];
@@ -1107,6 +1126,77 @@ window.deck = {
   })
 };
 
+// Für das PC-Fenster: Es zeigt das Deck als Vorschau und stellt den gewählten Platz in seiner eigenen Leiste ein.
+const copyOf = (x) => JSON.parse(JSON.stringify(x));
+async function hostEdit(f) {
+  if (busy) return false;
+  if ($('sheet').open) $('sheet').close();
+  busy = true;
+  try { await load(); } catch (e) { fail(e); return false; } finally { busy = false; }
+  const l = current(), undo = copyOf(l.items), was = sel.slice(), it = f(l, sel.length ? at(sel[0]) : null, geo());
+  if (!it) { l.items = undo; sel = was; draw(); if (it === null) say(T('Dafür ist nicht genug Platz.'), true); return false; }
+  return save();
+}
+if (HOST) Object.assign(deck, {
+  kit: { ICONS, COLORS, TYPES, TYPE_ICON, SITES, FOLDERS, CMDS, WIDGETS, isSwitch },
+  show(id) { if (mode === id) return; mode = id; sel = []; moving = -1; draw(); },
+  async sync(r) { if (r === rev || busy) return; await load(); keepSel(); draw(); },
+  // Was gerade gewählt ist: ein freier Platz oder ein Element
+  picked() {
+    if (!sel.length || !layouts.length) return null;
+    const it = at(sel[0]);
+    return { layout: current().id, slot: sel[0], item: it ? copyOf(it) : null, span: it ? it[geo().span] : '' };
+  },
+  unpick() { if (sel.length) { sel = []; draw(); } },
+  // Nur zeigen, noch nicht speichern (Farbregler)
+  live(what) { const it = sel.length && at(sel[0]); if (it) { Object.assign(it, what); draw(); } },
+  update: (what) => hostEdit((l, it) => { if (!it) return false; for (const k in what) if (what[k] === undefined) delete it[k]; else it[k] = what[k]; return it; }),
+  async remove() { if (busy || !sel.length || !at(sel[0])) return false; const good = await removeSel(); tell('pick'); return good; },
+  // span: 1, h = breit, v = hoch, q = 2×2
+  shape: (span) => hostEdit((l, it, g) => {
+    if (!it) return false;
+    const size = span === 'v' ? 'h' : span;
+    if (sizeOf(it) !== size) it = sizeGif(l, it, size);
+    if (!it) return null;
+    if (size === 'h' && it[g.span] !== span) {
+      const p = it[g.pos];
+      it[g.span] = span;
+      if (span === 'h' && p % g.cols === g.cols - 1) it[g.pos] = p - 1;
+      if (span === 'v' && p + g.cols >= count(g)) it[g.pos] = p - g.cols;
+      if (!fit(l, g, it) || !fitAll(l)) return null;
+    }
+    sel = [it[g.pos]];
+    return it;
+  }),
+  // Legt etwas Neues aufs Deck: auf den Platz slot oder dorthin, wo etwas frei ist. Was dort liegt, rückt zur Seite.
+  add: (item, slot) => hostEdit((l, old, g) => {
+    const undo = copyOf(l.items);
+    for (const s of item.kind === 'key' ? ['1'] : item.widget === 'gif' ? ['h', 'v', '1'] : ['h', 'v']) {
+      const at0 = slot === undefined ? [undefined] : [slot, ...(s === 'h' ? [slot - 1] : s === 'v' ? [slot - g.cols] : [])].filter((p) => p >= 0 && (cover(p, s, g) || []).includes(slot));
+      for (const p of at0) {
+        const it = { ...copyOf(item), under: [], span: s, wspan: s };
+        if (p !== undefined) it[g.pos] = p;
+        l.items = copyOf(undo); l.items.push(it);
+        if ((p === undefined || fit(l, g, it)) && fitAll(l)) { sel = [it[g.pos]]; return it; }
+      }
+    }
+    return null;
+  }),
+  step(dx, dy) {
+    const it = sel.length && at(sel[0]), g = geo();
+    if (!it || busy) return;
+    const x = it[g.pos] % g.cols + dx, y = (it[g.pos] / g.cols | 0) + dy, p = y * g.cols + x;
+    if (x >= 0 && y >= 0 && x < g.cols && y < g.rows && cover(p, it[g.span], g)) moveTo(it, p);
+  },
+  // Etwas aus der Liste wird über das Deck gezogen
+  slotAt(x, y) { const r = $('grid').getBoundingClientRect(), g = geo(), c = Math.floor((x - r.left) / r.width * g.cols), w = Math.floor((y - r.top) / r.height * g.rows); return c < 0 || w < 0 || c >= g.cols || w >= g.rows ? -1 : w * g.cols + c; },
+  mark(slot) { const g = geo(); [...$('grid').children].forEach((e) => { const s = e.style.gridArea.match(/\d+/g).map(Number), x = slot % g.cols + 1, y = (slot / g.cols | 0) + 1; e.classList.toggle('over', slot >= 0 && x >= s[1] && x < s[1] + s[3] && y >= s[0] && y < s[0] + s[2]); }); },
+  press() { const it = sel.length && at(sel[0]); if (it && it.kind === 'key') press(it); }
+});
+if (HOST) addEventListener('pointerdown', () => { dragged = false; }, true); // auch der Rechtsklick nach einem Ziehen soll wählen
+if (HOST) addEventListener('keydown', (e) => { if (!$('sheet').open) tell('key', e); });
+if (HOST) $('grid').addEventListener('click', (e) => { if (e.target === $('grid')) { deck.unpick(); tell('pick'); } });
+
 // Anzahl der Knöpfe ändern. Was in das neue Raster passt, bleibt in seiner Zeile und Spalte.
 function resize(l, cols, rows) {
   const need = l.items.reduce((s, it) => s + area(it), 0), undo = JSON.stringify(l), before = [tallOf(l), wideOf(l)];
@@ -1225,7 +1315,7 @@ function removeSel() {
   const l = current(), it = at(sel[0]);
   l.items = l.items.filter((x) => x !== it);
   [0, 1, 2, 3].forEach((i) => { const u = (it.under || [])[i]; if (u) l.items.push({ ...u, span: "1", wspan: "1", slot: cellsOf(it, tallOf(l))[i], wide: cellsOf(it, wideOf(l))[i] }); });
-  sel = [];
+  sel = HOST ? [it[geo().pos]] : [];
   return save();
 }
 async function save() {
@@ -1235,9 +1325,11 @@ async function save() {
   try { const j = await api("layouts", { rev, layouts }); rev = j.rev; layouts = j.layouts; layouts.forEach(fitAll); good = true; say(T("Gespeichert.")); }
   catch (e) { fail(e); try { await load(); } catch {} }
   busy = false; draw();
+  if (good) tell('saved');
   return good;
 }
 function drawFoot() {
+  if (HOST) return;
   $("deck").classList.toggle("picking", edit && sel.length > 0);
   const b = (t, f, pri) => el('button', { className: 'btn' + (pri ? ' pri' : ''), onclick: f }, t), f = $('foot');
   if (!edit) {
@@ -1246,7 +1338,7 @@ function drawFoot() {
     const prof = p && profBtn(p);
     if (prof && slim) { prof.title = p.name; if (p.icon) prof.lastChild.remove(); else prof.lastChild.textContent = p.name.slice(0, 2); }
     return f.replaceChildren(...(hiddenBar() && autoOn() && mode !== 'auto' ? [b('Auto', () => choose('auto'))] : []),
-      s(T('Bearbeiten'), 'edit', () => { mode = current().id; if (!LOCAL) store.set('mode', mode); edit = true; sel = []; draw(); say(hint()); }), ...(prof ? [prof] : []), ...(LOCAL || asApp() ? [] : [s(document.fullscreenElement ? T("Vollbild aus") : T("Vollbild"), 'full', fullscreen)]));
+      ...(canEdit() ? [s(T('Bearbeiten'), 'edit', () => { mode = current().id; if (!LOCAL) store.set('mode', mode); edit = true; sel = []; draw(); say(hint()); })] : []), ...(prof ? [prof] : []), ...(LOCAL || asApp() ? [] : [s(document.fullscreenElement ? T("Vollbild aus") : T("Vollbild"), 'full', fullscreen)]));
   }
   if (moving >= 0) return f.replaceChildren(b(T('Abbrechen'), () => { moving = -1; sel = []; draw(); say(hint()); }));
   const it = sel.length ? at(sel[0]) : null, wid = it && it.kind === 'widget';
@@ -1334,6 +1426,8 @@ async function openSheet(old) {
 
 // ---- Verbindung ----
 async function load() { const j = await api('layouts'); rev = j.rev; layouts = j.layouts; layouts.forEach(fitAll); if (mode !== 'auto' && !layouts.some((l) => l.id === mode)) mode = 'auto'; pinMode(); }
+// Im PC-Fenster bleibt der gewählte Platz gewählt, auch wenn sich das Deck woanders geändert hat.
+function keepSel() { const x = HOST && sel.length ? at(sel[0]) : null; sel = !HOST || !sel.length || sel[0] >= count(geo()) ? [] : [x ? x[geo().pos] : sel[0]]; }
 let ticking = false, version = "";
 async function tick() {
   if (ticking || document.hidden || (!token && !LOCAL)) return;
@@ -1352,10 +1446,11 @@ async function tick() {
       pinMode();
       if (flip && layouts.length) { draw(); if (!s.auto) say(T('Auto ist aus. Du wechselst das Layout selbst.')); }
     }
-    if (was && was.bar !== s.bar && !edit && layouts.length) draw();
-    if (version && version !== s.v && !edit && !$("sheet").open) return location.reload(); // neue Fassung am PC
+    if (!canEdit() && (edit || sel.length)) { edit = false; sel = []; moving = -1; $('sheet').close(); if (autoOn()) setMode('auto'); await load(); draw(); say(T('Bearbeiten ist am PC ausgeschaltet.')); }
+    if (was && (was.bar !== s.bar || was.edit !== s.edit) && (HOST || !edit) && layouts.length) draw();
+    if (version && version !== s.v && (HOST || !edit) && !$("sheet").open) return location.reload(); // neue Fassung am PC
     version = version || s.v;
-    if (s.rev !== rev && !busy && !$('sheet').open) { await load(); sel = []; moving = -1; draw(); }
+    if (s.rev !== rev && !busy && !$('sheet').open) { await load(); keepSel(); moving = -1; draw(); }
     $('pc').textContent = s.pc; $("pc").className = ""; $("deck").classList.remove("lost");
     if (!current() || shown !== current().id + rev) draw();
     else live.forEach((f) => f(s));

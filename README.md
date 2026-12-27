@@ -27,7 +27,7 @@ Turns your phone or tablet into a button panel for your Windows PC, much like a 
 
 1. Download and start [`AirDeck-Setup.exe`](https://github.com/Hxze420/AirDeck/releases/latest/download/AirDeck-Setup.exe). It installs AirDeck for your user account and needs no administrator rights.
 2. If Windows asks about the firewall at the first start, allow access. Otherwise your phone can't reach the PC.
-3. In AirDeck, click **Pair phone** in the upper right and scan the QR code with your phone's camera. Phone and PC have to be on the same network.
+3. In AirDeck, click **Pair phone** in the lower left and scan the QR code with your phone's camera. Phone and PC have to be on the same network.
 4. On an iPhone, choose **Share → Add to Home Screen** in the browser. The deck then opens like an app.
 
 The setup is not signed, so Windows SmartScreen may warn you the first time you start it.
@@ -47,17 +47,18 @@ If you close the window, AirDeck keeps running next to the clock. To quit, right
 - **Discord:** toggle microphone and sound, and stream your screen. This needs your own free Discord app once, and AirDeck guides you through it.
 - **Appearance:** your own colors, pictures, and GIFs, for the whole deck or single buttons. Portrait and landscape each have their own arrangement.
 - **Safety prompt:** AirDeck asks before a button ends a game or a stream.
-- **Editing:** on the PC with the mouse or right on the phone.
-- **Language:** English or German. Switch with **DE EN** at the top of the window, on the phone under **Edit**, or by right-clicking the icon next to the clock. New installations follow the language of Windows.
+- **Editing:** on the PC with the mouse, for example by dragging something from the list onto the deck, or right on the phone. Editing on the phone can be turned off in the settings.
+- **PC window:** your own background with a color, picture, or GIF, transparent bars, and zoom with the mouse wheel.
+- **Language:** English or German. Switch on the PC in **Settings**, on the phone under **Edit**, or by right-clicking the icon next to the clock. New installations follow the language of Windows.
 
-![AirDeck on the PC: layouts and profiles on the left, a preview of the deck on the right](bilder/pc-en.jpg)
+![AirDeck on the PC: the menu on the left, the deck in the middle, programs and websites to add on the right](bilder/pc-en.jpg)
 
 ## Security
 
 - Only paired devices can trigger anything. Pairing only works while the pairing window is open on the PC.
 - The phone can only choose programs and games that the PC found itself or that you added on the PC, plus web addresses, fixed folders, and fixed commands.
 - The connection on your home network is not encrypted. Don't use it on other people's Wi-Fi.
-- AirDeck loads its font from Google Fonts, on the phone too, and fetches website icons once, directly from each site. If you connect Discord, it also talks to Discord. To look for updates, it asks this GitHub page.
+- AirDeck loads its font from Google Fonts, on the phone too, and fetches website icons once, directly from each site, including those suggested in the list on the PC. If you connect Discord, it also talks to Discord. To look for updates, it asks this GitHub page.
 
 ## Files
 

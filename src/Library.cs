@@ -7,7 +7,7 @@ using System.Web.Script.Serialization;
 using Microsoft.Win32;
 
 class App { public string Id, Name, Process, File, Args; }
-class Game { public string Id, Name, Dir, Launch; }
+class Game { public string Id, Name, Dir, Launch, Exe; }
 
 // Findet installierte Programme (Startmenü) und Spiele (Steam, Epic).
 static class Library
@@ -118,7 +118,7 @@ static class Library
             string app = J.S(d, "AppName"), loc = J.S(d, "InstallLocation").Replace('/', '\\').TrimEnd('\\');
             if (app == "" || loc == "" || app.StartsWith("UE_")) continue;
             string key = Uri.EscapeDataString(J.S(d, "CatalogNamespace") + ":" + J.S(d, "CatalogItemId") + ":" + app);
-            list.Add(new Game { Id = "epic:" + app, Name = J.S(d, "DisplayName"), Dir = loc + "\\", Launch = "com.epicgames.launcher://apps/" + key + "?action=launch&silent=true" });
+            list.Add(new Game { Id = "epic:" + app, Name = J.S(d, "DisplayName"), Dir = loc + "\\", Launch = "com.epicgames.launcher://apps/" + key + "?action=launch&silent=true", Exe = J.S(d, "LaunchExecutable") });
         }
     }
 }

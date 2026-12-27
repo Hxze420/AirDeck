@@ -499,6 +499,13 @@ static class Config
         set { lock (gate) { data["bar"] = value; Save(); } }
     }
 
+    // Dürfen gekoppelte Geräte Tasten, Layouts und Bilder ändern? Am PC geht es immer. Fehlt die Angabe, ist es an.
+    public static bool Edit
+    {
+        get { lock (gate) return J.S(data, "edit") != "False"; }
+        set { lock (gate) { data["edit"] = value; Save(); } }
+    }
+
     public static bool Auto
     {
         get { lock (gate) return J.S(data, "auto") != "False"; }
@@ -561,7 +568,7 @@ static class Config
                 dev.Add(J.New("id", J.S(d, "id"), "name", J.S(d, "name"), "since", J.S(d, "since"), "layout", HasLayout(J.S(d, "layout")) ? J.S(d, "layout") : "",
                     "on", seen.TryGetValue(J.S(d, "id"), out t) && (DateTime.UtcNow - t).TotalSeconds < 8));
             }
-            return J.New("devices", dev, "auto", Auto, "bar", Bar, "rules", data["rules"], "fallback", data["fallback"], "extraGames", data["extraGames"]);
+            return J.New("devices", dev, "auto", Auto, "bar", Bar, "edit", Edit, "rules", data["rules"], "fallback", data["fallback"], "extraGames", data["extraGames"]);
         }
     }
 

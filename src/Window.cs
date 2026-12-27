@@ -67,8 +67,10 @@ class DeckWindow : Form
         float s; using (var g = CreateGraphics()) s = g.DpiX / 96f;
         var area = Screen.PrimaryScreen.WorkingArea;
         MinimumSize = new Size((int)(480 * s), (int)(500 * s));
-        Size = new Size(Math.Min((int)(1280 * s), area.Width), Math.Min((int)(940 * s), area.Height));
-        StartPosition = FormStartPosition.CenterScreen;
+        Size = new Size(Math.Min((int)(1280 * s), area.Width), Math.Min((int)(720 * s), area.Height));
+        // CenterScreen wirkt hier nicht mehr, weil CreateGraphics das Fenster schon angelegt hat.
+        StartPosition = FormStartPosition.Manual;
+        Location = new Point(area.Left + (area.Width - Width) / 2, area.Top + (area.Height - Height) / 2);
     }
 
     static string Runtime()

@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Runtime.InteropServices;
+using Microsoft.Win32;
 
 // Holt die echten Programmsymbole, so wie Windows sie anzeigt.
 static class Icons
@@ -37,10 +38,52 @@ static class Icons
 
     public static Blob ForFile(string file) { return For(new App { Id = "file:" + file, Name = file, File = file }); }
 
+    // Steam legt für jedes installierte Spiel ein Symbol ab. Fehlt es, und bei Epic, zählt das Symbol der Spieldatei.
+    public static Blob For(Game g)
+    {
+        lock (cache)
+        {
+            byte[] b;
+            if (cache.TryGetValue(g.Id, out b)) return Wrap(b);
+            try { b = SteamIcon(g) ?? Load(GameFile(g)); } catch (Exception e) { Log.Write("Symbol " + g.Name + ": " + e.Message); }
+            if (b != null) cache[g.Id] = b; // sonst später nochmal: ein neues Spiel hat sein Symbol erst nach dem Installieren
+            return Wrap(b);
+        }
+    }
+
+    static byte[] SteamIcon(Game g)
+    {
+        if (!g.Id.StartsWith("steam:")) return null;
+        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+            using (var root = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view))
+            using (var k = root.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App " + g.Id.Substring(6)))
+            {
+                string file = k == null ? null : k.GetValue("DisplayIcon") as string;
+                if (string.IsNullOrEmpty(file) || !file.EndsWith(".ico", StringComparison.OrdinalIgnoreCase) || !File.Exists(file)) continue;
+                try
+                {
+                    using (var i = Sites.Decode(File.ReadAllBytes(file)))
+                    using (var m = new MemoryStream()) { if (i == null) continue; i.Save(m, ImageFormat.Png); return m.ToArray(); }
+                }
+                catch (Exception e) { Log.Write("Symbol " + g.Name + ": " + e.Message); }
+            }
+        return null;
+    }
+
+    // Die Startdatei laut Epic, sonst die größte EXE im Ordner des Spiels
+    static string GameFile(Game g)
+    {
+        if (!string.IsNullOrEmpty(g.Exe)) { string f = Path.Combine(g.Dir, g.Exe.Replace('/', '\\')); if (File.Exists(f)) return f; }
+        FileInfo best = null;
+        if (Directory.Exists(g.Dir)) foreach (var f in new DirectoryInfo(g.Dir).GetFiles("*.exe")) if (best == null || f.Length > best.Length) best = f;
+        return best == null ? null : best.FullName;
+    }
+
     static Blob Wrap(byte[] b) { return b == null ? null : new Blob { Data = b, Type = "image/png" }; }
 
     static byte[] Load(string path)
     {
+        if (string.IsNullOrEmpty(path)) return null;
         Guid iid = typeof(IFactory).GUID;
         IFactory f; IntPtr h;
         if (SHCreateItemFromParsingName(path, IntPtr.Zero, ref iid, out f) != 0) return null;

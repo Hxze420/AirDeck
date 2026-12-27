@@ -115,7 +115,7 @@ static class Sites
         }
     }
 
-    static Bitmap Decode(byte[] d)
+    internal static Bitmap Decode(byte[] d)
     {
         if (d.Length > 22 && d[0] == 0 && d[1] == 0 && d[2] == 1 && d[3] == 0) // ICO: das größte Bild darin
         {

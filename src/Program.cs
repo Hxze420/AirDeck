@@ -319,6 +319,7 @@ static class Program
             object r;
             if (path == "/api/pair" && method == "POST") r = Pair(Config.Parse(body));
             else if (local && path.StartsWith("/api/admin")) r = AdminApi(path, method, Config.Parse(body));
+            else if (!local && !Config.Edit && method == "POST" && (path == "/api/layouts" || path.StartsWith("/api/gifs")) && Allowed(h, loop)) throw new Bad(Lang.T("Bearbeiten ist am PC ausgeschaltet."));
             else if (path == "/api/gifs" && method == "POST" && Allowed(h, loop)) r = J.New("id", Gifs.Add(raw));
             else if (Allowed(h, loop)) r = Api(path, method, Config.Parse(body), local ? "" : Token(h));
             else { Send(s, 401, "application/json", Config.Json(J.New("error", Lang.T("Dieses Handy ist nicht gekoppelt.")))); return; }
@@ -336,7 +337,7 @@ static class Program
     {
         lock (pairGate)
         {
-            if ((DateTime.UtcNow - pageSeen).TotalSeconds > 15) throw new Bad(Lang.T("Klick am PC in AirDeck oben rechts auf „Handy koppeln“ und versuche es nochmal."));
+            if ((DateTime.UtcNow - pageSeen).TotalSeconds > 15) throw new Bad(Lang.T("Klick am PC in AirDeck auf „Handy koppeln“ und versuche es nochmal."));
             if (J.S(b, "code").Trim().ToUpperInvariant() != code)
             {
                 Thread.Sleep(500);
@@ -346,6 +347,14 @@ static class Program
             code = NewCode(); misses = 0;
             return J.New("token", Config.AddDevice(J.S(b, "name")), "pc", Config.PcName());
         }
+    }
+
+    static Blob IconOf(D a)
+    {
+        string t = J.S(a, "type"), id = J.S(a, "id"); App app;
+        if (t == "url") return Sites.For(id);
+        if (t == "game") { var g = Library.Games.Find(delegate(Game x) { return x.Id == id; }); return g == null ? null : Icons.For(g); }
+        return t == "app" && Library.Apps.TryGetValue(id, out app) ? Icons.For(app) : null;
     }
 
     static object AdminApi(string path, string method, D b)
@@ -358,12 +367,15 @@ static class Program
                 pageSeen = open ? DateTime.UtcNow : DateTime.MinValue;
                 return J.New("address", "http://" + LanIp() + ":" + Port + "/", "code", open ? code : "");
             }
+            // Symbol eines Programms, eines Spiels oder einer Website, für die Liste „Hinzufügen“
+            if (path == "/api/admin/icon") return IconOf(b);
             if (path == "/api/admin/profile") return Config.Profile(J.S(b, "how"), b);
             if (path == "/api/admin/rules") Config.SaveRules(b);
             else if (path == "/api/admin/remove") Config.RemoveDevice(J.S(b, "id"));
             else if (path == "/api/admin/device") Config.SetDevice(J.S(b, "id"), J.S(b, "name"), J.S(b, "layout"));
             else if (path == "/api/admin/auto") Config.Auto = J.S(b, "on") == "True";
             else if (path == "/api/admin/bar") Config.Bar = J.S(b, "on") == "True";
+            else if (path == "/api/admin/edit") Config.Edit = J.S(b, "on") == "True";
             else if (path == "/api/admin/update") ui.BeginInvoke((Action)delegate { FindUpdate(true); });
             else if (path == "/api/admin/discord") Discord.Setup(b);
             else if (path == "/api/admin/name") Config.SetPcName(J.S(b, "name"));
@@ -422,10 +434,9 @@ static class Program
             }
             if (path.StartsWith("/api/icon/"))
             {
-                string name; App app;
+                string name;
                 var a = Config.FindAction(path.Substring(10), out name);
-                if (a != null && J.S(a, "type") == "url") return Sites.For(J.S(a, "id"));
-                return a != null && J.S(a, "type") == "app" && Library.Apps.TryGetValue(J.S(a, "id"), out app) ? Icons.For(app) : null;
+                return a == null ? null : IconOf(a);
             }
             if (path.StartsWith("/api/profile/icon/")) return Pictures.Get(path.Substring(18));
             if (path == "/api/share") return Discord.Choices();
@@ -438,7 +449,7 @@ static class Program
                 var n = Watcher.Now;
                 string own = Config.DeviceLayout(token);
                 var sw = Switches();
-                return J.New("v", WebVersion(), "pc", Config.PcName(), "rev", Config.Rev(), "layout", own == "" ? n.Layout : own, "why", own == "" ? n.Why : Lang.T("am PC für dieses Gerät eingestellt"), "own", own, "auto", Config.Auto, "bar", Config.Bar, "running", Config.Running(n), "cpu", n.Cpu, "ram", n.Ram,
+                return J.New("v", WebVersion(), "pc", Config.PcName(), "rev", Config.Rev(), "layout", own == "" ? n.Layout : own, "why", own == "" ? n.Why : Lang.T("am PC für dieses Gerät eingestellt"), "own", own, "auto", Config.Auto, "bar", Config.Bar, "edit", Config.Edit, "running", Config.Running(n), "cpu", n.Cpu, "ram", n.Ram,
                     "gpu", n.Gpu, "gpuTemp", n.GpuTemp, "volume", sw["volume"], "title", n.Title, "artist", n.Artist, "playing", n.Playing,
                     // 1 = an, 0 = aus, -1 = unbekannt
                     "game", n.GamePid != 0 ? n.GameName : "", "sw", sw);
