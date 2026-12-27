@@ -17,7 +17,7 @@ Die Update-Suche im Programm liest `version.json` und lädt `AirDeck-Setup.exe` 
 1. Neue Nummer `X.Y.Z` an allen Stellen eintragen: `src/Paths.cs` (`Version`), `src/Info.cs` und `setup/Setup.cs` (jeweils `AssemblyVersion`, als `X.Y.Z.0`).
 2. `.\build.cmd` ausführen und das Ergebnis testen, siehe unten.
 3. `fertig\AirDeck-Setup.exe` nach `AirDeck-Setup.exe` im Hauptordner kopieren.
-4. `version.json` anpassen: `version`, `sha256` und `notes` (kurze Sätze auf Deutsch, was für Nutzer neu ist). Die Prüfsumme liefert `(Get-FileHash AirDeck-Setup.exe -Algorithm SHA256).Hash.ToLower()`. Nach jedem neuen Bauen neu berechnen.
+4. `version.json` anpassen: `version`, `sha256`, `notes` (kurze Sätze auf Deutsch, was für Nutzer neu ist) und `notes_en` (dieselben Sätze auf Englisch, für die Update-Frage). Die Prüfsumme liefert `(Get-FileHash AirDeck-Setup.exe -Algorithm SHA256).Hash.ToLower()`. Nach jedem neuen Bauen neu berechnen.
 5. Prüfen, ob die Änderung in `WEBSEITE.md` gehört, siehe „README und Webseite“. Dann Code, Setup und `version.json` in einem gemeinsamen Commit hochladen.
 6. Prüfen, ob die GitHub Action `release` grün ist und das Release `vX.Y.Z` das Setup enthält.
 
@@ -31,6 +31,13 @@ Die Update-Suche im Programm liest `version.json` und lädt `AirDeck-Setup.exe` 
 - `.\build.cmd` baut in den Ordner `fertig` und braucht keine zusätzliche Software. Der Compiler von .NET Framework 4.8 kennt nur C# 5, also kein `$"…"`, `?.` oder `nameof`.
 - Immer mit eigenem Datenordner testen, nie mit der echten Installation: `.\fertig\AirDeck.exe "--test=C:\Pfad\zum\Testordner"`. Der Testbetrieb nutzt Port 8766 statt 8765. Weitere Optionen: `--port=`, `--no-open` und `--feed=` für eine eigene Update-Quelle.
 - Änderungen an `web/app.html` und `web/pc.html` in Hoch- und Querformat und in Handybreite (375 Pixel) ansehen.
+
+## Sprache
+
+- AirDeck gibt es auf Deutsch und Englisch. Im Code stehen die deutschen Texte, jeder neue oder geänderte Text braucht im selben Commit seine englische Fassung.
+- Programm und Setup: `Lang.T("…")` im Code, Übersetzung in `src/Lang.cs`. Webseiten im Programm: `T('…')` im Code, Übersetzung in `web/lang.js`. Fester Text im HTML braucht nur den Eintrag in `web/lang.js`. Der deutsche Text muss dort Zeichen für Zeichen gleich stehen, sonst bleibt er deutsch.
+- Namen, die Nutzer selbst vergeben haben, nie übersetzen.
+- Neue Texte in beiden Sprachen ansehen. Zum Testen startet `--lang=en` oder `--lang=de` in der jeweiligen Sprache.
 
 ## README und Webseite
 
