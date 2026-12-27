@@ -296,8 +296,8 @@ dialog::backdrop{background:#000A}
 #sheet.ask{width:min(400px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 24px);margin:auto;padding:22px;border:1px solid #434A54;border-radius:26px;background:#16181B}
 .ask h1{font-size:22px}.ask p{color:#C3C8CE;overflow-wrap:anywhere}
 .ask .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.ask .stop{background:#B3322F;color:#fff;font-weight:700}
-/* Vorschau im PC-Fenster: nur das Raster, alles andere steht im Fenster drumherum */
-.bare :is(#deck>header,.side,#msg){display:none!important}
+/* Vorschau im PC-Fenster: nur Raster und Layout-Leiste, alles andere steht im Fenster drumherum */
+.bare :is(#deck>header,.foot,#msg,.nobar .side){display:none!important}
 .bare .edit .cell:not(.sel):hover{border-color:#8D96A1}
 .bare .edit .near:not(:hover){border-color:transparent}
 .bare .edit .empty.near:not(:hover){border-color:#59616B}
@@ -358,6 +358,7 @@ const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLS
 // Vorschau im PC-Fenster: Ein Klick wählt aus, geändert wird im Fenster daneben. Die Funktionen dafür stehen bei window.deck.
 const BARE = LOCAL && parent !== window && new URLSearchParams(location.search).has('bare');
 document.documentElement.classList.toggle('bare', BARE);
+$('tabs').inert = BARE; // in der Vorschau nur zum Ansehen, gewechselt wird oben im Fenster
 const ICONS = {
   globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18c-5-5-5-13 0-18',
   music: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0',
@@ -558,7 +559,7 @@ function dragable(e, it) {
 // Ist Auto am PC ausgeschaltet, bleibt jedes Gerät auf dem Layout, das es gerade zeigt.
 const autoOn = () => !state || state.auto !== false;
 // Layout-Leiste am PC ausgeblendet? Beim Bearbeiten ist sie immer da.
-const hiddenBar = () => !!state && state.bar === false && !edit;
+const hiddenBar = () => !!state && state.bar === false && (!edit || BARE);
 let lastId = '';
 function setMode(id) { mode = id; if (!LOCAL) store.set('mode', mode); }
 function pinMode() {
@@ -1454,7 +1455,7 @@ async function tick() {
       pinMode();
       if (flip && layouts.length) { draw(); if (!s.auto) say(T('Auto ist aus. Du wechselst das Layout selbst.')); }
     }
-    if (was && was.bar !== s.bar && !edit && layouts.length) draw();
+    if (was && was.bar !== s.bar && (!edit || BARE) && layouts.length) draw();
     if (version && version !== s.v && !edit && !$("sheet").open) return location.reload(); // neue Fassung am PC
     version = version || s.v;
     if (s.rev !== rev && !busy && !$('sheet').open) { await load(); if (!BARE || !sel.length || !at(sel[0])) sel = []; moving = -1; draw(); }
