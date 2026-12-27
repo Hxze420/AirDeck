@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="/icon.png">
 <link rel="icon" href="/icon.png">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap">
+<script src="/lang.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:thin;scrollbar-color:#59616B transparent}
 [hidden]{display:none!important}
@@ -345,6 +346,7 @@ dialog .bar p:empty{display:none}
 <dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
 <script>
 'use strict';
+translatePage();
 const $ = (id) => document.getElementById(id);
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).has('local');
 const ICONS = {
@@ -360,17 +362,17 @@ const ICONS = {
   prev: 'M19 5L9 12l10 7zM5 5v14', next: 'M5 5l10 7l-10 7zM19 5v14', pause: 'M8 5v14M16 5v14', start: 'M7 5l12 7l-12 7z', vol: 'M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 0 1 0 6'
 };
 const COLORS = { Blau: '#2F62C9', Grün: '#23774A', Violett: '#7350BD', Rot: '#BB3B3B', Türkis: '#1C7480', Orange: '#AD541B', Grau: '#434A54' };
-const TYPES = { app: 'App', url: 'Website', folder: 'Ordner', game: 'Spiel', macro: 'Ablauf', cmd: 'Befehl' };
+const TYPES = { app: 'App', url: 'Website', folder: T('Ordner'), game: T('Spiel'), macro: T('Ablauf'), cmd: T('Befehl') };
 const TYPE_ICON = { app: 'app', url: 'globe', folder: 'folder', game: 'game', macro: 'bolt' };
 // Vorschläge beim Anlegen einer Website.
 const SITES = [['YouTube', 'https://www.youtube.com/'], ['Twitch', 'https://www.twitch.tv/'], ['Gmail', 'https://mail.google.com/mail/'], ['Netflix', 'https://www.netflix.com/browse'], ['AniWorld', 'https://aniworld.to/'], ['SerienStream', 'https://serienstream.to/'], ['OpenReallife', 'https://cp.openreallife.net/login.php'], ['Nils Files', 'https://files.nilszh.de/login']];
-const FOLDERS = { desktop: 'Desktop', docs: 'Dokumente', downloads: 'Downloads', pictures: 'Bilder', videos: 'Videos' };
-const CMDS = { mic: ['Mikro an / aus', 'mic', 'Mikro'], lock: ['PC sperren', 'lock'], lastgame: ['Letztes Spiel starten', 'game'], closegame: ['Spiel beenden', 'stop'], play: ['Wiedergabe / Pause', 'start'], prev: ['Voriger Titel', 'prev'], next: ['Nächster Titel', 'next'], volup: ['Lauter', 'vol'], voldown: ['Leiser', 'vol'], volmute: ['Sound an / aus', 'vol', 'Sound'],
-  dcmic: ['Discord: Mikro an / aus', 'mic', 'DC Mikro'], dcsound: ['Discord: Sound an / aus', 'head', 'DC Sound'], dcstream: ['Discord: Bildschirm streamen an / aus', 'screen', 'DC Stream'] };
+const FOLDERS = { desktop: 'Desktop', docs: T('Dokumente'), downloads: 'Downloads', pictures: T('Bilder'), videos: 'Videos' };
+const CMDS = { mic: [T('Mikro an / aus'), 'mic', T('Mikro')], lock: [T('PC sperren'), 'lock'], lastgame: [T('Letztes Spiel starten'), 'game'], closegame: [T('Spiel beenden'), 'stop'], play: [T('Wiedergabe / Pause'), 'start'], prev: [T('Voriger Titel'), 'prev'], next: [T('Nächster Titel'), 'next'], volup: [T('Lauter'), 'vol'], voldown: [T('Leiser'), 'vol'], volmute: [T('Sound an / aus'), 'vol', 'Sound'],
+  dcmic: [T('Discord: Mikro an / aus'), 'mic', T('DC Mikro')], dcsound: [T('Discord: Sound an / aus'), 'head', 'DC Sound'], dcstream: [T('Discord: Bildschirm streamen an / aus'), 'screen', 'DC Stream'] };
 // Diese Befehle zeigen ihren Stand: grün = an, rot und durchgestrichen = aus, grau = unbekannt.
-const SWITCH = { 1: ['#1E8A4C', 'an'], 0: ['#C9343A', 'aus'], [-1]: ['#59616B', 'nicht verbunden'] };
+const SWITCH = { 1: ['#1E8A4C', T('an')], 0: ['#C9343A', T('aus')], [-1]: ['#59616B', T('nicht verbunden')] };
 const isSwitch = (a) => a.type === 'cmd' && ['mic', 'volmute', 'dcmic', 'dcsound', 'dcstream'].includes(a.id);
-const WIDGETS = { clock: 'Uhrzeit', music: 'Musik', perf: "PC-Leistung", volume: "Lautstärke", gif: "GIF" };
+const WIDGETS = { clock: T('Uhrzeit'), music: T('Musik'), perf: T("PC-Leistung"), volume: T("Lautstärke"), gif: "GIF" };
 
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 const params = new URLSearchParams(location.hash.slice(1));
@@ -396,23 +398,23 @@ async function api(path, body) {
   const r = await fetch('/api/' + path, { method: body ? 'POST' : 'GET', headers, body: body && JSON.stringify(body), signal: AbortSignal.timeout ? AbortSignal.timeout(path === 'share' ? 45000 : 20000) : undefined });
   const j = await r.json();
   if (r.status === 401) { token = ''; store.set('token', ''); showPair(); }
-  if (!r.ok) throw Object.assign(new Error(j.error || 'Fehler am PC'), { known: true });
+  if (!r.ok) throw Object.assign(new Error(j.error || T('Fehler am PC')), { known: true });
   return j;
 }
 let old;
 function say(t, err) { $("msg").textContent = t; $("msg").className = err ? "err" : ""; clearTimeout(old); old = setTimeout(() => $("msg").classList.add("old"), err || edit ? 5000 : 2500); }
-const fail = (e) => say(e.known ? e.message : 'Der PC antwortet nicht.', true);
+const fail = (e) => say(e.known ? e.message : T('Der PC antwortet nicht.'), true);
 
 // ---- Kopplung ----
 function showPair(msg) { $('deck').hidden = true; $('pair').hidden = false; $('pairMsg').textContent = msg || ''; }
 async function pair(code) {
   const ua = navigator.userAgent;
   try {
-    const j = await api('pair', { code, name: /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? 'iPad' : /Android/.test(ua) ? (/Mobile/.test(ua) ? 'Android-Handy' : 'Android-Tablet') : 'Browser' });
+    const j = await api('pair', { code, name: /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? 'iPad' : /Android/.test(ua) ? (/Mobile/.test(ua) ? T('Android-Handy') : T('Android-Tablet')) : 'Browser' });
     token = j.token; store.set('token', token);
     history.replaceState(null, '', '#t=' + token); // bleibt so auch beim Ablegen auf dem Startbildschirm gekoppelt
     start();
-  } catch (e) { showPair(e.known ? e.message : 'Der PC antwortet nicht. Sind beide im selben WLAN?'); }
+  } catch (e) { showPair(e.known ? e.message : T('Der PC antwortet nicht. Sind beide im selben WLAN?')); }
 }
 $('pairForm').addEventListener('submit', (e) => { e.preventDefault(); pair($('code').value); });
 
@@ -507,7 +509,7 @@ function moveTo(it, target) {
   if (target === old) { draw(); return say(hint()); }
   const l = current(), undo = JSON.stringify(l.items);
   it[g.pos] = target;
-  if (!fit(l, g, it, before.filter((x) => !cellsOf(it).includes(x)))) { l.items = JSON.parse(undo); draw(); return say('Dort ist nicht genug Platz.', true); }
+  if (!fit(l, g, it, before.filter((x) => !cellsOf(it).includes(x)))) { l.items = JSON.parse(undo); draw(); return say(T('Dort ist nicht genug Platz.'), true); }
   save();
 }
 
@@ -525,7 +527,7 @@ function dragable(e, it) {
       if (m.pointerId !== d.pointerId) return;
       const x = m.clientX - d.clientX, y = m.clientY - d.clientY;
       if (!on && Math.hypot(x, y) < 8) return;
-      if (!on) { on = dragged = busy = true; e.setPointerCapture(d.pointerId); e.classList.add('drag'); say('Auf den neuen Platz ziehen.'); }
+      if (!on) { on = dragged = busy = true; e.setPointerCapture(d.pointerId); e.classList.add('drag'); say(T('Auf den neuen Platz ziehen.')); }
       e.style.transform = 'translate(' + x + 'px,' + y + 'px)';
     };
     const end = (u) => {
@@ -556,7 +558,7 @@ function pinMode() {
 function choose(id) {
   setMode(id); sel = []; moving = -1; draw();
   if (mode === 'auto') return sayAuto();
-  say(edit ? hint() : current().name + (autoOn() ? ' bleibt fest, bis du wieder Auto wählst.' : ''));
+  say(edit ? hint() : current().name + (autoOn() ? T(' bleibt fest, bis du wieder Auto wählst.') : ''));
 }
 // ---- Profile ----
 const more = (l) => !!l && !!l.profiles && l.profiles.length > 1;
@@ -567,11 +569,11 @@ function badge(p) {
   (badges[p.icon] = badges[p.icon] || fetch('/api/profile/icon/' + p.icon, { headers: auth() }).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b))).then((u) => { img.src = u; }, () => { delete badges[p.icon]; });
   return img;
 }
-const profBtn = (p) => el('button', { className: 'btn prof', ariaLabel: 'Profil ' + p.name + ', wechseln', onclick: openProfiles }, p.icon ? badge(p) : null, el('span', {}, p.name));
+const profBtn = (p) => el('button', { className: 'btn prof', ariaLabel: T('Profil ') + p.name + T(', wechseln'), onclick: openProfiles }, p.icon ? badge(p) : null, el('span', {}, p.name));
 function openProfiles() {
   const l = current(), d = $('sheet'), err = el('p', { role: 'status' });
   let wait = false;
-  d.replaceChildren(el('header', {}, el('h1', { id: 'sheetTitle' }, 'Profil für ' + l.name), el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => d.close() }, 'Abbrechen')),
+  d.replaceChildren(el('header', {}, el('h1', { id: 'sheetTitle' }, T('Profil für ') + l.name), el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => d.close() }, T('Abbrechen'))),
     el('div', { className: 'profs' }, ...l.profiles.map((p) => {
       const c = p.rows || 3, r = p.cols || 4, pic = el('span', { className: p.icon ? 'mini face' : 'mini' });
       pic.style.background = paint(p.look.back);
@@ -589,8 +591,8 @@ function openProfiles() {
         if (wait) return;
         if (p.id === l.profile) return d.close();
         wait = true;
-        try { const j = await api('profile', { layout: l.id, id: p.id }); rev = j.rev; layouts = j.layouts; layouts.forEach(fitAll); sel = []; d.close(); draw(); say(l.name + ' zeigt jetzt ' + p.name + '.'); }
-        catch (e) { err.textContent = e.known ? e.message : 'Der PC antwortet nicht.'; }
+        try { const j = await api('profile', { layout: l.id, id: p.id }); rev = j.rev; layouts = j.layouts; layouts.forEach(fitAll); sel = []; d.close(); draw(); say(l.name + T(' zeigt jetzt ') + p.name + '.'); }
+        catch (e) { err.textContent = e.known ? e.message : T('Der PC antwortet nicht.'); }
         wait = false;
       } }, pic, el('b', {}, p.name));
     })), err);
@@ -643,7 +645,7 @@ function setupSwipe() {
   grid.addEventListener('click', (c) => { if (swiped) { swiped = false; c.stopPropagation(); c.preventDefault(); } }, true);
 }
 setupSwipe();
-function sayAuto() { if (state && !edit) say('Automatisch: ' + (current() ? current().name : '') + ', ' + state.why + '.'); }
+function sayAuto() { if (state && !edit) say(T('Automatisch: ') + (current() ? current().name : '') + ', ' + state.why + '.'); }
 
 // Uhren laufen im eigenen Takt, genau zum Sekundenwechsel und auch ohne Verbindung.
 let clocks = [];
@@ -671,9 +673,9 @@ function widget(it) {
     box.append(big, sml);
     if (it.secs) box.classList.add('secs');
     const show = () => {
-      const d = new Date(), t = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', ...(it.secs && { second: '2-digit' }) });
+      const d = new Date(), t = d.toLocaleTimeString(EN ? 'en-GB' : 'de-DE', { hour: '2-digit', minute: '2-digit', ...(it.secs && { second: '2-digit' }) });
       big.textContent = tall ? t.replaceAll(':', '\n') : t;
-      sml.textContent = d.toLocaleDateString('de-DE', tall ? { weekday: 'short', day: 'numeric', month: 'short' } : { weekday: 'long', day: 'numeric', month: 'long' });
+      sml.textContent = d.toLocaleDateString(EN ? 'en-GB' : 'de-DE', tall ? { weekday: 'short', day: 'numeric', month: 'short' } : { weekday: 'long', day: 'numeric', month: 'long' });
     };
     show(); clocks.push(show);
   } else if (it.widget === "gif") {
@@ -681,20 +683,20 @@ function widget(it) {
       const img = el("img", { alt: "GIF", draggable: false });
       img.style.objectFit = it.show === "all" ? "contain" : "cover";
       box.append(img);
-      gif(it.media).then((u) => { img.src = u; }, () => box.replaceChildren(el("span", { className: "sml" }, "GIF fehlt")));
-    } else box.append(el("span", { className: "sml" }, "Noch kein GIF"));
+      gif(it.media).then((u) => { img.src = u; }, () => box.replaceChildren(el("span", { className: "sml" }, T("GIF fehlt"))));
+    } else box.append(el("span", { className: "sml" }, T("Noch kein GIF")));
   } else if (it.widget === 'music') {
-    const t = el('span', { className: 'ttl' }), a = el('span', { className: 'sml' }), play = ctl('play', 'start', 'Wiedergabe oder Pause');
-    box.append(t, a, el('div', { className: 'ctl' }, tall ? null : ctl('prev', 'prev', 'Voriger Titel'), play, ctl('next', 'next', 'Nächster Titel')));
+    const t = el('span', { className: 'ttl' }), a = el('span', { className: 'sml' }), play = ctl('play', 'start', T('Wiedergabe oder Pause'));
+    box.append(t, a, el('div', { className: 'ctl' }, tall ? null : ctl('prev', 'prev', T('Voriger Titel')), play, ctl('next', 'next', T('Nächster Titel'))));
     let was = null;
-    live.push((s) => { t.textContent = s.title || 'Nichts läuft'; a.textContent = s.artist; if (was !== s.playing) play.replaceChildren(icon((was = s.playing) ? 'pause' : 'start')); });
+    live.push((s) => { t.textContent = s.title || T('Nichts läuft'); a.textContent = s.artist; if (was !== s.playing) play.replaceChildren(icon((was = s.playing) ? 'pause' : 'start')); });
   } else if (it.widget === 'volume') {
-    const v = el('span', { className: 'big' }), minus = ctl('voldown', '−', 'Leiser'), plus = ctl('volup', '+', 'Lauter');
-    box.append(...(tall ? [el('div', { className: 'ctl' }, plus), v, el('span', { className: 'sml' }, 'Lautstärke'), el('div', { className: 'ctl' }, minus)] : [v, el('div', { className: 'ctl' }, minus, plus)]));
+    const v = el('span', { className: 'big' }), minus = ctl('voldown', '−', T('Leiser')), plus = ctl('volup', '+', T('Lauter'));
+    box.append(...(tall ? [el('div', { className: 'ctl' }, plus), v, el('span', { className: 'sml' }, T('Lautstärke')), el('div', { className: 'ctl' }, minus)] : [v, el('div', { className: 'ctl' }, minus, plus)]));
     if (tall) box.style.justifyContent = 'space-between';
     live.push((s) => { v.textContent = s.volume < 0 ? '–' : s.volume + (tall ? '' : ' %'); });
   } else {
-    const rows = ['CPU', 'Grafik', 'RAM'].map((n) => { const b = el('b', {}); return [el('div', { className: 'row' }, el('span', {}, n), b), b]; });
+    const rows = ['CPU', T('Grafik'), 'RAM'].map((n) => { const b = el('b', {}); return [el('div', { className: 'row' }, el('span', {}, n), b), b]; });
     box.append(...rows.map((r) => r[0]));
     live.push((s) => {
       rows[0][1].textContent = s.cpu + ' %'; rows[2][1].textContent = s.ram + ' %';
@@ -716,7 +718,7 @@ function paintSwitch(b, it, s) {
   }
   t.style.background = color; t.replaceChildren(svg);
   b.style.setProperty('--c', [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16)).join(' '));
-  b.setAttribute('aria-label', it.name + ', ' + word);
+  b.setAttribute('aria-label', stockName(it) + ', ' + word);
 }
 function tile(it) {
   const t = el("span", { className: "tile" });
@@ -820,7 +822,7 @@ function draw() {
       place(w, it);
       continue;
     }
-    const b = el('button', { className: 'cell key s' + (it[g.span] || '1'), onclick: () => (edit ? tap(it[g.pos]) : press(it)) }, tile(it), el('b', {}, it.name));
+    const b = el('button', { className: 'cell key s' + (it[g.span] || '1'), onclick: () => (edit ? tap(it[g.pos]) : press(it)) }, tile(it), el('b', {}, stockName(it)));
     if (isStream(it)) holdable(b);
     b.style.setProperty('--c', [1, 3, 5].map((i) => parseInt(it.color.slice(i, i + 2), 16)).join(' '));
     live.push((s) => b.classList.toggle('run', s.running.includes(it.id)));
@@ -828,12 +830,12 @@ function draw() {
     place(b, it);
   }
   // Freie Plätze sind immer zu sehen. Ein Tipp legt dort direkt eine Taste an.
-  for (let s = 0; s < count(g); s++) if (!at(s)) place(el('button', { className: 'cell empty' + (edit ? '' : ' free'), ariaLabel: 'Freier Platz ' + (s + 1) + (edit ? '' : ', Taste hinzufügen'), onclick: () => { if (edit) return tap(s); if (busy) return; sel = [s]; openSheet(null); } }, '+'), { [g.pos]: s, kind: "empty" });
+  for (let s = 0; s < count(g); s++) if (!at(s)) place(el('button', { className: 'cell empty' + (edit ? '' : ' free'), ariaLabel: T('Freier Platz ') + (s + 1) + (edit ? '' : T(', Taste hinzufügen')), onclick: () => { if (edit) return tap(s); if (busy) return; sel = [s]; openSheet(null); } }, '+'), { [g.pos]: s, kind: "empty" });
   grid.className = edit ? "edit" : "";
   grid.style.gridTemplate = `repeat(${g.rows},minmax(0,1fr)) / repeat(${g.cols},minmax(0,1fr))`;
   grid.replaceChildren(...kids);
   if (state) live.forEach((f) => f(state));
-  $('title').textContent = edit ? 'Bearbeiten' : 'Mein Deck';
+  $('title').textContent = edit ? T('Bearbeiten') : T('Mein Deck');
   drawFoot();
   fitSize();
   paintBacks();
@@ -884,21 +886,21 @@ function holdable(b) {
 function press(it) {
   if (navigator.vibrate) navigator.vibrate(15);
   const steps = it.action.type === 'macro' ? it.action.steps : [it.action], has = (id) => steps.some((a) => a.type === 'cmd' && a.id === id);
-  const live = !!(state && state.sw && state.sw.dcstream === 1), game = (state && state.game) || '', run = () => { say(it.name + ' …'); send('press', { id: it.id }); };
+  const live = !!(state && state.sw && state.sw.dcstream === 1), game = (state && state.game) || '', run = () => { say(stockName(it) + ' …'); send('press', { id: it.id }); };
   if (isStream(it) && !(state && state.sw && state.sw.dcstream === 1)) return openShare();
-  if (it.action.type === 'cmd' && has('closegame') && !game) return say('Es läuft kein erkanntes Spiel.');
-  const ends = [has('closegame') && game, has('dcstream') && live && 'deinen Discord-Stream'].filter(Boolean);
+  if (it.action.type === 'cmd' && has('closegame') && !game) return say(T('Es läuft kein erkanntes Spiel.'));
+  const ends = [has('closegame') && game, has('dcstream') && live && T('deinen Discord-Stream')].filter(Boolean);
   if (!ends.length) return run();
   // „stop“ statt umschalten: Ist der Stream inzwischen aus, soll das Ja keinen neuen starten.
-  if (isStream(it)) return ask('Stream beenden?', 'Willst du deinen Discord-Stream wirklich beenden?', () => { say('Beendet den Stream …'); send('share', { how: 'stop' }); });
-  ask(it.action.type === 'macro' ? '„' + it.name + '“ ausführen?' : 'Spiel beenden?', it.action.type === 'macro' ? 'Damit beendest du ' + ends.join(' und ') + '.' : 'Willst du ' + game + ' wirklich beenden? Nicht Gespeichertes kann verloren gehen.', run);
+  if (isStream(it)) return ask(T('Stream beenden?'), T('Willst du deinen Discord-Stream wirklich beenden?'), () => { say(T('Beendet den Stream …')); send('share', { how: 'stop' }); });
+  ask(it.action.type === 'macro' ? T('„') + it.name + T('“ ausführen?') : T('Spiel beenden?'), it.action.type === 'macro' ? T('Damit beendest du ') + ends.join(T(' und ')) + '.' : T('Willst du ') + game + T(' wirklich beenden? Nicht Gespeichertes kann verloren gehen.'), run);
 }
 // Rückfrage vor allem, was etwas beendet. „Abbrechen“ steht vorne und ist vorausgewählt.
 function ask(title, text, yes) {
   const d = $('sheet');
   d.replaceChildren(el('h1', { id: 'sheetTitle' }, title), el('p', {}, text), el('div', { className: 'two' },
-    el('button', { type: 'button', className: 'btn', onclick: () => d.close() }, 'Abbrechen'),
-    el('button', { type: 'button', className: 'btn stop', onclick: () => { d.close(); yes(); } }, 'Ja, beenden')));
+    el('button', { type: 'button', className: 'btn', onclick: () => d.close() }, T('Abbrechen')),
+    el('button', { type: 'button', className: 'btn stop', onclick: () => { d.close(); yes(); } }, T('Ja, beenden'))));
   d.classList.add('ask');
   openBox(d);
 }
@@ -907,19 +909,19 @@ function ask(title, text, yes) {
 let choosing = false;
 async function openShare() {
   if (choosing) return;
-  choosing = true; say('Lädt die Auswahl …');
+  choosing = true; say(T('Lädt die Auswahl …'));
   let j;
   try { j = await api('share'); } catch (e) { return fail(e); } finally { choosing = false; }
   say('');
-  const d = $('sheet'), err = el('p', { role: 'status' }), list = el('div', { className: 'share' }), tabs = el('div', { className: 'types kinds', role: 'group', 'aria-label': 'Art' });
-  const urls = [], KINDS = [['apps', 'Anwendungen', 'app', 'Am PC ist gerade kein Fenster offen.'], ['screens', 'Bildschirme', 'screen', 'Kein Bildschirm gefunden.'], ['devices', 'Geräte', 'cam', 'Keine Kamera und keine Aufnahmekarte gefunden.']];
+  const d = $('sheet'), err = el('p', { role: 'status' }), list = el('div', { className: 'share' }), tabs = el('div', { className: 'types kinds', role: 'group', 'aria-label': T('Art') });
+  const urls = [], KINDS = [['apps', T('Anwendungen'), 'app', T('Am PC ist gerade kein Fenster offen.')], ['screens', T('Bildschirme'), 'screen', T('Kein Bildschirm gefunden.')], ['devices', T('Geräte'), 'cam', T('Keine Kamera und keine Aufnahmekarte gefunden.')]];
   let wait = false, kind = store.get('shareTab') || 'apps', round = 0;
   async function go(body, text, tile) {
     if (wait) return;
     wait = true; err.textContent = text; d.classList.add('wait');
     if (tile) tile.classList.add('busy');
     try { const r = await api('share', { ...body, swap: j.active }); if (d.contains(list)) d.close(); say(r.msg); tick(); }
-    catch (e) { err.textContent = e.known ? e.message : 'Der PC antwortet nicht.'; }
+    catch (e) { err.textContent = e.known ? e.message : T('Der PC antwortet nicht.'); }
     wait = false; d.classList.remove('wait');
     if (tile) tile.classList.remove('busy');
   }
@@ -930,9 +932,9 @@ async function openShare() {
     tabs.replaceChildren(...KINDS.map(([id, t, i]) => el('button', { type: 'button', ariaPressed: String(id === k), onclick: () => { if (!wait) { err.textContent = ''; show(id); } } }, icon(i), el('span', {}, t))));
     const tiles = j[k].map((a) => {
       const pic = el('span', { className: 'pic' }, icon(a.game ? 'game' : sign)), mark = el('span', { className: 'mark' }, icon(sign));
-      const x = el('button', { type: 'button', onclick: () => go({ how: 'one', key: a.key }, j.active ? 'Wechselt zu ' + a.name + ' …' : a.name + ' wird gestartet …', x) }, pic, el('span', { className: 'cap' }, mark, el('span', {}, a.title || a.name)));
-      if (a.game) x.append(el('em', {}, 'Dein Spiel'));
-      x.setAttribute('aria-label', a.name + (a.title && a.title !== a.name ? ', ' + a.title : '') + ' streamen');
+      const x = el('button', { type: 'button', onclick: () => go({ how: 'one', key: a.key }, j.active ? T('Wechselt zu ') + a.name + ' …' : a.name + T(' wird gestartet …'), x) }, pic, el('span', { className: 'cap' }, mark, el('span', {}, a.title || a.name)));
+      if (a.game) x.append(el('em', {}, T('Dein Spiel')));
+      x.setAttribute('aria-label', a.name + (a.title && a.title !== a.name ? ', ' + a.title : '') + T(' streamen'));
       return { a, pic, mark, x };
     });
     list.replaceChildren(...(tiles.length ? tiles.map((t) => t.x) : [el('p', {}, none)]));
@@ -948,8 +950,8 @@ async function openShare() {
     }
   }
   if (!KINDS.some((x) => x[0] === kind)) kind = 'apps';
-  d.replaceChildren(el('header', {}, el('h1', { id: 'sheetTitle' }, j.active ? 'Stream wechseln' : 'Was streamen?'), el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => d.close() }, 'Abbrechen')),
-    tabs, list, el('div', { className: 'bar' }, err, j.active ? el('button', { type: 'button', className: 'btn', onclick: () => go({ how: 'stop' }, 'Beendet den Stream …') }, 'Stream beenden') : null, el('button', { type: 'button', className: 'btn', onclick: () => go({ how: 'pick' }, 'Öffnet die Auswahl in Discord …') }, 'Lieber am PC auswählen')));
+  d.replaceChildren(el('header', {}, el('h1', { id: 'sheetTitle' }, j.active ? T('Stream wechseln') : T('Was streamen?')), el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => d.close() }, T('Abbrechen'))),
+    tabs, list, el('div', { className: 'bar' }, err, j.active ? el('button', { type: 'button', className: 'btn', onclick: () => go({ how: 'stop' }, T('Beendet den Stream …')) }, T('Stream beenden')) : null, el('button', { type: 'button', className: 'btn', onclick: () => go({ how: 'pick' }, T('Öffnet die Auswahl in Discord …')) }, T('Lieber am PC auswählen'))));
   d.addEventListener('close', () => { round++; urls.forEach((u) => URL.revokeObjectURL(u)); d.classList.remove('wide'); }, { once: true });
   d.classList.add('wide');
   openBox(d);
@@ -964,10 +966,10 @@ async function fullscreen() {
   if (root.requestFullscreen && document.fullscreenEnabled) try { return await root.requestFullscreen({ navigationUI: "hide" }); } catch {}
   // iPhone: Browser erlauben Webseiten kein Vollbild, vom Home-Bildschirm aus geht es.
   const d = $("sheet"), step = (t) => el("li", {}, t);
-  d.replaceChildren(el("header", {}, el("h1", { id: "sheetTitle" }, "Vollbild einrichten"), el("button", { type: "button", className: "btn", style: "flex:none", onclick: () => d.close() }, "Schließen")),
-    el("p", {}, "Dein Browser blendet die Adresse nicht aus. Als App vom Home-Bildschirm startet das Deck ohne sie. Das machst du nur einmal:"),
-    el("ol", { className: "steps" }, step("Tippe im Browser auf das Teilen-Symbol, das Quadrat mit dem Pfeil nach oben."), step("Wähle „Zum Home-Bildschirm“. Siehst du „Als Web-App öffnen“, lass es eingeschaltet."), step("Tippe auf „Hinzufügen“ und öffne das Deck über das neue Symbol.")),
-    el("p", {}, "Fragt es dort nach einem Code, klick am PC in AirDeck oben rechts auf „Handy koppeln“."));
+  d.replaceChildren(el("header", {}, el("h1", { id: "sheetTitle" }, T("Vollbild einrichten")), el("button", { type: "button", className: "btn", style: "flex:none", onclick: () => d.close() }, T("Schließen"))),
+    el("p", {}, T("Dein Browser blendet die Adresse nicht aus. Als App vom Home-Bildschirm startet das Deck ohne sie. Das machst du nur einmal:")),
+    el("ol", { className: "steps" }, step(T("Tippe im Browser auf das Teilen-Symbol, das Quadrat mit dem Pfeil nach oben.")), step(T("Wähle „Zum Home-Bildschirm“. Siehst du „Als Web-App öffnen“, lass es eingeschaltet.")), step(T("Tippe auf „Hinzufügen“ und öffne das Deck über das neue Symbol."))),
+    el("p", {}, T("Fragt es dort nach einem Code, klick am PC in AirDeck oben rechts auf „Handy koppeln“.")));
   openBox(d);
 }
 document.addEventListener("fullscreenchange", () => { if (layouts.length) draw(); });
@@ -978,11 +980,11 @@ $("sheet").addEventListener("close", () => { if (!edit) sel = []; if (layouts.le
 
 // ---- Bearbeiten ----
 const hint = () => {
-  if (moving >= 0) return 'Wohin? Tippe den neuen Platz an.';
-  if (sel.length === 2) return 'Welches Widget soll auf diese beiden Plätze?';
-  if (!sel.length) return 'Zieh etwas an seinen neuen Platz oder tippe es an.';
+  if (moving >= 0) return T('Wohin? Tippe den neuen Platz an.');
+  if (sel.length === 2) return T('Welches Widget soll auf diese beiden Plätze?');
+  if (!sel.length) return T('Zieh etwas an seinen neuen Platz oder tippe es an.');
   const it = at(sel[0]);
-  return it && it.kind === 'widget' ? 'Widget austauschen oder entfernen.' : it && !single(it) ? 'Ändern, verschieben oder eine andere Größe wählen.' : 'Für ein Widget tippe zusätzlich einen umrandeten Nachbarn an.';
+  return it && it.kind === 'widget' ? T('Widget austauschen oder entfernen.') : it && !single(it) ? T('Ändern, verschieben oder eine andere Größe wählen.') : T('Für ein Widget tippe zusätzlich einen umrandeten Nachbarn an.');
 };
 function tap(slot) {
   if (dragged) return;
@@ -1002,7 +1004,7 @@ async function setWidget(type) {
     const w = { kind: "widget", widget: type, [g.pos]: sel[0], [g.span]: sel[1] - sel[0] === 1 ? "h" : "v", under };
     w.span = w.span || w[g.span];
     l.items.push(w);
-    if (!fit(l, g, w) || !fitAll(l)) { l.items = JSON.parse(undo); return say("Dafür ist nicht genug Platz.", true); }
+    if (!fit(l, g, w) || !fitAll(l)) { l.items = JSON.parse(undo); return say(T("Dafür ist nicht genug Platz."), true); }
   }
   sel = [];
   if (await save() && type === "gif") { sel = [spot]; draw(); openGifs(); }
@@ -1052,7 +1054,7 @@ function sizeGif(l, it, size) {
 }
 function resizeGif(size) {
   const l = current(), g = geo(), it = sizeGif(l, at(sel[0]), size);
-  if (!it) { draw(); say("Dafür ist nicht genug Platz. Entferne zuerst ein Widget.", true); return false; }
+  if (!it) { draw(); say(T("Dafür ist nicht genug Platz. Entferne zuerst ein Widget."), true); return false; }
   sel = [it[g.pos]];
   return save();
 }
@@ -1061,7 +1063,7 @@ async function addGif(slot) {
   const l = current(), g = geo(), old = at(slot), undo = JSON.stringify(l.items);
   const w = { kind: "widget", widget: "gif", show: "fill", span: old ? old.span : "1", wspan: old ? old.wspan : "1", under: old ? [{ ...old, under: undefined }, ...(old.under || []).slice(1)] : [], ...(old && { slot: old.slot, wide: old.wide }), [g.pos]: slot };
   l.items = l.items.filter((x) => x !== old); l.items.push(w);
-  if (!fit(l, g, w) || !fitAll(l)) { l.items = JSON.parse(undo); draw(); return say("Dafür ist nicht genug Platz.", true); }
+  if (!fit(l, g, w) || !fitAll(l)) { l.items = JSON.parse(undo); draw(); return say(T("Dafür ist nicht genug Platz."), true); }
   sel = [];
   if (await save()) { sel = [slot]; draw(); openGifs(); }
 }
@@ -1078,19 +1080,19 @@ window.deck = {
     mode = layout; sel = []; moving = -1; draw();
   },
   async run(layout, f) {
-    if (busy || $("sheet").open) throw new Error("Schließe zuerst das offene Fenster im Deck.");
+    if (busy || $("sheet").open) throw new Error(T("Schließe zuerst das offene Fenster im Deck."));
     await load();
     const was = edit;
     mode = layout; edit = true; sel = []; moving = -1;
     let ok = false;
     try { ok = await f(current()); } finally { edit = was; sel = []; draw(); }
-    if (!ok) throw new Error($("msg").textContent || "Das hat nicht geklappt.");
+    if (!ok) throw new Error($("msg").textContent || T("Das hat nicht geklappt."));
   },
   put: (layout, media, size) => deck.run(layout, (l) => {
     // Ein leerer GIF-Platz wird zuerst gefüllt.
     let it = l.items.find((x) => x.widget === "gif" && !x.media);
     it = it ? sizeGif(l, it, size) : placeGif(l, { kind: "widget", widget: "gif", show: "fill" }, size);
-    if (!it) { say("In diesem Layout ist kein Platz. Nimm zuerst ein Widget weg.", true); return false; }
+    if (!it) { say(T("In diesem Layout ist kein Platz. Nimm zuerst ein Widget weg."), true); return false; }
     it.media = media;
     return save();
   }),
@@ -1098,7 +1100,7 @@ window.deck = {
   resize: (layout, cols, rows) => deck.run(layout, (l) => resize(l, cols, rows)),
   change: (layout, id, what) => deck.run(layout, (l) => {
     const it = l.items.find((x) => x.id === id);
-    if (!it) { say("Dieses GIF liegt nicht mehr auf dem Deck.", true); return false; }
+    if (!it) { say(T("Dieses GIF liegt nicht mehr auf dem Deck."), true); return false; }
     if (what.remove || what.resize) { sel = [it[geo().pos]]; return what.remove ? removeSel() : resizeGif(what.resize); }
     Object.assign(it, what);
     return save();
@@ -1108,23 +1110,23 @@ window.deck = {
 // Anzahl der Knöpfe ändern. Was in das neue Raster passt, bleibt in seiner Zeile und Spalte.
 function resize(l, cols, rows) {
   const need = l.items.reduce((s, it) => s + area(it), 0), undo = JSON.stringify(l), before = [tallOf(l), wideOf(l)];
-  if (need > cols * rows) { say(`Hier sind ${need} Felder belegt. Nimm zuerst ${need - cols * rows} davon weg.`, true); return false; }
+  if (need > cols * rows) { say(EN ? `${need} spots are in use here. Remove ${need - cols * rows} of them first.` : `Hier sind ${need} Felder belegt. Nimm zuerst ${need - cols * rows} davon weg.`, true); return false; }
   l.cols = cols; l.rows = rows;
   [tallOf(l), wideOf(l)].forEach((g, i) => l.items.forEach((it) => {
     const p = it[g.pos], x = p % before[i].cols, y = p / before[i].cols | 0;
     it[g.pos] = x < g.cols && y < g.rows ? y * g.cols + x : undefined;
   }));
-  if (!fitAll(l)) { Object.assign(l, JSON.parse(undo)); l.cols = before[1].cols; l.rows = before[1].rows; draw(); say('Dafür ist nicht genug Platz. Nimm zuerst ein Widget weg.', true); return false; }
+  if (!fitAll(l)) { Object.assign(l, JSON.parse(undo)); l.cols = before[1].cols; l.rows = before[1].rows; draw(); say(T('Dafür ist nicht genug Platz. Nimm zuerst ein Widget weg.'), true); return false; }
   sel = [];
   return save();
 }
 function openGrid() {
   const d = $('sheet'), l = current(), g = wideOf(l), look = l.look || {};
   const b = (t, on, f) => el('button', { type: 'button', ariaPressed: String(on), onclick: () => { d.close(); f(); } }, t);
-  d.replaceChildren(el('header', {}, el('h1', { id: 'sheetTitle' }, 'Knöpfe in ' + l.name), el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => d.close() }, 'Schließen')),
-    el('p', {}, 'Wie viele Knöpfe?'), el('div', { className: 'types' }, ...SIZES.map(([c, r]) => b(String(c * r), c === g.cols && r === g.rows, () => resize(l, c, r)))),
-    el('p', {}, 'Wie sehen sie aus?'), el('div', { className: 'types', style: 'grid-template-columns:1fr 1fr' }, ...[['Dunkel', false], ['Farbig', true]].map(([t, v]) => b(t, !!look.full === v, () => { l.look = { ...look, full: v }; save(); }))),
-    el('p', {}, 'Welcher Hintergrund?'), el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => { d.close(); openBack(null); } }, 'Farbe, Bild oder GIF für alle'));
+  d.replaceChildren(el('header', {}, el('h1', { id: 'sheetTitle' }, T('Knöpfe in ') + l.name), el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => d.close() }, T('Schließen'))),
+    el('p', {}, T('Wie viele Knöpfe?')), el('div', { className: 'types' }, ...SIZES.map(([c, r]) => b(String(c * r), c === g.cols && r === g.rows, () => resize(l, c, r)))),
+    el('p', {}, T('Wie sehen sie aus?')), el('div', { className: 'types', style: 'grid-template-columns:1fr 1fr' }, ...[[T('Dunkel'), false], [T('Farbig'), true]].map(([t, v]) => b(t, !!look.full === v, () => { l.look = { ...look, full: v }; save(); }))),
+    el('p', {}, T('Welcher Hintergrund?')), el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => { d.close(); openBack(null); } }, T('Farbe, Bild oder GIF für alle')));
   openBox(d);
 }
 
@@ -1132,13 +1134,13 @@ function openGrid() {
 async function sendPic(f) {
   if (!/^image\/(gif|webp)$/.test(f.type)) {
     const u = URL.createObjectURL(f), img = new Image();
-    try { img.src = u; await img.decode(); } catch { throw Object.assign(new Error('Das Bild lässt sich nicht lesen.'), { known: true }); }
+    try { img.src = u; await img.decode(); } catch { throw Object.assign(new Error(T('Das Bild lässt sich nicht lesen.')), { known: true }); }
     const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = el('canvas', { width: Math.max(1, Math.round(img.naturalWidth * k)), height: Math.max(1, Math.round(img.naturalHeight * k)) });
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     URL.revokeObjectURL(u);
     f = await new Promise((r) => c.toBlob(r, f.type === 'image/png' ? 'image/png' : 'image/jpeg', .88));
   }
-  if (f.size > 20 * 1024 * 1024) throw Object.assign(new Error('Das GIF ist größer als 20 MB.'), { known: true });
+  if (f.size > 20 * 1024 * 1024) throw Object.assign(new Error(T('Das GIF ist größer als 20 MB.')), { known: true });
   const r = await fetch('/api/gifs', { method: 'POST', headers: { ...auth(), 'Content-Type': 'application/octet-stream' }, body: f }), j = await r.json();
   if (!r.ok) throw Object.assign(new Error(j.error), { known: true });
   return j.id;
@@ -1147,9 +1149,9 @@ async function sendPic(f) {
 function openBack(it) {
   const l = current(), was = (it ? it.bg : (l.look || {}).keys) || {}, d = $('sheet'), err = el('p', { role: 'status' }), body = el('div', { style: 'display:contents' }), types = el('div', { className: 'types', style: it ? 'grid-template-columns:1fr 1fr' : '' });
   const p = { mode: 'none', a: '#d11a2a', b: '#000000', dir: 'br', media: '', fit: 'cover', dim: 25, ...was };
-  const MODES = [['none', it ? 'Wie alle' : 'Standard'], ['solid', 'Farbe'], ['grad', 'Verlauf'], ...(it ? [] : [['wall', 'Über alle']]), ['media', it ? 'Bild / GIF' : 'In jedem']];
+  const MODES = [['none', it ? T('Wie alle') : T('Standard')], ['solid', T('Farbe')], ['grad', T('Verlauf')], ...(it ? [] : [['wall', T('Über alle')]]), ['media', it ? T('Bild / GIF') : T('In jedem')]];
   let ids = null;
-  const sample = it ? (it.kind === 'key' ? el('div', { className: 'cell key sample' }, tile(it), el('b', {}, it.name)) : el('div', { className: 'cell sample' }, el('b', {}, WIDGETS[it.widget]))) : null;
+  const sample = it ? (it.kind === 'key' ? el('div', { className: 'cell key sample' }, tile(it), el('b', {}, stockName(it))) : el('div', { className: 'cell sample' }, el('b', {}, WIDGETS[it.widget]))) : null;
   if (sample && it.kind === 'key') sample.style.setProperty('--c', rgbOf(it.color).join(' '));
   const all = (l.look || {}).keys;
   const show = () => { if (sample) setBack(sample, p.mode === 'none' ? all : (p.mode === 'media' && !p.media) ? null : { ...p }, null, p.mode !== 'none'); };
@@ -1158,39 +1160,39 @@ function openBack(it) {
   const file = el('input', { type: 'file', accept: 'image/gif,image/webp,image/png,image/jpeg', hidden: true, onchange: async () => {
     const f = file.files[0];
     if (!f) return;
-    err.textContent = 'Wird hochgeladen …'; up.disabled = true;
-    try { p.media = await sendPic(f); ids = (await api('gifs')).ids; err.textContent = ''; paint(); } catch (e) { err.textContent = e.known ? e.message : 'Hochladen hat nicht geklappt.'; }
+    err.textContent = T('Wird hochgeladen …'); up.disabled = true;
+    try { p.media = await sendPic(f); ids = (await api('gifs')).ids; err.textContent = ''; paint(); } catch (e) { err.textContent = e.known ? e.message : T('Hochladen hat nicht geklappt.'); }
     up.disabled = false; file.value = '';
   } });
-  const up = el('button', { type: 'button', className: 'btn', onclick: () => file.click() }, 'Hochladen');
+  const up = el('button', { type: 'button', className: 'btn', onclick: () => file.click() }, T('Hochladen'));
   function paint() {
     const pic = p.mode === 'media' || p.mode === 'wall';
     types.replaceChildren(...MODES.map(([k, t]) => el('button', { type: 'button', ariaPressed: String(p.mode === k), onclick: () => { p.mode = k; err.textContent = ''; paint(); } }, t)));
     up.hidden = !pic;
-    if (p.mode === 'none') body.replaceChildren(el('p', {}, it ? 'Nimmt den Hintergrund, der für alle Knöpfe gilt.' : 'Die normalen dunklen Knöpfe.'));
-    else if (p.mode === 'solid') body.replaceChildren(color('a', 'Farbe'));
-    else if (p.mode === 'grad') body.replaceChildren(el('div', { className: 'pair2' }, color('a', 'Von'), color('b', 'Nach')), seg('dir', [['br', '↘'], ['r', '→'], ['b', '↓'], ['bl', '↙']]));
+    if (p.mode === 'none') body.replaceChildren(el('p', {}, it ? T('Nimmt den Hintergrund, der für alle Knöpfe gilt.') : T('Die normalen dunklen Knöpfe.')));
+    else if (p.mode === 'solid') body.replaceChildren(color('a', T('Farbe')));
+    else if (p.mode === 'grad') body.replaceChildren(el('div', { className: 'pair2' }, color('a', T('Von')), color('b', T('Nach'))), seg('dir', [['br', '↘'], ['r', '→'], ['b', '↓'], ['bl', '↙']]));
     else {
       const pct = el('span', {}, p.dim + ' %');
-      const box = el('div', { className: 'gifs' }, ...(ids === null ? [el('p', {}, 'Lädt …')] : ids.length ? ids.map((id) => {
+      const box = el('div', { className: 'gifs' }, ...(ids === null ? [el('p', {}, T('Lädt …'))] : ids.length ? ids.map((id) => {
         const img = el('img', { alt: '', draggable: false });
         gif(id).then((u) => { img.src = u; }, () => {});
-        return el('div', {}, el('button', { type: 'button', ariaLabel: 'Dieses Bild nehmen', ariaPressed: String(id === p.media), onclick: () => { p.media = id; err.textContent = ''; const t = box.scrollTop; paint(); body.querySelector('.gifs').scrollTop = t; } }, img));
-      }) : [el('p', {}, 'Noch nichts hochgeladen.')]));
-      body.replaceChildren(el('p', {}, p.mode === 'wall' ? 'Ein Bild oder GIF zieht sich über alle Knöpfe.' : it ? 'Bild oder GIF hinter dem Symbol.' : 'Jeder Knopf zeigt dasselbe Bild oder GIF.'), box, seg('fit', [['cover', 'Füllen'], ['fill', 'Strecken']]),
-        el('label', {}, el('span', {}, 'Abdunkeln: ', pct), el('input', { type: 'range', min: 0, max: 70, step: 5, value: p.dim, oninput: (e) => { p.dim = +e.target.value; pct.textContent = p.dim + ' %'; show(); } })));
+        return el('div', {}, el('button', { type: 'button', ariaLabel: T('Dieses Bild nehmen'), ariaPressed: String(id === p.media), onclick: () => { p.media = id; err.textContent = ''; const t = box.scrollTop; paint(); body.querySelector('.gifs').scrollTop = t; } }, img));
+      }) : [el('p', {}, T('Noch nichts hochgeladen.'))]));
+      body.replaceChildren(el('p', {}, p.mode === 'wall' ? T('Ein Bild oder GIF zieht sich über alle Knöpfe.') : it ? T('Bild oder GIF hinter dem Symbol.') : T('Jeder Knopf zeigt dasselbe Bild oder GIF.')), box, seg('fit', [['cover', T('Füllen')], ['fill', T('Strecken')]]),
+        el('label', {}, el('span', {}, T('Abdunkeln: '), pct), el('input', { type: 'range', min: 0, max: 70, step: 5, value: p.dim, oninput: (e) => { p.dim = +e.target.value; pct.textContent = p.dim + ' %'; show(); } })));
     }
     show();
   }
   const ok = el('button', { type: 'button', className: 'btn pri', onclick: () => {
-    if ((p.mode === 'media' || p.mode === 'wall') && !p.media) { err.textContent = 'Wähle ein Bild oder lade eins hoch.'; return; }
+    if ((p.mode === 'media' || p.mode === 'wall') && !p.media) { err.textContent = T('Wähle ein Bild oder lade eins hoch.'); return; }
     if (it) { if (p.mode === 'none') delete it.bg; else it.bg = p; } else l.look = { ...l.look, keys: p };
     d.close(); sel = []; save();
-  } }, 'Speichern');
-  d.replaceChildren(el('header', {}, el('h1', { id: 'sheetTitle' }, it ? 'Hintergrund: ' + (it.name || WIDGETS[it.widget]) : 'Hintergrund aller Knöpfe'), el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => d.close() }, 'Abbrechen')),
+  } }, T('Speichern'));
+  d.replaceChildren(el('header', {}, el('h1', { id: 'sheetTitle' }, it ? T('Hintergrund: ') + (it.name || WIDGETS[it.widget]) : T('Hintergrund aller Knöpfe')), el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => d.close() }, T('Abbrechen'))),
     ...(sample ? [sample] : []), types, body, file, el('div', { className: 'bar' }, err, up, ok));
   paint(); openBox(d);
-  api('gifs').then((j) => { ids = j.ids; if (p.mode === 'media' || p.mode === 'wall') paint(); }, () => { err.textContent = 'Der PC antwortet nicht.'; });
+  api('gifs').then((j) => { ids = j.ids; if (p.mode === 'media' || p.mode === 'wall') paint(); }, () => { err.textContent = T('Der PC antwortet nicht.'); });
 }
 
 async function openGifs() {
@@ -1199,25 +1201,25 @@ async function openGifs() {
   const file = el("input", { type: "file", accept: "image/gif,image/webp,image/png,image/jpeg", hidden: true, onchange: async () => {
     const f = file.files[0];
     if (!f) return;
-    err.textContent = "Wird hochgeladen …"; up.disabled = true;
+    err.textContent = T("Wird hochgeladen …"); up.disabled = true;
     try {
       choose(await sendPic(f));
-    } catch (e) { err.textContent = e.known ? e.message : "Hochladen hat nicht geklappt."; }
+    } catch (e) { err.textContent = e.known ? e.message : T("Hochladen hat nicht geklappt."); }
     up.disabled = false; file.value = "";
   } });
-  const up = el("button", { type: "button", className: "btn pri", onclick: () => file.click() }, "GIF hochladen");
+  const up = el("button", { type: "button", className: "btn pri", onclick: () => file.click() }, T("GIF hochladen"));
   async function list() {
     const ids = (await api("gifs")).ids;
     box.replaceChildren(...(ids.length ? ids.map((id) => {
       const img = el("img", { alt: "", draggable: false });
       gif(id).then((u) => { img.src = u; }, () => {});
-      return el("div", {}, el("button", { type: "button", ariaLabel: "Dieses GIF nehmen", ariaPressed: String(id === it.media), onclick: () => choose(id) }, img),
-        el("button", { type: "button", className: "btn", onclick: async () => { try { await api("gifs/delete", { id }); await list(); } catch (e) { err.textContent = e.known ? e.message : "Der PC antwortet nicht."; } } }, "Löschen"));
-    }) : [el("p", {}, "Noch keine GIFs hochgeladen.")]));
+      return el("div", {}, el("button", { type: "button", ariaLabel: T("Dieses GIF nehmen"), ariaPressed: String(id === it.media), onclick: () => choose(id) }, img),
+        el("button", { type: "button", className: "btn", onclick: async () => { try { await api("gifs/delete", { id }); await list(); } catch (e) { err.textContent = e.known ? e.message : T("Der PC antwortet nicht."); } } }, T("Löschen")));
+    }) : [el("p", {}, T("Noch keine GIFs hochgeladen."))]));
   }
-  d.replaceChildren(el("header", {}, el("h1", { id: "sheetTitle" }, "GIF wählen"), el("button", { type: "button", className: "btn", style: "flex:none", onclick: () => d.close() }, "Abbrechen")), box, err, file, el("div", { className: "bar" }, up));
+  d.replaceChildren(el("header", {}, el("h1", { id: "sheetTitle" }, T("GIF wählen")), el("button", { type: "button", className: "btn", style: "flex:none", onclick: () => d.close() }, T("Abbrechen"))), box, err, file, el("div", { className: "bar" }, up));
   openBox(d);
-  try { await list(); } catch (e) { err.textContent = e.known ? e.message : "Der PC antwortet nicht."; }
+  try { await list(); } catch (e) { err.textContent = e.known ? e.message : T("Der PC antwortet nicht."); }
 }
 function removeSel() {
   const l = current(), it = at(sel[0]);
@@ -1230,7 +1232,7 @@ async function save() {
   layouts.forEach(fitAll);
   let good = false;
   busy = true; draw();
-  try { const j = await api("layouts", { rev, layouts }); rev = j.rev; layouts = j.layouts; layouts.forEach(fitAll); good = true; say("Gespeichert."); }
+  try { const j = await api("layouts", { rev, layouts }); rev = j.rev; layouts = j.layouts; layouts.forEach(fitAll); good = true; say(T("Gespeichert.")); }
   catch (e) { fail(e); try { await load(); } catch {} }
   busy = false; draw();
   return good;
@@ -1244,38 +1246,40 @@ function drawFoot() {
     const prof = p && profBtn(p);
     if (prof && slim) { prof.title = p.name; if (p.icon) prof.lastChild.remove(); else prof.lastChild.textContent = p.name.slice(0, 2); }
     return f.replaceChildren(...(hiddenBar() && autoOn() && mode !== 'auto' ? [b('Auto', () => choose('auto'))] : []),
-      s('Bearbeiten', 'edit', () => { mode = current().id; if (!LOCAL) store.set('mode', mode); edit = true; sel = []; draw(); say(hint()); }), ...(prof ? [prof] : []), ...(LOCAL || asApp() ? [] : [s(document.fullscreenElement ? "Vollbild aus" : "Vollbild", 'full', fullscreen)]));
+      s(T('Bearbeiten'), 'edit', () => { mode = current().id; if (!LOCAL) store.set('mode', mode); edit = true; sel = []; draw(); say(hint()); }), ...(prof ? [prof] : []), ...(LOCAL || asApp() ? [] : [s(document.fullscreenElement ? T("Vollbild aus") : T("Vollbild"), 'full', fullscreen)]));
   }
-  if (moving >= 0) return f.replaceChildren(b('Abbrechen', () => { moving = -1; sel = []; draw(); say(hint()); }));
+  if (moving >= 0) return f.replaceChildren(b(T('Abbrechen'), () => { moving = -1; sel = []; draw(); say(hint()); }));
   const it = sel.length ? at(sel[0]) : null, wid = it && it.kind === 'widget';
   f.style.flexWrap = 'wrap';
-  const sizeBtns = () => Object.entries(GIF_SIZES).filter(([k]) => k !== sizeOf(it)).map(([k, t]) => b("Größe " + t, () => resizeGif(k)));
+  const sizeBtns = () => Object.entries(GIF_SIZES).filter(([k]) => k !== sizeOf(it)).map(([k, t]) => b(T("Größe ") + t, () => resizeGif(k)));
   if (wid && it.widget === "gif") {
-    const n = [b(it.media ? "Anderes GIF" : "GIF wählen", openGifs, true), ...sizeBtns(), b(it.show === "all" ? "Fläche füllen" : "Ganz zeigen", () => { it.show = it.show === "all" ? "fill" : "all"; save(); }), b("Verschieben", () => { moving = it[geo().pos]; draw(); say(hint()); }), b(it.under && it.under.some(Boolean) ? "Tasten zurückholen" : "Entfernen", removeSel)];
+    const n = [b(it.media ? T("Anderes GIF") : T("GIF wählen"), openGifs, true), ...sizeBtns(), b(it.show === "all" ? T("Fläche füllen") : T("Ganz zeigen"), () => { it.show = it.show === "all" ? "fill" : "all"; save(); }), b(T("Verschieben"), () => { moving = it[geo().pos]; draw(); say(hint()); }), b(it.under && it.under.some(Boolean) ? T("Tasten zurückholen") : T("Entfernen"), removeSel)];
     n.forEach((x) => { x.style.flexBasis = "40%"; });
     return f.replaceChildren(...n);
   }
-  if (sel.length === 2 || wid) return f.replaceChildren(...(wid && it.widget === 'clock' ? [b(it.secs ? '− Sekunden' : '+ Sekunden', () => { it.secs = !it.secs; save(); })] : []), ...Object.entries(WIDGETS).map(([k, n]) => { const x = b(n, () => setWidget(k), true); x.style.flexBasis = "30%"; return x; }), ...(wid ? [b("Hintergrund", () => openBack(it)), b("Verschieben", () => { moving = it[geo().pos]; draw(); say(hint()); }), b(it.under && it.under.some(Boolean) ? 'Tasten zurückholen' : 'Entfernen', removeSel)] : []));
+  if (sel.length === 2 || wid) return f.replaceChildren(...(wid && it.widget === 'clock' ? [b(it.secs ? T('− Sekunden') : T('+ Sekunden'), () => { it.secs = !it.secs; save(); })] : []), ...Object.entries(WIDGETS).map(([k, n]) => { const x = b(n, () => setWidget(k), true); x.style.flexBasis = "30%"; return x; }), ...(wid ? [b(T("Hintergrund"), () => openBack(it)), b(T("Verschieben"), () => { moving = it[geo().pos]; draw(); say(hint()); }), b(it.under && it.under.some(Boolean) ? T('Tasten zurückholen') : T('Entfernen'), removeSel)] : []));
   if (it) {
-    const n = [b('Ändern', () => openSheet(it), true), b('Hintergrund', () => openBack(it)), ...sizeBtns(), b('Verschieben', () => { moving = it[geo().pos]; draw(); say(hint()); }), b('GIF statt Taste', () => addGif(sel[0])), b('Löschen', removeSel)];
+    const n = [b(T('Ändern'), () => openSheet(it), true), b(T('Hintergrund'), () => openBack(it)), ...sizeBtns(), b(T('Verschieben'), () => { moving = it[geo().pos]; draw(); say(hint()); }), b(T('GIF statt Taste'), () => addGif(sel[0])), b(T('Löschen'), removeSel)];
     n.forEach((x) => { x.style.flexBasis = "30%"; });
     return f.replaceChildren(...n);
   }
-  if (sel.length) return f.replaceChildren(b('Taste hinzufügen', () => openSheet(null), true), b('GIF hinzufügen', () => addGif(sel[0]), true));
-  f.replaceChildren(b('Knöpfe', openGrid), b('Fertig', () => { edit = false; if (autoOn()) setMode('auto'); draw(); if (mode === 'auto') sayAuto(); else say('Fertig.'); }, true));
+  if (sel.length) return f.replaceChildren(b(T('Taste hinzufügen'), () => openSheet(null), true), b(T('GIF hinzufügen'), () => addGif(sel[0]), true));
+    // Sprache: gilt für PC und alle Geräte. In der Vorschau am PC steht der Knopf oben im Fenster.
+  const lang = LOCAL ? [] : [b(EN ? 'Deutsch' : 'English', () => api('lang', { lang: EN ? 'de' : 'en' }).then(() => location.reload(), fail))];
+  f.replaceChildren(b(T('Knöpfe'), openGrid), ...lang, b(T('Fertig'), () => { edit = false; if (autoOn()) setMode('auto'); draw(); if (mode === 'auto') sayAuto(); else say(T('Fertig.')); }, true));
 }
 
 async function openSheet(old) {
   const slot = sel[0], home = current().id, a = old ? old.action : { type: 'app', id: '' };
-  const f = { type: a.type, id: a.id || '', label: a.label || '', steps: (a.steps || []).slice(), name: old ? old.name : '', color: old ? old.color : COLORS.Blau, icon: old ? old.icon : '', q: '', auto: !old, size: old ? sizeOf(old) : '1' };
+  const f = { type: a.type, id: a.id || '', label: a.label || '', steps: (a.steps || []).slice(), name: old ? stockName(old) : '', color: old ? old.color : COLORS.Blau, icon: old ? old.icon : '', q: '', auto: !old, size: old ? sizeOf(old) : '1' };
   if (!library) try { library = await api('library'); } catch (e) { return fail(e); }
   const d = $('sheet'), err = el('p', { role: 'status', className: '' }), list = el('div', { className: 'list' });
   const name = el('input', { type: 'text', value: f.name, maxLength: 24, oninput: () => { f.name = name.value; f.auto = false; } });
-  const search = el('input', { type: 'search', placeholder: 'Suchen', ariaLabel: 'Suchen', oninput: () => { f.q = search.value.toLowerCase(); fill(); } });
+  const search = el('input', { type: 'search', placeholder: T('Suchen'), ariaLabel: T('Suchen'), oninput: () => { f.q = search.value.toLowerCase(); fill(); } });
   const url = el('input', { type: 'url', placeholder: 'https://', value: f.type === 'url' ? f.id : '', oninput: () => { f.id = url.value.trim(); fill(); } });
-  const urlBox = el('label', {}, 'Adresse', url), types = el('div', { className: 'types' }), cols = el('div', { className: 'cols', role: 'group', 'aria-label': 'Farbe' });
+  const urlBox = el('label', {}, T('Adresse'), url), types = el('div', { className: 'types' }), cols = el('div', { className: 'cols', role: 'group', 'aria-label': T('Farbe') });
   const sizes = el('div', { className: 'types' });
-  const sizeBox = el('div', { className: 'size', role: 'group', 'aria-label': 'Größe' }, el('span', {}, 'Größe (empfohlen: 1×1)'), sizes);
+  const sizeBox = el('div', { className: 'size', role: 'group', 'aria-label': T('Größe') }, el('span', {}, T('Größe (empfohlen: 1×1)')), sizes);
   const same = (x, y) => x.type === y.type && x.id === y.id;
   function options() {
     if (f.type === 'url') return SITES.map(([label, id]) => ({ type: 'url', id, label }));
@@ -1284,7 +1288,7 @@ async function openSheet(old) {
     if (f.type === 'folder') return Object.entries(FOLDERS).map(([id, label]) => ({ type: 'folder', id, label }));
     if (f.type === 'cmd') return Object.entries(CMDS).map(([id, c]) => ({ type: 'cmd', id, label: c[0], short: c[2] }));
     const out = f.steps.slice(), add = (x) => { if (!out.some((y) => same(x, y))) out.push(x); };
-    layouts.forEach((l) => l.items.forEach((it) => { if (it.kind === 'key' && it.action.type !== 'macro') add({ ...it.action, label: it.name }); }));
+    layouts.forEach((l) => l.items.forEach((it) => { if (it.kind === 'key' && it.action.type !== 'macro') add({ ...it.action, label: stockName(it) }); }));
     library.apps.forEach((x) => add({ type: 'app', id: x.id, label: x.name }));
     return out;
   }
@@ -1296,21 +1300,21 @@ async function openSheet(old) {
         if (f.type === 'macro') { n >= 0 ? f.steps.splice(n, 1) : f.steps.push(x); }
         else { f.id = x.id; f.label = x.label; if (f.type === 'url') url.value = x.id; if (f.auto) name.value = f.name = (x.short || x.label).slice(0, 24); }
         fill();
-      } }, el('span', {}, x.label), on ? el('span', {}, f.type === 'macro' ? 'Schritt ' + (n + 1) : 'Gewählt') : null);
-    }) : [el('p', {}, 'Nichts gefunden.')]));
+      } }, el('span', {}, x.label), on ? el('span', {}, f.type === 'macro' ? T('Schritt ') + (n + 1) : T('Gewählt')) : null);
+    }) : [el('p', {}, T('Nichts gefunden.'))]));
     list.scrollTop = top;
   }
   function paint() {
     sizes.replaceChildren(...Object.entries(GIF_SIZES).map(([k, t]) => el('button', { type: 'button', ariaPressed: String(k === f.size), onclick: () => { f.size = k; paint(); } }, t)));
     types.replaceChildren(...Object.entries(TYPES).map(([k, n]) => el('button', { type: 'button', ariaPressed: String(k === f.type), onclick: () => { if (k !== f.type) { f.type = k; f.id = k === 'url' ? url.value.trim() : ''; f.icon = ''; f.q = search.value = ''; paint(); } } }, n)));
-    cols.replaceChildren(...Object.entries(COLORS).map(([n, c]) => { const x = el('button', { type: 'button', ariaLabel: n, ariaPressed: String(c === f.color), onclick: () => { f.color = c; paint(); } }); x.style.background = c; return x; }));
+    cols.replaceChildren(...Object.entries(COLORS).map(([n, c]) => { const x = el('button', { type: 'button', ariaLabel: T(n), ariaPressed: String(c === f.color), onclick: () => { f.color = c; paint(); } }); x.style.background = c; return x; }));
     urlBox.hidden = f.type !== 'url'; search.hidden = !['app', 'game', 'macro'].includes(f.type);
     fill();
   }
   const form = el('form', { noValidate: true, style: 'display:contents', onsubmit: (e) => {
     e.preventDefault();
     if (f.type === 'url' && f.id && !/^https?:\/\//i.test(f.id)) f.id = 'https://' + f.id;
-    const bad = !f.name.trim() ? 'Gib der Taste einen Namen.' : f.type === 'macro' ? (f.steps.length ? '' : 'Wähle mindestens einen Schritt.') : f.id ? '' : f.type === 'url' ? 'Gib eine Adresse ein.' : 'Wähle etwas aus der Liste.';
+    const bad = !f.name.trim() ? T('Gib der Taste einen Namen.') : f.type === 'macro' ? (f.steps.length ? '' : T('Wähle mindestens einen Schritt.')) : f.id ? '' : f.type === 'url' ? T('Gib eine Adresse ein.') : T('Wähle etwas aus der Liste.');
     if (bad) { err.textContent = bad; return; }
     const it = { span: "1", wspan: "1", ...(old && { slot: old.slot, wide: old.wide, span: old.span, wspan: old.wspan, under: old.under, ...(old.bg && { bg: old.bg }) }), [geo().pos]: slot, kind: "key", name: f.name.trim(), color: f.color, icon: f.icon || (f.type === 'cmd' ? CMDS[f.id][1] : TYPE_ICON[f.type]), action: f.type === 'macro' ? { type: 'macro', steps: f.steps } : { type: f.type, id: f.id, label: f.label || f.name } };
     const l = layouts.find((x) => x.id === home); // Auto kann inzwischen umgeschaltet haben
@@ -1320,11 +1324,11 @@ async function openSheet(old) {
       mode = home;
       const fits = fitAll(l) && sizeGif(l, it, f.size);
       mode = was;
-      if (!fits) { l.items = undo; err.textContent = 'Für ' + GIF_SIZES[f.size] + ' ist nicht genug Platz. Nimm zuerst etwas weg oder wähl eine kleinere Größe.'; return; }
+      if (!fits) { l.items = undo; err.textContent = T('Für ') + GIF_SIZES[f.size] + T(' ist nicht genug Platz. Nimm zuerst etwas weg oder wähl eine kleinere Größe.'); return; }
     }
     d.close(); sel = []; save();
-  } }, el('header', {}, el('h1', { id: 'sheetTitle' }, old ? 'Taste ändern' : 'Neue Taste'), el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => d.close() }, 'Abbrechen')),
-  types, el('label', {}, 'Name', name), sizeBox, urlBox, search, list, cols, el('div', { className: 'bar' }, err, el('button', { className: 'btn pri' }, old ? 'Speichern' : 'Aufs Deck legen'), old ? null : el('button', { type: 'button', className: 'btn', onclick: () => { d.close(); addGif(slot); } }, 'Lieber ein GIF')));
+  } }, el('header', {}, el('h1', { id: 'sheetTitle' }, old ? T('Taste ändern') : T('Neue Taste')), el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => d.close() }, T('Abbrechen'))),
+  types, el('label', {}, 'Name', name), sizeBox, urlBox, search, list, cols, el('div', { className: 'bar' }, err, el('button', { className: 'btn pri' }, old ? T('Speichern') : T('Aufs Deck legen')), old ? null : el('button', { type: 'button', className: 'btn', onclick: () => { d.close(); addGif(slot); } }, T('Lieber ein GIF'))));
   d.replaceChildren(form); paint(); openBox(d);
 }
 
@@ -1346,7 +1350,7 @@ async function tick() {
       if (!LOCAL) store.set('off', s.auto ? '' : '1');
       if (flip && s.auto) { setMode('auto'); if (was) was.why = ''; }
       pinMode();
-      if (flip && layouts.length) { draw(); if (!s.auto) say('Auto ist aus. Du wechselst das Layout selbst.'); }
+      if (flip && layouts.length) { draw(); if (!s.auto) say(T('Auto ist aus. Du wechselst das Layout selbst.')); }
     }
     if (was && was.bar !== s.bar && !edit && layouts.length) draw();
     if (version && version !== s.v && !edit && !$("sheet").open) return location.reload(); // neue Fassung am PC
@@ -1357,7 +1361,7 @@ async function tick() {
     else live.forEach((f) => f(s));
     if (drawnWide !== isWide()) relayout(); // falls das Drehen doch einmal unbemerkt blieb
     if (mode === 'auto' && (!was || was.layout !== s.layout || was.why !== s.why)) { drawTabs(); sayAuto(); }
-  } catch (e) { if (!e.known) { $('pc').textContent = 'Keine Verbindung'; $("pc").className = "off"; $("deck").classList.add("lost"); } }
+  } catch (e) { if (!e.known) { $('pc').textContent = T('Keine Verbindung'); $("pc").className = "off"; $("deck").classList.add("lost"); } }
   ticking = false;
 }
 function start() { $('pair').hidden = true; $('deck').hidden = false; tick(); follow(); }
@@ -1381,7 +1385,7 @@ document.addEventListener('visibilitychange', tick);
 setInterval(tick, 1000);
 if (token && !LOCAL) store.set('token', token);
 if (token || LOCAL) start();
-else if (params.get('k')) { showPair('Koppeln …'); pair(params.get('k')); }
+else if (params.get('k')) { showPair(T('Koppeln …')); pair(params.get('k')); }
 else showPair();
 </script>
 </body>

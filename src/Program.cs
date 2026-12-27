@@ -39,17 +39,17 @@ static class Actions
         {
             case "app":
                 App app;
-                if (!Library.Apps.TryGetValue(id, out app)) throw new Bad(name + " ist am PC nicht mehr installiert.");
-                if (FocusRunning(app.Process)) return name + " in den Vordergrund geholt";
+                if (!Library.Apps.TryGetValue(id, out app)) throw new Bad(name + Lang.T(" ist am PC nicht mehr installiert."));
+                if (FocusRunning(app.Process)) return name + Lang.T(" in den Vordergrund geholt");
                 Open(app.File, app.Args, id.StartsWith("own:") ? Path.GetDirectoryName(app.File) : null);
-                return name + " gestartet";
+                return name + Lang.T(" gestartet");
             case "game":
                 var g = Library.Games.Find(delegate(Game x) { return x.Id == id; });
-                if (g == null) throw new Bad(name + " ist am PC nicht mehr installiert.");
+                if (g == null) throw new Bad(name + Lang.T(" ist am PC nicht mehr installiert."));
                 Open(g.Launch, null, null);
-                return name + " wird gestartet";
-            case "url": Open(id, null, null); return name + " geöffnet";
-            case "folder": Open(Folder(id), null, null); return name + " geöffnet";
+                return name + Lang.T(" wird gestartet");
+            case "url": Open(id, null, null); return name + Lang.T(" geöffnet");
+            case "folder": Open(Folder(id), null, null); return name + Lang.T(" geöffnet");
             case "macro":
                 int ok = 0, all = 0;
                 foreach (D s in J.A(a, "steps"))
@@ -57,10 +57,10 @@ static class Actions
                     all++;
                     try { Run(s, J.S(s, "label")); ok++; Thread.Sleep(400); } catch (Exception e) { Log.Write("Ablauf " + name + ": " + e.Message); }
                 }
-                return name + ": " + ok + " von " + all + " Schritten ausgeführt";
+                return name + ": " + ok + Lang.T(" von ") + all + Lang.T(" Schritten ausgeführt");
             case "cmd": return Cmd(id);
         }
-        throw new Bad("Diese Taste hat keine Aktion.");
+        throw new Bad(Lang.T("Diese Taste hat keine Aktion."));
     }
 
     static string Folder(string id)
@@ -73,31 +73,31 @@ static class Actions
     {
         switch (id)
         {
-            case "lock": Native.LockWorkStation(); return "PC gesperrt";
+            case "lock": Native.LockWorkStation(); return Lang.T("PC gesperrt");
             case "mic":
                 int m = Audio.ToggleMute(1);
-                if (m < 0) throw new Bad("Kein Mikrofon gefunden.");
-                return m == 1 ? "Mikrofon ist aus" : "Mikrofon ist an";
-            case "prev": Native.Tap(0xB1); return "Voriger Titel";
-            case "play": Native.Tap(0xB3); return "Wiedergabe umgeschaltet";
-            case "next": Native.Tap(0xB0); return "Nächster Titel";
-            case "volup": return "Lautstärke " + Audio.ChangeVolume(5) + " %";
-            case "voldown": return "Lautstärke " + Audio.ChangeVolume(-5) + " %";
-            case "volmute": { int v = Audio.ToggleMute(0); if (v < 0) throw new Bad("Kein Lautsprecher gefunden."); return v == 1 ? "Sound ist aus" : "Sound ist an"; }
+                if (m < 0) throw new Bad(Lang.T("Kein Mikrofon gefunden."));
+                return m == 1 ? Lang.T("Mikrofon ist aus") : Lang.T("Mikrofon ist an");
+            case "prev": Native.Tap(0xB1); return Lang.T("Voriger Titel");
+            case "play": Native.Tap(0xB3); return Lang.T("Wiedergabe umgeschaltet");
+            case "next": Native.Tap(0xB0); return Lang.T("Nächster Titel");
+            case "volup": return Lang.T("Lautstärke ") + Audio.ChangeVolume(5) + " %";
+            case "voldown": return Lang.T("Lautstärke ") + Audio.ChangeVolume(-5) + " %";
+            case "volmute": { int v = Audio.ToggleMute(0); if (v < 0) throw new Bad(Lang.T("Kein Lautsprecher gefunden.")); return v == 1 ? Lang.T("Sound ist aus") : Lang.T("Sound ist an"); }
             case "dcmic": case "dcsound": case "dcstream": return Discord.Press(id);
             case "lastgame":
                 var g = Config.LastGame();
-                if (g == null) throw new Bad("Es wurde noch kein Spiel erkannt.");
+                if (g == null) throw new Bad(Lang.T("Es wurde noch kein Spiel erkannt."));
                 Open(J.S(g, "launch"), null, null);
-                return J.S(g, "name") + " wird gestartet";
+                return J.S(g, "name") + Lang.T(" wird gestartet");
             case "closegame":
                 int pid = Watcher.Now.GamePid;
-                if (pid == 0) throw new Bad("Es läuft kein erkanntes Spiel.");
+                if (pid == 0) throw new Bad(Lang.T("Es läuft kein erkanntes Spiel."));
                 using (var p = Process.GetProcessById(pid)) // höflich schließen, nie hart beenden
-                    if (!p.CloseMainWindow()) throw new Bad("Das Spiel lässt sich von hier nicht schließen. Beende es am PC.");
-                return "Spiel wird geschlossen";
+                    if (!p.CloseMainWindow()) throw new Bad(Lang.T("Das Spiel lässt sich von hier nicht schließen. Beende es am PC."));
+                return Lang.T("Spiel wird geschlossen");
         }
-        throw new Bad("Unbekannter Befehl.");
+        throw new Bad(Lang.T("Unbekannter Befehl."));
     }
 }
 
@@ -166,13 +166,14 @@ static class Program
     }
     // Holt die passende Größe aus der Symboldatei, statt eine große zu verkleinern.
     public static Icon Symbol(Size n) { using (var s = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("icon.ico")) return new Icon(s, n); }
-    static string WebVersion() { string p = Path.Combine(webDir, "app.html"); return File.GetLastWriteTimeUtc(File.Exists(p) ? p : Paths.Exe).Ticks.ToString(); }
+    static string WebVersion() { string p = Path.Combine(webDir, "app.html"); return File.GetLastWriteTimeUtc(File.Exists(p) ? p : Paths.Exe).Ticks + Lang.Code; }
 
     [STAThread]
     static void Main(string[] args)
     {
         bool quiet = Array.IndexOf(args, "--no-open") >= 0, first;
         Paths.Init(args);
+        Lang.Init(args, Path.Combine(Paths.Data, "config.json"));
         Updates.Init(args);
         Application.EnableVisualStyles();
         if (Array.IndexOf(args, "--uninstall") >= 0) { Uninstall.Run(Array.IndexOf(args, "--silent") >= 0); return; }
@@ -188,7 +189,7 @@ static class Program
                 l = new TcpListener(Paths.Test == "" ? IPAddress.Any : IPAddress.Loopback, Port);
                 l.Start();
             }
-            catch (Exception e) { Log.Write("Start: " + e); MessageBox.Show("AirDeck konnte nicht starten:\n" + e.Message, "AirDeck"); return; }
+            catch (Exception e) { Log.Write("Start: " + e); MessageBox.Show(Lang.T("AirDeck konnte nicht starten:\n") + e.Message, "AirDeck"); return; }
             try { Paths.MoveAutostart(); } catch (Exception e) { Log.Write("Autostart: " + e.Message); }
             int w, io; ThreadPool.GetMinThreads(out w, out io); ThreadPool.SetMinThreads(Math.Max(w, 32), io); // wartende Geräte sollen niemanden aufhalten
             Watcher.Start();
@@ -211,11 +212,17 @@ static class Program
             if (!quiet) OpenPage();
 
             var menu = new ContextMenu();
-            menu.MenuItems.Add("AirDeck öffnen", delegate { OpenPage(); });
-            var auto = menu.MenuItems.Add("Mit Windows starten", delegate { Paths.Autostart = !Paths.Autostart; });
-            menu.Popup += delegate { auto.Checked = Paths.Autostart; };
-            menu.MenuItems.Add("Nach Updates suchen", delegate { FindUpdate(true); });
-            menu.MenuItems.Add("Beenden", delegate { Application.Exit(); });
+            var open = menu.MenuItems.Add("", delegate { OpenPage(); });
+            var auto = menu.MenuItems.Add("", delegate { Paths.Autostart = !Paths.Autostart; });
+            var find = menu.MenuItems.Add("", delegate { FindUpdate(true); });
+            var lang = menu.MenuItems.Add("", delegate { Config.SetLang(!Lang.En); });
+            var quit = menu.MenuItems.Add("", delegate { Application.Exit(); });
+            menu.Popup += delegate
+            {
+                auto.Checked = Paths.Autostart;
+                open.Text = Lang.T("AirDeck öffnen"); auto.Text = Lang.T("Mit Windows starten"); find.Text = Lang.T("Nach Updates suchen"); quit.Text = Lang.T("Beenden");
+                lang.Text = Lang.En ? "Auf Deutsch umstellen" : "Switch to English";
+            };
             using (var icon = new NotifyIcon { Icon = Program.Symbol(SystemInformation.SmallIconSize), Text = Paths.Name, Visible = true, ContextMenu = menu })
             {
                 icon.DoubleClick += delegate { OpenPage(); };
@@ -263,7 +270,7 @@ static class Program
                 string path = rl[1].Split('?')[0];
                 bool loop = IPAddress.IsLoopback(ip);
                 // Große Dateien nur von gekoppelten Handys annehmen.
-                if (len < 0 || len > (path == "/api/gifs" && Allowed(h, loop) ? Gifs.MaxBytes : 262144)) { Send(s, 413, "text/plain", "zu groß"); return; }
+                if (len < 0 || len > (path == "/api/gifs" && Allowed(h, loop) ? Gifs.MaxBytes : 262144)) { Send(s, 413, "text/plain", Lang.T("zu groß")); return; }
                 var body = new byte[len];
                 for (int n = 0; n < len; ) { int r = one.Read(body, n, len - n); if (r <= 0) return; n += r; }
                 Route(s, rl[0], path, h, loop, body);
@@ -297,9 +304,10 @@ static class Program
         if (method == "GET" && !path.StartsWith("/api/"))
         {
             if (path == "/icon.png") { Send(s, 200, "image/png", Web("icon.png")); return; }
-            string f = path == "/" ? "app.html" : path == "/qr.js" ? "qr.js" : path == "/pc" && here ? "pc.html" : null;
-            if (f == null) Send(s, 404, "text/plain", "Nicht gefunden");
-            else Send(s, 200, (f.EndsWith(".js") ? "text/javascript" : "text/html") + "; charset=utf-8", Web(f));
+            string f = path == "/" ? "app.html" : path == "/qr.js" ? "qr.js" : path == "/lang.js" ? "lang.js" : path == "/pc" && here ? "pc.html" : null;
+            if (f == null) Send(s, 404, "text/plain", Lang.T("Nicht gefunden"));
+            else if (f.EndsWith(".js")) Send(s, 200, "text/javascript; charset=utf-8", Web(f));
+            else Send(s, 200, "text/html", Encoding.UTF8.GetString(Web(f)).Replace("<html lang=\"de\">", "<html lang=\"" + Lang.Code + "\">")); // lang.js richtet sich danach
             return;
         }
         string origin = Head(h, "Origin");
@@ -313,27 +321,27 @@ static class Program
             else if (local && path.StartsWith("/api/admin")) r = AdminApi(path, method, Config.Parse(body));
             else if (path == "/api/gifs" && method == "POST" && Allowed(h, loop)) r = J.New("id", Gifs.Add(raw));
             else if (Allowed(h, loop)) r = Api(path, method, Config.Parse(body), local ? "" : Token(h));
-            else { Send(s, 401, "application/json", "{\"error\":\"Dieses Handy ist nicht gekoppelt.\"}"); return; }
+            else { Send(s, 401, "application/json", Config.Json(J.New("error", Lang.T("Dieses Handy ist nicht gekoppelt.")))); return; }
             var file = r as Blob;
             if (file != null) { Send(s, 200, file.Type, file.Data); return; }
-            if (r == null) Send(s, 404, "application/json", "{\"error\":\"Nicht gefunden\"}");
+            if (r == null) Send(s, 404, "application/json", Config.Json(J.New("error", Lang.T("Nicht gefunden"))));
             else Send(s, 200, "application/json", Config.Json(r));
         }
         catch (Bad e) { Send(s, 400, "application/json", Config.Json(J.New("error", e.Message))); }
         catch (IOException) { throw; }
-        catch (Exception e) { Log.Write(path + ": " + e); Send(s, 500, "application/json", Config.Json(J.New("error", "Das hat am PC nicht geklappt: " + e.Message))); }
+        catch (Exception e) { Log.Write(path + ": " + e); Send(s, 500, "application/json", Config.Json(J.New("error", Lang.T("Das hat am PC nicht geklappt: ") + e.Message))); }
     }
 
     static object Pair(D b)
     {
         lock (pairGate)
         {
-            if ((DateTime.UtcNow - pageSeen).TotalSeconds > 15) throw new Bad("Klick am PC in AirDeck oben rechts auf „Handy koppeln“ und versuche es nochmal.");
+            if ((DateTime.UtcNow - pageSeen).TotalSeconds > 15) throw new Bad(Lang.T("Klick am PC in AirDeck oben rechts auf „Handy koppeln“ und versuche es nochmal."));
             if (J.S(b, "code").Trim().ToUpperInvariant() != code)
             {
                 Thread.Sleep(500);
                 if (++misses >= 5) { code = NewCode(); misses = 0; }
-                throw new Bad("Der Code stimmt nicht.");
+                throw new Bad(Lang.T("Der Code stimmt nicht."));
             }
             code = NewCode(); misses = 0;
             return J.New("token", Config.AddDevice(J.S(b, "name")), "pc", Config.PcName());
@@ -369,7 +377,7 @@ static class Program
         var n = Watcher.Now;
         var names = new List<string>(n.Names);
         names.Sort(StringComparer.OrdinalIgnoreCase);
-        r["pc"] = Config.PcName(); r["processes"] = names; r["layout"] = n.Layout; r["why"] = n.Why; r["games"] = Library.Games.Count; r["autostart"] = Paths.Autostart; r["version"] = Paths.Version; r["discord"] = Discord.Info();
+        r["pc"] = Config.PcName(); r["processes"] = names; r["layout"] = n.Layout; r["why"] = n.Why; r["games"] = Library.Games.Count; r["autostart"] = Paths.Autostart; r["version"] = Paths.Version; r["lang"] = Lang.Code; r["discord"] = Discord.Info();
         return r;
     }
 
@@ -430,7 +438,7 @@ static class Program
                 var n = Watcher.Now;
                 string own = Config.DeviceLayout(token);
                 var sw = Switches();
-                return J.New("v", WebVersion(), "pc", Config.PcName(), "rev", Config.Rev(), "layout", own == "" ? n.Layout : own, "why", own == "" ? n.Why : "am PC für dieses Gerät eingestellt", "own", own, "auto", Config.Auto, "bar", Config.Bar, "running", Config.Running(n), "cpu", n.Cpu, "ram", n.Ram,
+                return J.New("v", WebVersion(), "pc", Config.PcName(), "rev", Config.Rev(), "layout", own == "" ? n.Layout : own, "why", own == "" ? n.Why : Lang.T("am PC für dieses Gerät eingestellt"), "own", own, "auto", Config.Auto, "bar", Config.Bar, "running", Config.Running(n), "cpu", n.Cpu, "ram", n.Ram,
                     "gpu", n.Gpu, "gpuTemp", n.GpuTemp, "volume", sw["volume"], "title", n.Title, "artist", n.Artist, "playing", n.Playing,
                     // 1 = an, 0 = aus, -1 = unbekannt
                     "game", n.GamePid != 0 ? n.GameName : "", "sw", sw);
@@ -440,11 +448,12 @@ static class Program
         if (method != "POST") return null;
         if (path == "/api/layouts") { Config.SaveLayouts(b); return Config.Layouts(); }
         if (path == "/api/gifs/delete") { Gifs.Delete(J.S(b, "id")); return J.New("ok", true); }
+        if (path == "/api/lang") { Config.SetLang(J.S(b, "lang") == "en"); return J.New("ok", true); }
         if (path == "/api/profile") return Config.Profile("use", b);
         if (path == "/api/share")
         {
             string how = J.S(b, "how");
-            if (Array.IndexOf(new[] { "one", "pick", "stop" }, how) < 0) throw new Bad("Unbekannter Befehl.");
+            if (Array.IndexOf(new[] { "one", "pick", "stop" }, how) < 0) throw new Bad(Lang.T("Unbekannter Befehl."));
             return J.New("msg", Discord.Show(how, J.S(b, "key"), J.S(b, "swap") == "True"));
         }
         if (path == "/api/switches") return WaitSwitches(J.O(b, "have"));
@@ -452,13 +461,13 @@ static class Program
         {
             string name;
             var a = Config.FindAction(J.S(b, "id"), out name);
-            if (a == null) throw new Bad("Diese Taste gibt es nicht mehr.");
+            if (a == null) throw new Bad(Lang.T("Diese Taste gibt es nicht mehr."));
             return J.New("msg", Actions.Run(a, name));
         }
         if (path == "/api/cmd")
         {
             string c = J.S(b, "cmd");
-            if (Array.IndexOf(new[] { "prev", "play", "next", "volup", "voldown", "volmute" }, c) < 0) throw new Bad("Unbekannter Befehl.");
+            if (Array.IndexOf(new[] { "prev", "play", "next", "volup", "voldown", "volmute" }, c) < 0) throw new Bad(Lang.T("Unbekannter Befehl."));
             string msg = Actions.Cmd(c);
             lock (swGate) swTime = 0; // gleich neu messen
             return J.New("msg", msg, "volume", Switches()["volume"]);

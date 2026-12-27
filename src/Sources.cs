@@ -66,7 +66,7 @@ static class Sources
         var all = new List<Screen>(Screen.AllScreens);
         all.Sort(delegate(Screen a, Screen b) { return a.DeviceName.Length != b.DeviceName.Length ? a.DeviceName.Length - b.DeviceName.Length : string.CompareOrdinal(a.DeviceName, b.DeviceName); });
         var l = new List<Source>();
-        foreach (var s in all) l.Add(new Source { Key = "s" + (l.Count + 1), Nr = l.Count + 1, Name = "Bildschirm " + (l.Count + 1), Title = "", R = s.Bounds });
+        foreach (var s in all) l.Add(new Source { Key = "s" + (l.Count + 1), Nr = l.Count + 1, Name = Lang.T("Bildschirm ") + (l.Count + 1), Title = "", R = s.Bounds });
         return l;
     }
 

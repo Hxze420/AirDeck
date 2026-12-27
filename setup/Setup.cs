@@ -7,7 +7,7 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("AirDeck Setup")]
-[assembly: AssemblyVersion("1.18.0.0")]
+[assembly: AssemblyVersion("1.19.0.0")]
 
 // Installiert AirDeck für den angemeldeten Benutzer, ohne Administratorrechte.
 static class Setup
@@ -16,6 +16,7 @@ static class Setup
     static int Main(string[] args)
     {
         Paths.Init(args);
+        Lang.Init(args, Path.Combine(Paths.Data, "config.json"), Path.Combine(Paths.OldData, "config.json"), Import());
         if (Array.IndexOf(args, "--update") >= 0) return Update(args);
         if (Array.IndexOf(args, "--silent") >= 0) { try { Install(true, Paths.Autostart || Paths.OldAutostart); return 0; } catch (Exception e) { File.WriteAllText(Path.Combine(Path.GetTempPath(), "airdeck-setup.log"), e.ToString()); return 1; } }
         Application.EnableVisualStyles();
@@ -37,7 +38,7 @@ static class Setup
         catch (Exception e)
         {
             code = 1;
-            MessageBox.Show("Das Update hat nicht geklappt, deine bisherige Version bleibt.\n" + e.Message, "AirDeck Update", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(Lang.T("Das Update hat nicht geklappt, deine bisherige Version bleibt.\n") + e.Message, "AirDeck Update", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         try { Start(); } catch { }
         return code;
@@ -63,7 +64,7 @@ static class Setup
         Directory.CreateDirectory(folder);
         dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
         dynamic l = shell.CreateShortcut(Path.Combine(folder, Paths.Name + ".lnk"));
-        l.TargetPath = exe; l.Arguments = Paths.TestArg.Trim(); l.WorkingDirectory = Paths.App; l.Description = "AirDeck: dein Handy als Stream Deck";
+        l.TargetPath = exe; l.Arguments = Paths.TestArg.Trim(); l.WorkingDirectory = Paths.App; l.Description = Lang.T("AirDeck: dein Handy als Stream Deck");
         l.Save();
     }
 
@@ -107,7 +108,7 @@ static class Setup
             // Der Prototyp kennt das Zeichen zum Beenden noch nicht.
             foreach (var n in new[] { "AirDeck", "Handy-Deck" })
                 foreach (var p in Process.GetProcessesByName(n)) using (p) if (Paths.Test == "") { p.Kill(); p.WaitForExit(3000); }
-            if (!Paths.Quit()) throw new Exception("AirDeck läuft noch. Beende es über das Symbol neben der Uhr und versuche es nochmal.");
+            if (!Paths.Quit()) throw new Exception(Lang.T("AirDeck läuft noch. Beende es über das Symbol neben der Uhr und versuche es nochmal."));
         }
     }
 
@@ -151,14 +152,15 @@ static class Setup
         return taken;
     }
 
-    public static void Start() { Process.Start(new ProcessStartInfo(Path.Combine(Paths.App, "AirDeck.exe"), Paths.TestArg.Trim()) { WorkingDirectory = Paths.App }); }
+    public static void Start(string more = "") { Process.Start(new ProcessStartInfo(Path.Combine(Paths.App, "AirDeck.exe"), (more + Paths.TestArg).Trim()) { WorkingDirectory = Paths.App }); }
 }
 
 class SetupForm : Form
 {
     readonly Label text = new Label();
     readonly CheckBox desk = new CheckBox(), auto = new CheckBox();
-    readonly Button go = new Button();
+    readonly Button go = new Button(), lang = new Button();
+    readonly Label title = new Label();
     bool done;
 
     public SetupForm()
@@ -167,35 +169,47 @@ class SetupForm : Form
         Text = "AirDeck Setup"; Icon = Icon.ExtractAssociatedIcon(Paths.Exe);
         ClientSize = new Size(480, 330); FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.FromArgb(15, 17, 19); ForeColor = Color.FromArgb(244, 245, 246); Font = new Font("Segoe UI", 10.5f);
-        var title = new Label { Text = "AirDeck installieren", Font = new Font("Segoe UI Semibold", 18f), Location = new Point(24, 20), Size = new Size(432, 40) };
+        title.Font = new Font("Segoe UI Semibold", 18f); title.Location = new Point(24, 20); title.Size = new Size(340, 40);
+        lang.Location = new Point(376, 24); lang.Size = new Size(80, 30); lang.FlatStyle = FlatStyle.Flat; lang.FlatAppearance.BorderColor = Color.FromArgb(89, 97, 107); lang.Font = new Font("Segoe UI", 9f);
+        lang.Click += delegate { Lang.En = !Lang.En; Words(); };
         text.Location = new Point(26, 68); text.Size = new Size(430, 104);
-        text.Text = "Dein Handy wird zum Stream Deck für diesen PC. Installiert wird nur für dein Benutzerkonto." +
-            (Setup.OldSettings || File.Exists(Import()) ? "\n\nDeine bisherigen Layouts, GIFs und gekoppelten Handys werden übernommen." : "");
-        desk.Text = "Symbol auf dem Desktop"; desk.Checked = true; desk.Location = new Point(28, 180); desk.Size = new Size(420, 28);
-        auto.Text = "Mit Windows starten"; auto.Checked = Paths.Autostart || Paths.OldAutostart; auto.Location = new Point(28, 210); auto.Size = new Size(420, 28);
-        go.Text = "Installieren"; go.Location = new Point(296, 268); go.Size = new Size(160, 42); go.FlatStyle = FlatStyle.Flat; go.FlatAppearance.BorderSize = 0;
+        existing = Setup.OldSettings || File.Exists(Import());
+        desk.Checked = true; desk.Location = new Point(28, 180); desk.Size = new Size(420, 28);
+        auto.Checked = Paths.Autostart || Paths.OldAutostart; auto.Location = new Point(28, 210); auto.Size = new Size(420, 28);
+        go.Location = new Point(296, 268); go.Size = new Size(160, 42); go.FlatStyle = FlatStyle.Flat; go.FlatAppearance.BorderSize = 0;
         go.BackColor = Color.FromArgb(242, 193, 78); go.ForeColor = Color.FromArgb(23, 25, 28); go.Font = new Font("Segoe UI Semibold", 11f);
         go.Click += delegate { Click1(); };
         AcceptButton = go;
-        Controls.AddRange(new Control[] { title, text, desk, auto, go });
+        Controls.AddRange(new Control[] { title, text, desk, auto, go, lang });
+        Words();
+    }
+
+    bool existing, taken;
+
+    void Words()
+    {
+        lang.Text = Lang.En ? "Deutsch" : "English";
+        title.Text = Lang.T("AirDeck installieren"); desk.Text = Lang.T("Symbol auf dem Desktop"); auto.Text = Lang.T("Mit Windows starten");
+        go.Text = Lang.T(done ? "Starten" : "Installieren");
+        text.Text = done ? Lang.T("Fertig installiert.") + (taken ? Lang.T(" Deine Einstellungen sind übernommen.") : "") + Lang.T("\n\nWichtig: Fragt Windows gleich nach der Firewall, klick auf „Zulassen“. Sonst erreicht dein Handy den PC nicht.")
+            : Lang.T("Dein Handy wird zum Stream Deck für diesen PC. Installiert wird nur für dein Benutzerkonto.") + (existing ? Lang.T("\n\nDeine bisherigen Layouts, GIFs und gekoppelten Handys werden übernommen.") : "");
     }
 
     static string Import() { string to = Path.Combine(Paths.Data, "config.json"); return File.Exists(to) ? "" : Setup.Import(); }
 
     void Click1()
     {
-        if (done) { Setup.Start(); Close(); return; }
+        if (done) { Setup.Start("--lang=" + Lang.Code); Close(); return; }
         go.Enabled = false; Cursor = Cursors.WaitCursor;
         try
         {
-            bool taken = Setup.Install(desk.Checked, auto.Checked);
+            taken = Setup.Install(desk.Checked, auto.Checked);
             done = true;
             desk.Visible = auto.Visible = false;
             text.Height = 180;
-            text.Text = "Fertig installiert." + (taken ? " Deine Einstellungen sind übernommen." : "") + "\n\nWichtig: Fragt Windows gleich nach der Firewall, klick auf „Zulassen“. Sonst erreicht dein Handy den PC nicht.";
-            go.Text = "Starten";
+            Words();
         }
-        catch (Exception e) { MessageBox.Show("Die Installation hat nicht geklappt:\n" + e.Message, "AirDeck Setup", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        catch (Exception e) { MessageBox.Show(Lang.T("Die Installation hat nicht geklappt:\n") + e.Message, "AirDeck Setup", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         go.Enabled = true; Cursor = Cursors.Default;
     }
 }

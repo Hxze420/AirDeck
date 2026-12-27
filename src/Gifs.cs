@@ -19,9 +19,9 @@ static class Gifs
         string head = System.Text.Encoding.ASCII.GetString(b, 0, Math.Min(12, b.Length));
         string ext = head.StartsWith("GIF87a") || head.StartsWith("GIF89a") ? ".gif" : head.StartsWith("RIFF") && head.EndsWith("WEBP") ? ".webp"
             : b.Length > 8 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47 ? ".png" : b.Length > 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF ? ".jpg" : null;
-        if (ext == null) throw new Bad("Das ist kein GIF und kein Bild.");
+        if (ext == null) throw new Bad(Lang.T("Das ist kein GIF und kein Bild."));
         Directory.CreateDirectory(dir);
-        if (List().Count >= MaxFiles) throw new Bad("Es sind schon " + MaxFiles + " GIFs und Bilder gespeichert. Lösche zuerst eins.");
+        if (List().Count >= MaxFiles) throw new Bad(Lang.T("Es sind schon ") + MaxFiles + Lang.T(" GIFs und Bilder gespeichert. Lösche zuerst eins."));
         string id = Guid.NewGuid().ToString("N") + ext;
         File.WriteAllBytes(Path.Combine(dir, id), b);
         return id;
@@ -45,7 +45,7 @@ static class Gifs
     public static void Delete(string id)
     {
         if (!Has(id)) return;
-        if (Config.UsesGif(id)) throw new Bad("Das wird noch auf einem Deck benutzt.");
+        if (Config.UsesGif(id)) throw new Bad(Lang.T("Das wird noch auf einem Deck benutzt."));
         File.Delete(Path.Combine(dir, id));
     }
 }

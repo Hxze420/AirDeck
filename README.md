@@ -8,7 +8,7 @@
 
 [**Download**](https://github.com/Hxze420/Handy-Desk/releases/latest/download/AirDeck-Setup.exe) · [All versions](https://github.com/Hxze420/Handy-Desk/releases) · [**Website**](https://airdeck.nilszh.de) · [Report a bug or suggest an idea](https://github.com/Hxze420/Handy-Desk/issues/new)
 
-Turns your phone or tablet into a button panel for your Windows PC, much like a Stream Deck: start programs, games, and websites with one tap. Free and without an account. The app itself is in German.
+Turns your phone or tablet into a button panel for your Windows PC, much like a Stream Deck: start programs, games, and websites with one tap. Free and without an account. In English and German.
 
 ![AirDeck in landscape with buttons for programs, PC load, and volume](bilder/deck-quer.jpg)
 
@@ -16,14 +16,14 @@ Turns your phone or tablet into a button panel for your Windows PC, much like a 
 
 1. Download and start [`AirDeck-Setup.exe`](https://github.com/Hxze420/Handy-Desk/releases/latest/download/AirDeck-Setup.exe). It installs AirDeck for your user account and needs no administrator rights.
 2. If Windows asks about the firewall at the first start, allow access. Otherwise your phone can't reach the PC.
-3. In AirDeck, click **Handy koppeln** (pair phone) in the upper right and scan the QR code with your phone's camera. Phone and PC have to be on the same network.
+3. In AirDeck, click **Pair phone** in the upper right and scan the QR code with your phone's camera. Phone and PC have to be on the same network.
 4. On an iPhone, choose **Share → Add to Home Screen** in the browser. The deck then opens like an app.
 
 The setup is not signed, so Windows SmartScreen may warn you the first time you start it.
 
 If you close the window, AirDeck keeps running next to the clock. To quit, right-click its icon there.
 
-**Updating:** when you open AirDeck and there is a new version, it asks whether to download it. To check yourself, right-click its icon next to the clock and choose **Nach Updates suchen** (check for updates). From version 1.17.0 or older, including those still called Handy-Deck, install the new setup over the old one once. Your settings stay.
+**Updating:** when you open AirDeck and there is a new version, it asks whether to download it. To check yourself, right-click its icon next to the clock and choose **Check for updates**. From version 1.17.0 or older, including those still called Handy-Deck, install the new setup over the old one once. Your settings stay.
 
 **Removing:** Windows settings, Apps, AirDeck.
 
@@ -37,6 +37,7 @@ If you close the window, AirDeck keeps running next to the clock. To quit, right
 - **Appearance:** your own colors, pictures, and GIFs, for the whole deck or single buttons. Portrait and landscape each have their own arrangement.
 - **Safety prompt:** AirDeck asks before a button ends a game or a stream.
 - **Editing:** on the PC with the mouse or right on the phone.
+- **Language:** English or German. Switch with **DE EN** at the top of the window, on the phone under **Edit**, or by right-clicking the icon next to the clock. New installations follow the language of Windows.
 
 ![AirDeck on the PC: layouts and profiles on the left, a preview of the deck on the right](bilder/pc.jpg)
 

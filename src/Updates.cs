@@ -10,7 +10,7 @@ using System.Windows.Forms;
 // Sucht auf GitHub nach einer neuen Version. Geladen und installiert wird nur nach einem Ja.
 static class Updates
 {
-    // version.json: { "version": "1.18.0", "sha256": "…", "notes": ["…"] }, daneben liegt das Setup.
+    // version.json: { "version": "1.18.0", "sha256": "…", "notes": ["…"], "notes_en": ["…"] }, daneben liegt das Setup.
     static string Feed = "https://github.com/Hxze420/Handy-Desk/raw/main/";
     const string File1 = "AirDeck-Setup.exe", Prefix = "AirDeck-Update-";
     const int MaxBytes = 60 * 1024 * 1024;
@@ -34,7 +34,7 @@ static class Updates
         using (var r = q.GetResponse()) using (var s = r.GetResponseStream()) using (var m = new MemoryStream())
         {
             var b = new byte[65536]; int n;
-            while ((n = s.Read(b, 0, b.Length)) > 0) { m.Write(b, 0, n); if (m.Length > max) throw new Bad("Die Datei ist zu groß."); }
+            while ((n = s.Read(b, 0, b.Length)) > 0) { m.Write(b, 0, n); if (m.Length > max) throw new Bad(Lang.T("Die Datei ist zu groß.")); }
             return m.ToArray();
         }
     }
@@ -50,9 +50,9 @@ static class Updates
             {
                 var j = Config.Parse(System.Text.Encoding.UTF8.GetString(Load("version.json", 65536)));
                 version = new Version(J.S(j, "version")).ToString(); sha = J.S(j, "sha256");
-                foreach (var n in J.A(j, "notes")) { string t = n.ToString(); notes += "\n•  " + (t.Length > 160 ? t.Substring(0, 160) + "…" : t); if (notes.Length > 900) break; }
+                foreach (var n in J.A(j, Lang.En && J.A(j, "notes_en").Length > 0 ? "notes_en" : "notes")) { string t = n.ToString(); notes += "\n•  " + (t.Length > 160 ? t.Substring(0, 160) + "…" : t); if (notes.Length > 900) break; }
             }
-            catch (Exception e) { error = "Die Suche nach Updates hat nicht geklappt. Prüf deine Internetverbindung und versuch es später nochmal."; Log.Write("Update-Suche: " + e.Message); }
+            catch (Exception e) { error = Lang.T("Die Suche nach Updates hat nicht geklappt. Prüf deine Internetverbindung und versuch es später nochmal."); Log.Write("Update-Suche: " + e.Message); }
             bool fresh = error == "" && new Version(version) > new Version(Paths.Version);
             ui.BeginInvoke((Action)delegate
             {
@@ -60,11 +60,11 @@ static class Updates
                 try
                 {
                     if (error != "") { if (manual) Say(window(), error, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
-                    else if (!fresh) { if (manual) Say(window(), "Du hast schon die neueste Version (" + Paths.Version + ").", MessageBoxButtons.OK, MessageBoxIcon.Information); }
+                    else if (!fresh) { if (manual) Say(window(), Lang.T("Du hast schon die neueste Version (") + Paths.Version + ").", MessageBoxButtons.OK, MessageBoxIcon.Information); }
                     else if (manual || refused != version)
                     {
-                        go = Say(window(), "Möchtest du das Update " + version + " herunterladen?" + (notes == "" ? "" : "\n\nDas ist neu:" + notes) +
-                            "\n\nAirDeck installiert es danach gleich und startet kurz neu. Deine Einstellungen bleiben erhalten.", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+                        go = Say(window(), Lang.T("Möchtest du das Update ") + version + Lang.T(" herunterladen?") + (notes == "" ? "" : Lang.T("\n\nDas ist neu:") + notes) +
+                            Lang.T("\n\nAirDeck installiert es danach gleich und startet kurz neu. Deine Einstellungen bleiben erhalten."), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
                         if (!go) refused = version;
                     }
                 }
@@ -82,7 +82,7 @@ static class Updates
             var b = Load(File1, MaxBytes);
             string have;
             using (var h = SHA256.Create()) have = BitConverter.ToString(h.ComputeHash(b)).Replace("-", "");
-            if (!have.Equals(sha, StringComparison.OrdinalIgnoreCase)) throw new Bad("Das Update wird gerade erst veröffentlicht oder ist unvollständig. Versuch es in ein paar Minuten nochmal.");
+            if (!have.Equals(sha, StringComparison.OrdinalIgnoreCase)) throw new Bad(Lang.T("Das Update wird gerade erst veröffentlicht oder ist unvollständig. Versuch es in ein paar Minuten nochmal."));
             string dir = Path.Combine(Path.GetTempPath(), Prefix + Guid.NewGuid().ToString("N")), exe = Path.Combine(dir, File1), here = Path.GetDirectoryName(Paths.Exe);
             Directory.CreateDirectory(dir);
             File.WriteAllBytes(exe, b);
@@ -92,7 +92,7 @@ static class Updates
             using (Process.Start(new ProcessStartInfo(exe, "--silent --update" + (portable ? " \"--here=" + here + "\"" : "") + Paths.TestArg) { UseShellExecute = false, WorkingDirectory = dir })) { }
         }
         catch (Bad e) { error = e.Message; }
-        catch (Exception e) { error = "Das Update ließ sich nicht laden. Versuch es später nochmal."; Log.Write("Update: " + e); }
+        catch (Exception e) { error = Lang.T("Das Update ließ sich nicht laden. Versuch es später nochmal."); Log.Write("Update: " + e); }
         if (error != "") ui.BeginInvoke((Action)delegate { busy = 0; Say(window(), error, MessageBoxButtons.OK, MessageBoxIcon.Warning); });
     }
 

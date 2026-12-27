@@ -48,6 +48,7 @@ static class Config
             if (File.Exists(file)) File.Copy(file, file + ".defekt", true);
             data = Defaults();
         }
+        if (J.S(data, "lang") != Lang.Code) data["lang"] = Lang.Code;
         foreach (D l in J.A(data, "layouts")) Ensure(l);
         LoadCustom();
         Save();
@@ -61,6 +62,8 @@ static class Config
     }
 
     public static string[] Strings(string k) { lock (gate) return Array.ConvertAll(J.A(data, k), delegate(object o) { return "" + o; }); }
+
+    public static void SetLang(bool en) { lock (gate) { Lang.En = en; data["lang"] = Lang.Code; Save(); } }
 
     // ---- Kopplung ----
     static string Hash(string t) { using (var h = SHA256.Create()) return Convert.ToBase64String(h.ComputeHash(Encoding.UTF8.GetBytes(t))); }
@@ -109,13 +112,13 @@ static class Config
         lock (gate) foreach (D d in J.A(data, "devices")) if (J.S(d, "id") == id)
         {
             name = Cut(name, 24);
-            if (name == "") throw new Bad("Das Gerät braucht einen Namen.");
-            if (layout != "" && !HasLayout(layout)) throw new Bad("Dieses Layout gibt es nicht mehr.");
+            if (name == "") throw new Bad(Lang.T("Das Gerät braucht einen Namen."));
+            if (layout != "" && !HasLayout(layout)) throw new Bad(Lang.T("Dieses Layout gibt es nicht mehr."));
             d["name"] = name; d["layout"] = layout;
             Save();
             return;
         }
-        throw new Bad("Dieses Gerät ist nicht mehr gekoppelt.");
+        throw new Bad(Lang.T("Dieses Gerät ist nicht mehr gekoppelt."));
     }
 
     public static void RemoveDevice(string id)
@@ -150,7 +153,7 @@ static class Config
     static void Ensure(D l)
     {
         var all = J.A(l, "profiles");
-        if (all.Length == 0) l["profiles"] = all = new object[] { J.New("id", NewId(), "name", "Standard") };
+        if (all.Length == 0) l["profiles"] = all = new object[] { J.New("id", NewId(), "name", Lang.T("Standard")) };
         if (!Array.Exists(all, delegate(object p) { return J.S((D)p, "id") == J.S(l, "profile"); }))
         {
             l["profile"] = J.S((D)all[0], "id");
@@ -198,24 +201,24 @@ static class Config
         {
             D l = null, p = null;
             foreach (D x in J.A(data, "layouts")) if (J.S(x, "id") == J.S(b, "layout")) l = x;
-            if (l == null) throw new Bad("Dieses Layout gibt es nicht mehr.");
+            if (l == null) throw new Bad(Lang.T("Dieses Layout gibt es nicht mehr."));
             var all = new List<object>(J.A(l, "profiles"));
             foreach (D x in all) if (J.S(x, "id") == J.S(b, "id")) p = x;
-            if (p == null && how != "add") throw new Bad("Dieses Profil gibt es nicht mehr.");
+            if (p == null && how != "add") throw new Bad(Lang.T("Dieses Profil gibt es nicht mehr."));
             string name = Cut(System.Text.RegularExpressions.Regex.Replace(J.S(b, "name"), @"\s+", " "), 20), made = "";
-            if ((how == "add" || how == "copy") && all.Count >= MostProfiles) throw new Bad("Mehr als " + MostProfiles + " Profile pro Layout sind nicht möglich.");
+            if ((how == "add" || how == "copy") && all.Count >= MostProfiles) throw new Bad(Lang.T("Mehr als ") + MostProfiles + Lang.T(" Profile pro Layout sind nicht möglich."));
             if (how == "use") { if (J.S(p, "id") == J.S(l, "profile")) return Layouts(); Activate(l, p); }
             else if (how == "add" || how == "copy")
             {
                 D n = how == "copy" ? CopyProfile(p, J.S(p, "id") == J.S(l, "profile") ? l : p, name == "" ? Cut(J.S(p, "name"), 18) + " 2" : name)
-                    : J.New("id", NewId(), "name", name == "" ? "Profil " + (all.Count + 1) : name, "items", new object[0], "look", Look(null));
+                    : J.New("id", NewId(), "name", name == "" ? Lang.T("Profil ") + (all.Count + 1) : name, "items", new object[0], "look", Look(null));
                 if (how == "add" && l.ContainsKey("cols")) { n["cols"] = l["cols"]; n["rows"] = l["rows"]; }
                 all.Insert(how == "copy" ? all.IndexOf(p) + 1 : all.Count, n);
                 l["profiles"] = all.ToArray();
                 Activate(l, n); // gleich zeigen, damit man es einrichten kann
                 made = J.S(n, "id");
             }
-            else if (how == "name") { if (name == "") throw new Bad("Ein Profil braucht einen Namen."); p["name"] = name; }
+            else if (how == "name") { if (name == "") throw new Bad(Lang.T("Ein Profil braucht einen Namen.")); p["name"] = name; }
             else if (how == "icon") p["icon"] = J.S(b, "data") == "" ? "" : Pictures.Add(J.S(b, "data")); // leer = Icon entfernen
             else if (how == "move")
             {
@@ -226,13 +229,13 @@ static class Config
             }
             else if (how == "delete")
             {
-                if (all.Count < 2) throw new Bad("Das letzte Profil kann man nicht löschen.");
+                if (all.Count < 2) throw new Bad(Lang.T("Das letzte Profil kann man nicht löschen."));
                 int i = all.IndexOf(p);
                 if (J.S(p, "id") == J.S(l, "profile")) Activate(l, (D)all[i == 0 ? 1 : i - 1]);
                 all.RemoveAt(i);
                 l["profiles"] = all.ToArray();
             }
-            else throw new Bad("Unbekannter Befehl.");
+            else throw new Bad(Lang.T("Unbekannter Befehl."));
             data["rev"] = J.I(data, "rev") + 1;
             Save();
             CleanIcons();
@@ -284,23 +287,23 @@ static class Config
         {
             Uri u;
             ok = id.Length < 2000 && Uri.TryCreate(id, UriKind.Absolute, out u) && (u.Scheme == "http" || u.Scheme == "https");
-            if (!ok) throw new Bad("Die Adresse muss mit http:// oder https:// beginnen.");
+            if (!ok) throw new Bad(Lang.T("Die Adresse muss mit http:// oder https:// beginnen."));
         }
         else if (t == "macro" && !inner)
         {
             var steps = new List<object>();
             foreach (var s in J.A(a, "steps")) steps.Add(CleanAction(s as D, had, true));
-            if (steps.Count == 0 || steps.Count > 10) throw new Bad("Ein Ablauf braucht 1 bis 10 Schritte.");
+            if (steps.Count == 0 || steps.Count > 10) throw new Bad(Lang.T("Ein Ablauf braucht 1 bis 10 Schritte."));
             return J.New("type", t, "steps", steps.ToArray());
         }
-        if (!ok) throw new Bad("Diese Aktion ist am PC nicht bekannt.");
+        if (!ok) throw new Bad(Lang.T("Diese Aktion ist am PC nicht bekannt."));
         return J.New("type", t, "id", id, "label", label);
     }
 
     static D CleanKey(D k, HashSet<string> had)
     {
         string name = Cut(J.S(k, "name"), 24), color = J.S(k, "color");
-        if (name == "") throw new Bad("Die Taste braucht einen Namen.");
+        if (name == "") throw new Bad(Lang.T("Die Taste braucht einen Namen."));
         if (!System.Text.RegularExpressions.Regex.IsMatch(color, "^#[0-9A-Fa-f]{6}$")) color = "#434A54";
         var c = J.New("id", Guid.NewGuid().ToString("N"), "kind", "key", "name", name, "color", color, "icon", Cut(J.S(k, "icon"), 12), "action", CleanAction(J.O(k, "action"), had, false));
         OwnBack(c, k);
@@ -379,7 +382,7 @@ static class Config
     {
         lock (gate)
         {
-            if (J.I(body, "rev") != J.I(data, "rev")) throw new Bad("Das Deck wurde inzwischen woanders geändert. Bitte nochmal versuchen.");
+            if (J.I(body, "rev") != J.I(data, "rev")) throw new Bad(Lang.T("Das Deck wurde inzwischen woanders geändert. Bitte nochmal versuchen."));
             var had = new HashSet<string>();
             foreach (D it in AllItems())
             {
@@ -392,7 +395,7 @@ static class Config
             {
                 var l = lo as D;
                 string id = Cut(J.S(l, "id"), 40), name = Cut(J.S(l, "name"), 14);
-                if (id == "" || name == "" || id == "auto" || !ids.Add(id)) throw new Bad("Jedes Layout braucht einen Namen.");
+                if (id == "" || name == "" || id == "auto" || !ids.Add(id)) throw new Bad(Lang.T("Jedes Layout braucht einen Namen."));
                 // Raster im Querformat, im Hochformat gedreht.
                 int cols = J.I(l, "cols"), rows = J.I(l, "rows");
                 if (Array.IndexOf(Sizes, cols + "x" + rows) < 0) { cols = 4; rows = 3; }
@@ -407,14 +410,14 @@ static class Config
                     bool widget = J.S(it, "kind") == "widget";
                     bool gif = widget && J.S(it, "widget") == "gif";
                     span = Span(span, widget, gif);
-                    if (!Take(used, slot, span, rows, cols)) throw new Bad("Zwei Tasten liegen auf demselben Platz.");
+                    if (!Take(used, slot, span, rows, cols)) throw new Bad(Lang.T("Zwei Tasten liegen auf demselben Platz."));
                     D c;
                     // Tasten, die ein größeres Element verdeckt
                     var under = new List<object>();
                     foreach (var u in J.A(it, "under")) if (under.Count < 4) under.Add(u == null ? null : CleanKey((D)u, had));
                     if (widget)
                     {
-                        if (Array.IndexOf(Widgets, J.S(it, "widget")) < 0) throw new Bad("Unbekanntes Widget.");
+                        if (Array.IndexOf(Widgets, J.S(it, "widget")) < 0) throw new Bad(Lang.T("Unbekanntes Widget."));
                         c = J.New("id", Guid.NewGuid().ToString("N"), "kind", "widget", "widget", J.S(it, "widget"), "under", under.ToArray());
                         if (gif)
                         {
@@ -430,7 +433,7 @@ static class Config
                     {
                         int w = J.I(it, "wide");
                         string ws = Span(J.S(it, "wspan"), widget, gif);
-                        if (!Take(wideUsed, w, ws, cols, rows)) throw new Bad("Zwei Tasten liegen im Querformat auf demselben Platz.");
+                        if (!Take(wideUsed, w, ws, cols, rows)) throw new Bad(Lang.T("Zwei Tasten liegen im Querformat auf demselben Platz."));
                         c["wide"] = w; c["wspan"] = ws;
                     }
                     items.Add(c);
@@ -456,7 +459,7 @@ static class Config
                 Ensure(done);
                 outL.Add(done);
             }
-            if (outL.Count == 0 || outL.Count > 8) throw new Bad("Es sind 1 bis 8 Layouts möglich.");
+            if (outL.Count == 0 || outL.Count > 8) throw new Bad(Lang.T("Es sind 1 bis 8 Layouts möglich."));
             data["layouts"] = outL.ToArray();
             data["rev"] = J.I(data, "rev") + 1;
             if (!ids.Contains(J.S(data, "fallback"))) data["fallback"] = J.S((D)outL[0], "id");
@@ -509,14 +512,14 @@ static class Config
             foreach (D r in J.A(data, "rules"))
             {
                 string c = J.S(r, "cond"), v = J.S(r, "value");
-                string why = c == "game" && n.GamePid != 0 ? n.GameName + " läuft"
-                    : c == "running" && v != "" && n.Names.Contains(v) ? v + " läuft"
-                    : c == "front" && v != "" && string.Equals(n.Front, v, StringComparison.OrdinalIgnoreCase) ? v + " ist vorne" : null;
+                string why = c == "game" && n.GamePid != 0 ? n.GameName + Lang.T(" läuft")
+                    : c == "running" && v != "" && n.Names.Contains(v) ? v + Lang.T(" läuft")
+                    : c == "front" && v != "" && string.Equals(n.Front, v, StringComparison.OrdinalIgnoreCase) ? v + Lang.T(" ist vorne") : null;
                 if (why == null) continue;
                 n.Layout = J.S(r, "layout"); n.Why = why;
                 return;
             }
-            n.Layout = J.S(data, "fallback"); n.Why = "keine Regel trifft zu";
+            n.Layout = J.S(data, "fallback"); n.Why = Lang.T("keine Regel trifft zu");
         }
     }
 
@@ -532,10 +535,10 @@ static class Config
             {
                 var r = o as D;
                 string c = J.S(r, "cond");
-                if (c != "game" && c != "running" && c != "front" || !HasLayout(J.S(r, "layout"))) throw new Bad("Ungültige Regel.");
+                if (c != "game" && c != "running" && c != "front" || !HasLayout(J.S(r, "layout"))) throw new Bad(Lang.T("Ungültige Regel."));
                 l.Add(J.New("cond", c, "value", Proc(J.S(r, "value")), "layout", J.S(r, "layout")));
             }
-            if (!HasLayout(J.S(body, "fallback"))) throw new Bad("Ungültiges Standard-Layout.");
+            if (!HasLayout(J.S(body, "fallback"))) throw new Bad(Lang.T("Ungültiges Standard-Layout."));
             var ex = new List<object>();
             foreach (var o in J.A(body, "extraGames")) { string p = Proc("" + o); if (p != "") ex.Add(p); }
             data["rules"] = l.ToArray(); data["fallback"] = J.S(body, "fallback"); data["extraGames"] = ex.ToArray();
@@ -575,7 +578,7 @@ static class Config
     public static void AddCustom(string name, string path)
     {
         path = (path ?? "").Trim().Trim('"');
-        if (!path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || !Path.IsPathRooted(path) || !File.Exists(path)) throw new Bad("Unter diesem Pfad liegt keine EXE-Datei.");
+        if (!path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || !Path.IsPathRooted(path) || !File.Exists(path)) throw new Bad(Lang.T("Unter diesem Pfad liegt keine EXE-Datei."));
         name = Cut(name, 40);
         if (name == "") name = Path.GetFileNameWithoutExtension(path);
         lock (gate)
@@ -623,25 +626,25 @@ static class Config
         const string B = "#2F62C9", V = "#7350BD", R = "#BB3B3B", S = "#434A54", T = "#1C7480", O = "#AD541B";
         D discord = FindApp("Discord"), obs = FindApp("OBS Studio"), steam = FindApp("Steam"), epic = FindApp("Epic Games");
         var a = new List<object>();
-        Put(a, 0, "Browser", B, "globe", Url("https://www.google.de/")); Put(a, 1, "YouTube", R, "play", Url("https://www.youtube.com/")); Put(a, 2, "Discord", V, "chat", discord);
-        Put(a, 3, "E-Mail", T, "mail", Url("https://mail.google.com/")); Put(a, 4, "Downloads", S, "folder", J.New("type", "folder", "id", "downloads", "label", "Downloads")); Put(a, 5, "Mikro", S, "mic", Cmd("mic"));
-        Wid(a, 6, "h", "clock"); Put(a, 8, "Letztes Spiel", B, "game", Cmd("lastgame"));
-        Wid(a, 9, "h", "music"); Put(a, 11, "PC sperren", S, "lock", Cmd("lock"));
+        Put(a, 0, "Browser", B, "globe", Url(Lang.T("https://www.google.de/"))); Put(a, 1, "YouTube", R, "play", Url("https://www.youtube.com/")); Put(a, 2, "Discord", V, "chat", discord);
+        Put(a, 3, Lang.T("E-Mail"), T, "mail", Url("https://mail.google.com/")); Put(a, 4, "Downloads", S, "folder", J.New("type", "folder", "id", "downloads", "label", "Downloads")); Put(a, 5, Lang.T("Mikro"), S, "mic", Cmd("mic"));
+        Wid(a, 6, "h", "clock"); Put(a, 8, Lang.T("Letztes Spiel"), B, "game", Cmd("lastgame"));
+        Wid(a, 9, "h", "music"); Put(a, 11, Lang.T("PC sperren"), S, "lock", Cmd("lock"));
         var g = new List<object>();
         Put(g, 0, "Steam", B, "game", steam); Put(g, 1, "Epic Games", S, "game", epic); Put(g, 2, "Discord", V, "chat", discord);
         var steps = new List<object>();
         if (obs != null) steps.Add(obs);
         if (discord != null) steps.Add(discord);
-        if (steps.Count > 0) Put(g, 3, "Stream-Setup", O, "bolt", J.New("type", "macro", "steps", steps.ToArray()));
-        Put(g, 4, "Mikro", S, "mic", Cmd("mic")); Put(g, 5, "OBS", S, "cam", obs);
+        if (steps.Count > 0) Put(g, 3, Lang.T("Stream-Setup"), O, "bolt", J.New("type", "macro", "steps", steps.ToArray()));
+        Put(g, 4, Lang.T("Mikro"), S, "mic", Cmd("mic")); Put(g, 5, "OBS", S, "cam", obs);
         Wid(g, 6, "h", "perf"); Wid(g, 8, "v", "volume");
-        Put(g, 9, "YouTube", R, "play", Url("https://www.youtube.com/")); Put(g, 10, "Spiel beenden", S, "stop", Cmd("closegame"));
+        Put(g, 9, "YouTube", R, "play", Url("https://www.youtube.com/")); Put(g, 10, Lang.T("Spiel beenden"), S, "stop", Cmd("closegame"));
         var s = new List<object>();
-        Put(s, 0, "OBS", B, "cam", obs); Put(s, 1, "Mikro", S, "mic", Cmd("mic")); Put(s, 2, "Discord", V, "chat", discord);
-        Put(s, 3, "Twitch", V, "chat", Url("https://dashboard.twitch.tv/")); Put(s, 4, "YouTube Studio", R, "play", Url("https://studio.youtube.com/")); Put(s, 5, "Letztes Spiel", B, "game", Cmd("lastgame"));
+        Put(s, 0, "OBS", B, "cam", obs); Put(s, 1, Lang.T("Mikro"), S, "mic", Cmd("mic")); Put(s, 2, "Discord", V, "chat", discord);
+        Put(s, 3, "Twitch", V, "chat", Url("https://dashboard.twitch.tv/")); Put(s, 4, "YouTube Studio", R, "play", Url("https://studio.youtube.com/")); Put(s, 5, Lang.T("Letztes Spiel"), B, "game", Cmd("lastgame"));
         Wid(s, 6, "h", "clock"); Wid(s, 8, "v", "volume"); Wid(s, 9, "h", "perf");
         return J.New("rev", 1, "devices", new object[0], "customApps", new object[0], "extraGames", new object[0], "fallback", "alltag",
             "rules", new object[] { J.New("cond", "running", "value", "obs64", "layout", "stream"), J.New("cond", "game", "value", "", "layout", "gaming") },
-            "layouts", new object[] { J.New("id", "alltag", "name", "Alltag", "items", a.ToArray()), J.New("id", "gaming", "name", "Gaming", "items", g.ToArray()), J.New("id", "stream", "name", "Stream", "items", s.ToArray()) });
+            "layouts", new object[] { J.New("id", "alltag", "name", Lang.T("Alltag"), "items", a.ToArray()), J.New("id", "gaming", "name", "Gaming", "items", g.ToArray()), J.New("id", "stream", "name", "Stream", "items", s.ToArray()) });
     }
 }

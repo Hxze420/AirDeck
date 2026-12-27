@@ -22,7 +22,7 @@ static class Pictures
             if (b != null) using (var m = new MemoryStream(b)) using (var i = Image.FromStream(m)) if (i.Width > 512 || i.Height > 512 || i.RawFormat.Guid != System.Drawing.Imaging.ImageFormat.Png.Guid) b = null;
         }
         catch { b = null; }
-        if (b == null) throw new Bad("Das Bild lässt sich nicht lesen. Nimm ein PNG oder JPG.");
+        if (b == null) throw new Bad(Lang.T("Das Bild lässt sich nicht lesen. Nimm ein PNG oder JPG."));
         Directory.CreateDirectory(dir);
         string id = Guid.NewGuid().ToString("N");
         File.WriteAllBytes(At(id), b);

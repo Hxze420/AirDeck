@@ -8,7 +8,7 @@
 
 [**Download**](https://github.com/Hxze420/Handy-Desk/releases/latest/download/AirDeck-Setup.exe) · [Alle Versionen](https://github.com/Hxze420/Handy-Desk/releases) · [**Webseite**](https://airdeck.nilszh.de/de) · [Fehler melden oder Idee vorschlagen](https://github.com/Hxze420/Handy-Desk/issues/new)
 
-Macht dein Handy oder Tablet zum Tastenfeld für den Windows-PC, ähnlich wie ein Stream Deck: Programme, Spiele und Webseiten per Tipp starten. Kostenlos und ohne Konto.
+Macht dein Handy oder Tablet zum Tastenfeld für den Windows-PC, ähnlich wie ein Stream Deck: Programme, Spiele und Webseiten per Tipp starten. Kostenlos und ohne Konto. Auf Deutsch und Englisch.
 
 ![AirDeck im Querformat mit Tasten für Programme, PC-Leistung und Lautstärke](bilder/deck-quer.jpg)
 
@@ -37,6 +37,7 @@ Schließt du das Fenster, läuft AirDeck neben der Uhr weiter. Beenden kannst du
 - **Aussehen:** eigene Farben, Bilder und GIFs, für das ganze Deck oder einzelne Tasten. Hoch- und Querformat haben ihre eigene Anordnung.
 - **Sicherheitsfrage:** AirDeck fragt nach, bevor eine Taste ein Spiel oder einen Stream beendet.
 - **Bearbeiten:** am PC mit der Maus oder direkt am Handy.
+- **Sprache:** Deutsch oder Englisch. Umschalten mit **DE EN** oben im Fenster, am Handy unter **Bearbeiten** oder per Rechtsklick auf das Symbol neben der Uhr. Neue Installationen richten sich nach der Sprache von Windows.
 
 ![AirDeck am PC: links Layouts und Profile, rechts die Vorschau des Decks](bilder/pc.jpg)
 

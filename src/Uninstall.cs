@@ -12,11 +12,11 @@ static class Uninstall
         bool all = false;
         if (!silent)
         {
-            var r = MessageBox.Show("AirDeck wird entfernt.\n\nSollen auch deine Layouts, GIFs und gekoppelten Handys gelöscht werden?\n\nJa: alles löschen\nNein: Einstellungen behalten", "AirDeck entfernen", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+            var r = MessageBox.Show(Lang.T("AirDeck wird entfernt.\n\nSollen auch deine Layouts, GIFs und gekoppelten Handys gelöscht werden?\n\nJa: alles löschen\nNein: Einstellungen behalten"), Lang.T("AirDeck entfernen"), MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
             if (r == DialogResult.Cancel) return;
             all = r == DialogResult.Yes;
         }
-        if (!Paths.Quit()) { if (!silent) MessageBox.Show("AirDeck läuft noch. Beende es über das Symbol neben der Uhr und versuche es nochmal.", "AirDeck"); return; }
+        if (!Paths.Quit()) { if (!silent) MessageBox.Show(Lang.T("AirDeck läuft noch. Beende es über das Symbol neben der Uhr und versuche es nochmal."), "AirDeck"); return; }
         Paths.SetAutostart(false, "");
         foreach (var d in new[] { Paths.StartMenu, Paths.Desktop }) File.Delete(Path.Combine(d, Paths.Name + ".lnk"));
         Registry.CurrentUser.DeleteSubKey(Paths.UninstallKey, false);
@@ -30,7 +30,7 @@ static class Uninstall
             try { Directory.Delete(Path.Combine(Paths.Data, "profile")); } catch { }
             try { Directory.Delete(Paths.Data); } catch { }
         }
-        if (!silent) MessageBox.Show("AirDeck wurde entfernt.", "AirDeck");
+        if (!silent) MessageBox.Show(Lang.T("AirDeck wurde entfernt."), "AirDeck");
         // Die laufende EXE kann sich nicht selbst löschen. Der Ordner geht nur weg, wenn er leer ist.
         if (string.Equals(Path.GetDirectoryName(Paths.Exe), Paths.App, StringComparison.OrdinalIgnoreCase))
             Process.Start(new ProcessStartInfo("cmd.exe", "/c ping -n 3 127.0.0.1 >nul & del \"" + Paths.Exe + "\" & rd \"" + Paths.App + "\"") { CreateNoWindow = true, UseShellExecute = false, WorkingDirectory = Path.GetTempPath() });

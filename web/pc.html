@@ -7,6 +7,7 @@
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap">
 <link rel="icon" href="/icon.png">
 <script src="/qr.js"></script>
+<script src="/lang.js"></script>
 <style>
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#59616B transparent}
 html{scrollbar-gutter:stable;background:#0F1113}
@@ -122,11 +123,15 @@ input[type=range]{padding:0;border:0;background:none;accent-color:#F2C14E}
 .walls img{width:100%;height:100%;object-fit:cover;border-radius:10px}
 h3{margin:8px 0 0;font-size:17px;line-height:24px;font-weight:700}
 #msg{position:fixed;z-index:3;left:50%;bottom:24px;transform:translateX(-50%);padding:12px 20px;border-radius:14px;background:#F4F5F6;color:#17191C;font-weight:600;max-width:90vw}
+.tools{display:flex;gap:10px;align-items:center;flex:none}
+.lang{display:flex;align-items:center;gap:8px;min-height:50px}
+.lang span{opacity:.45}
+.lang .on{opacity:1;color:#F2C14E}
 </style>
 </head>
 <body>
 <div class="page">
-<header><div><h1>AirDeck</h1><p class="dim"><button id="pcName" title="Namen ändern" hidden><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></button><input id="pcEdit" maxlength="24" aria-label="Name des PCs" hidden><span id="status">Verbinde …</span></p></div><button class="btn qrbtn" id="openPair" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path fill="currentColor" d="M13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg>Handy koppeln</button></header>
+<header><div><h1>AirDeck</h1><p class="dim"><button id="pcName" title="Namen ändern" hidden><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></button><input id="pcEdit" maxlength="24" aria-label="Name des PCs" hidden><span id="status">Verbinde …</span></p></div><div class="tools"><button class="btn lang" id="langBtn"><span>DE</span><span>EN</span></button><button class="btn qrbtn" id="openPair" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path fill="currentColor" d="M13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg>Handy koppeln</button></div></header>
 <main>
   <section>
     <h2>Layouts</h2>
@@ -210,6 +215,7 @@ h3{margin:8px 0 0;font-size:17px;line-height:24px;font-weight:700}
 <p id="msg" role="status" hidden></p>
 <script>
 'use strict';
+translatePage();
 const $ = (id) => document.getElementById(id);
 let adm = null, lay = null, qrText = "", ids = [];
 function el(tag, props, ...kids) {
@@ -229,7 +235,7 @@ function say(t) { $('msg').textContent = t; $('msg').hidden = false; clearTimeou
 async function run(f, ok) { try { await f(); if (ok) say(ok); } catch (e) { say(e.message); } await refresh(true); }
 
 const pick = (value, opts, on, name) => { const s = el('select', { className: 'grow', ariaLabel: name, onchange: () => on(s.value) }, ...opts.map(([v, t]) => el('option', { value: v }, t))); s.value = value; return s; };
-const saveRules = () => run(() => api('admin/rules', { rules: adm.rules, fallback: adm.fallback, extraGames: adm.extraGames }), 'Gespeichert.');
+const saveRules = () => run(() => api('admin/rules', { rules: adm.rules, fallback: adm.fallback, extraGames: adm.extraGames }), T('Gespeichert.'));
 const saveLayouts = (ok) => run(() => api('layouts', lay), ok);
 
 // ---- GIFs ----
@@ -239,7 +245,7 @@ function thumb(id) {
   (pics[id] = pics[id] || fetch("/api/gifs/" + id, { headers: { "X-Deck": "local" } }).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b))).then((u) => { img.src = u; }, () => { delete pics[id]; img.style.visibility = "hidden"; });
   return img;
 }
-const deck = () => { const d = $("frame").contentWindow.deck; if (!d) throw new Error("Das Deck lädt noch. Versuch es gleich nochmal."); return d; };
+const deck = () => { const d = $("frame").contentWindow.deck; if (!d) throw new Error(T("Das Deck lädt noch. Versuch es gleich nochmal.")); return d; };
 let swap = null; // Platz, der gerade ein anderes GIF bekommt
 const sizes = [["1", "1×1"], ["h", "1×2"], ["q", "2×2"]], wish = {};
 let wallFor = null; // wartet auf ein neues Bild für den Hintergrund aller Knöpfe
@@ -247,8 +253,8 @@ async function upload(files) {
   let n = 0, last = "";
   await run(async () => {
     for (const f of files) {
-      if (f.size > 20 * 1024 * 1024) throw new Error(f.name + " ist größer als 20 MB.");
-      say(f.name + " wird hochgeladen …");
+      if (f.size > 20 * 1024 * 1024) throw new Error(f.name + T(" ist größer als 20 MB."));
+      say(f.name + T(" wird hochgeladen …"));
       deck(); // das Deck daneben verkleinert große Fotos vor dem Hochladen
       try { last = await $("frame").contentWindow.sendPic(f); } catch (e) { throw new Error(f.name + ": " + e.message); }
       n++;
@@ -256,40 +262,40 @@ async function upload(files) {
   });
   if (n === 1 && swap) return take(last);
   if (n && wallFor) { const f = wallFor; wallFor = null; return f(last); }
-  if (n === files.length && n) say(n === 1 ? "Hochgeladen. Leg es jetzt aufs Deck." : n + " Dateien hochgeladen.");
+  if (n === files.length && n) say(n === 1 ? T("Hochgeladen. Leg es jetzt aufs Deck.") : n + T(" Dateien hochgeladen."));
 }
-const take = (id) => { const s = swap; swap = null; return run(() => deck().change(s.layout, s.id, { media: id }), "GIF übernommen."); };
+const take = (id) => { const s = swap; swap = null; return run(() => deck().change(s.layout, s.id, { media: id }), T("GIF übernommen.")); };
 function drawGifs(names) {
   const on = lay.layouts.flatMap((l) => l.items.filter((i) => i.widget === "gif").map((i) => [l, i]));
   if (swap && !on.some(([l, i]) => l.id === swap.layout && i.id === swap.id)) swap = null;
-  $("placed").replaceChildren(...(on.length ? [el("h3", {}, "Auf dem Deck")] : []), ...on.map(([l, i]) => {
+  $("placed").replaceChildren(...(on.length ? [el("h3", {}, T("Auf dem Deck"))] : []), ...on.map(([l, i]) => {
     const change = (what, ok) => run(() => deck().change(l.id, i.id, what), ok);
-    return el("div", { className: "item" }, i.media ? thumb(i.media) : null, el("span", { className: "grow" }, names.find((n) => n[0] === l.id)[1] + (i.media ? "" : ": noch kein GIF")),
+    return el("div", { className: "item" }, i.media ? thumb(i.media) : null, el("span", { className: "grow" }, names.find((n) => n[0] === l.id)[1] + (i.media ? "" : T(": noch kein GIF"))),
       el("button", { className: "btn" + (i.media ? "" : " pri"), ariaPressed: String(!!swap && swap.id === i.id), onclick: () => {
         if (swap && swap.id === i.id) { swap = null; return draw(); }
         swap = { layout: l.id, id: i.id };
         if (!ids.length) return $("file").click();
-        draw(); say("Wähle unten ein GIF oder lade ein neues hoch.");
-      } }, swap && swap.id === i.id ? "Abbrechen" : i.media ? "GIF tauschen" : "GIF wählen"),
-      pick(i.span === "v" ? "h" : i.span, sizes, (v) => change({ resize: v }, "Größe geändert."), "Größe"),
-      pick(i.show === "all" ? "all" : "fill", [["fill", "Füllen"], ["all", "Ganz zeigen"]], (v) => change({ show: v }, "Gespeichert."), "Darstellung"),
-      el("button", { className: "btn", onclick: () => change({ remove: true }, "Vom Deck genommen. Verdeckte Tasten sind zurück.") }, "Vom Deck nehmen"));
+        draw(); say(T("Wähle unten ein GIF oder lade ein neues hoch."));
+      } }, swap && swap.id === i.id ? T("Abbrechen") : i.media ? T("GIF tauschen") : T("GIF wählen")),
+      pick(i.span === "v" ? "h" : i.span, sizes, (v) => change({ resize: v }, T("Größe geändert.")), T("Größe")),
+      pick(i.show === "all" ? "all" : "fill", [["fill", T("Füllen")], ["all", T("Ganz zeigen")]], (v) => change({ show: v }, T("Gespeichert.")), T("Darstellung")),
+      el("button", { className: "btn", onclick: () => change({ remove: true }, T("Vom Deck genommen. Verdeckte Tasten sind zurück.")) }, T("Vom Deck nehmen")));
   }));
   $("libTitle").hidden = !ids.length;
   $("lib").replaceChildren(...ids.map((id) => {
     const w = wish[id] = wish[id] || { size: "h" };
     if (!names.some((n) => n[0] === w.layout)) w.layout = names[0][0];
-    if (swap) return el("div", {}, thumb(id), el("button", { className: "btn pri", onclick: () => take(id) }, "Dieses nehmen"));
+    if (swap) return el("div", {}, thumb(id), el("button", { className: "btn pri", onclick: () => take(id) }, T("Dieses nehmen")));
     return el("div", {}, thumb(id),
-      el("div", { className: "pairs" }, pick(w.layout, names, (v) => { w.layout = v; }, "Layout"), pick(w.size, sizes, (v) => { w.size = v; }, "Größe")),
-      el("button", { className: "btn pri", onclick: () => run(() => deck().put(w.layout, id, w.size), "Liegt auf dem Deck. Verschieben kannst du es dort über „Bearbeiten“.") }, "Aufs Deck legen"),
-      el("button", { className: "btn", onclick: () => run(() => api("gifs/delete", { id }), "GIF gelöscht.") }, "Löschen"));
+      el("div", { className: "pairs" }, pick(w.layout, names, (v) => { w.layout = v; }, "Layout"), pick(w.size, sizes, (v) => { w.size = v; }, T("Größe"))),
+      el("button", { className: "btn pri", onclick: () => run(() => deck().put(w.layout, id, w.size), T("Liegt auf dem Deck. Verschieben kannst du es dort über „Bearbeiten“.")) }, T("Aufs Deck legen")),
+      el("button", { className: "btn", onclick: () => run(() => api("gifs/delete", { id }), T("GIF gelöscht.")) }, T("Löschen")));
   }));
 }
 
 // ---- Discord ----
 function drawDiscord(d) {
-  const text = { off: "Noch nicht eingerichtet", closed: "Discord ist nicht geöffnet. Sobald du es startest, verbindet sich AirDeck.", wait: "Verbindet sich mit Discord …", ask: d.note, login: d.note, error: d.note, on: "Verbunden" + (d.user ? " als " + d.user : "") + (d.share ? "." : ". Streamen erlaubt Discord gerade nicht.") };
+  const text = { off: T("Noch nicht eingerichtet"), closed: T("Discord ist nicht geöffnet. Sobald du es startest, verbindet sich AirDeck."), wait: T("Verbindet sich mit Discord …"), ask: d.note, login: d.note, error: d.note, on: T("Verbunden") + (d.user ? T(" als ") + d.user : "") + (d.share ? "." : T(". Streamen erlaubt Discord gerade nicht.")) };
   $("dcState").textContent = text[d.status] || d.note;
   $("dcDot").className = "dot" + (d.status === "on" ? " on" : d.status === "error" || d.status === "login" ? " bad" : "");
   $("dcSetup").hidden = d.known && !["login", "error"].includes(d.status);
@@ -299,20 +305,20 @@ function drawDiscord(d) {
 $("dcForm").onsubmit = (e) => { e.preventDefault(); const f = e.target; run(async () => { await api("admin/discord", { id: f.elements.id.value, secret: f.elements.secret.value }); f.reset(); }); };
 $("dcPortal").onclick = () => run(() => api("admin/discord", { portal: true }));
 $("dcGo").onclick = () => run(() => api("admin/discord", { connect: true }));
-$("dcOff").onclick = () => run(() => api("admin/discord", { off: true }), "Discord ist getrennt.");
+$("dcOff").onclick = () => run(() => api("admin/discord", { off: true }), T("Discord ist getrennt."));
 
 // ---- Gekoppelte Geräte ----
 function drawDevices(names) {
   const none = !adm.devices.length;
-  $("devHint").textContent = (adm.auto ? "Bei „Auto“ wechselt das Layout nach deinen Regeln." : "Auto ist aus. Bei „Frei wählbar“ wechselst du am Gerät selbst.") + " Oder du legst fest, was ein Gerät zeigen soll.";
+  $("devHint").textContent = (adm.auto ? T("Bei „Auto“ wechselt das Layout nach deinen Regeln.") : T("Auto ist aus. Bei „Frei wählbar“ wechselst du am Gerät selbst.")) + T(" Oder du legst fest, was ein Gerät zeigen soll.");
   $("devTitle").hidden = $("devHint").hidden = none;
   $("devices").replaceChildren(...adm.devices.map((d) => {
     const put = (x, ok) => run(() => api("admin/device", { id: d.id, name: d.name, layout: d.layout, ...x }), ok);
-    const n = el("input", { className: "grow", value: d.name, maxLength: 24, ariaLabel: "Name des Geräts", onchange: () => put({ name: n.value }, "Umbenannt.") });
+    const n = el("input", { className: "grow", value: d.name, maxLength: 24, ariaLabel: T("Name des Geräts"), onchange: () => put({ name: n.value }, T("Umbenannt.")) });
     n.onkeydown = (e) => { if (e.key === "Enter") n.blur(); };
-    return el("div", { className: "item dev" }, n, pick(d.layout, [["", adm.auto ? "Auto" : "Frei wählbar"], ...names.map(([id, t]) => [id, "Immer " + t])], (v) => put({ layout: v }, "Gespeichert."), "Layout für " + d.name),
-      el("button", { className: "btn", onclick: () => run(() => api("admin/remove", { id: d.id }), "Gerät entfernt.") }, "Entfernen"),
-      el("span", { className: "dim since" + (d.on ? " on" : "") }, (d.on ? "Gerade verbunden, " : "") + "gekoppelt am " + d.since));
+    return el("div", { className: "item dev" }, n, pick(d.layout, [["", adm.auto ? "Auto" : T("Frei wählbar")], ...names.map(([id, t]) => [id, T("Immer ") + t])], (v) => put({ layout: v }, T("Gespeichert.")), T("Layout für ") + d.name),
+      el("button", { className: "btn", onclick: () => run(() => api("admin/remove", { id: d.id }), T("Gerät entfernt.")) }, T("Entfernen")),
+      el("span", { className: "dim since" + (d.on ? " on" : "") }, (d.on ? T("Gerade verbunden, ") : "") + T("gekoppelt am ") + d.since));
   }));
 }
 
@@ -341,7 +347,7 @@ function badge(p) {
 // Verkleinert das Bild auf ein Quadrat. Logos mit durchsichtigem Rand bleiben ganz, Fotos füllen das Feld.
 async function square(file) {
   const u = URL.createObjectURL(file), img = new Image();
-  try { img.src = u; await img.decode(); } catch { throw new Error("Das Bild lässt sich nicht lesen. Nimm ein PNG oder JPG."); } finally { setTimeout(() => URL.revokeObjectURL(u), 5000); }
+  try { img.src = u; await img.decode(); } catch { throw new Error(T("Das Bild lässt sich nicht lesen. Nimm ein PNG oder JPG.")); } finally { setTimeout(() => URL.revokeObjectURL(u), 5000); }
   const N = 192, w = img.naturalWidth || N, h = img.naturalHeight || N, c = el("canvas", { width: N, height: N }), g = c.getContext("2d");
   g.imageSmoothingQuality = "high";
   const put = (k) => { g.clearRect(0, 0, N, N); g.drawImage(img, (N - w * k) / 2, (N - h * k) / 2, w * k, h * k); };
@@ -356,7 +362,7 @@ let iconFor = null;
 const iconFile = el("input", { type: "file", accept: "image/*", hidden: true, onchange: () => {
   const f = iconFile.files[0], [l, p] = iconFor || [];
   iconFile.value = "";
-  if (f && p) run(async () => { await api("admin/profile", { how: "icon", layout: l.id, id: p.id, data: await square(f) }); }, "Icon gespeichert.");
+  if (f && p) run(async () => { await api("admin/profile", { how: "icon", layout: l.id, id: p.id, data: await square(f) }); }, T("Icon gespeichert."));
 } });
 document.body.append(iconFile);
 const chooseIcon = (l, p) => { iconFor = [l, p]; iconFile.click(); };
@@ -365,17 +371,17 @@ const profile = (how, l, id, more, ok) => run(async () => { const r = await api(
 function drawProfiles(l) {
   const all = l.profiles, full = all.length >= 10;
   return el("div", { className: "profs" }, ...all.map((p, i) => {
-    const on = p.id === l.profile, n = el("input", { className: "grow", value: p.name, maxLength: 20, ariaLabel: "Name des Profils", onchange: () => { if (!n.value.trim()) { n.value = p.name; return say("Ein Profil braucht einen Namen."); } profile("name", l, p.id, { name: n.value }, "Umbenannt."); } });
+    const on = p.id === l.profile, n = el("input", { className: "grow", value: p.name, maxLength: 20, ariaLabel: T("Name des Profils"), onchange: () => { if (!n.value.trim()) { n.value = p.name; return say(T("Ein Profil braucht einen Namen.")); } profile("name", l, p.id, { name: n.value }, T("Umbenannt.")); } });
     n.onkeydown = (e) => { if (e.key === "Enter") n.blur(); };
-    return el("div", { className: "prof" + (on ? " on" : ""), "data-prof": p.id }, el("span", { className: "face" }, el("button", { className: "pic", title: p.icon ? "Icon ändern" : "Icon wählen", ariaLabel: "Icon für " + p.name + " wählen", onclick: () => chooseIcon(l, p) }, p.icon ? badge(p) : mini(p)),
-        p.icon ? el("button", { className: "off", title: "Icon entfernen", ariaLabel: "Icon von " + p.name + " entfernen", onclick: () => profile("icon", l, p.id, { data: "" }, "Icon entfernt.") }, "×") : null), n,
-      el("button", { className: "btn", ariaLabel: "Icon für " + p.name, onclick: () => chooseIcon(l, p) }, "Icon"),
-      el("button", { className: "btn use", ariaPressed: String(on), ariaLabel: p.name + (on ? " ist aktiv" : " benutzen"), onclick: () => { if (!on) profile("use", l, p.id, {}, l.name + " zeigt jetzt " + p.name + "."); } }, on ? "✓ Aktiv" : "Benutzen"),
-      all.length > 1 ? el("button", { className: "btn", ariaLabel: p.name + " nach oben", title: "Nach oben", disabled: !i, onclick: () => profile("move", l, p.id, { by: -1 }) }, "↑") : null,
-      all.length > 1 ? el("button", { className: "btn", ariaLabel: p.name + " nach unten", title: "Nach unten", disabled: i === all.length - 1, onclick: () => profile("move", l, p.id, { by: 1 }) }, "↓") : null,
-      el("button", { className: "btn", disabled: full, ariaLabel: p.name + " kopieren", onclick: () => profile("copy", l, p.id, {}, "Kopiert. Gib dem Profil einen Namen.") }, "Kopieren"),
-      all.length > 1 ? el("button", { className: "btn", ariaLabel: p.name + " löschen", onclick: () => { if (confirm("Profil „" + p.name + "“ mit allen Tasten löschen?")) profile("delete", l, p.id, {}, "Gelöscht."); } }, "Löschen") : null);
-  }), el("div", { className: "bar" }, el("button", { className: "btn", disabled: full, onclick: () => profile("add", l, "", {}, "Leeres Profil angelegt. Gib ihm einen Namen und füll es rechts im Deck.") }, "+ Leeres Profil")));
+    return el("div", { className: "prof" + (on ? " on" : ""), "data-prof": p.id }, el("span", { className: "face" }, el("button", { className: "pic", title: p.icon ? T("Icon ändern") : T("Icon wählen"), ariaLabel: T("Icon für ") + p.name + T(" wählen"), onclick: () => chooseIcon(l, p) }, p.icon ? badge(p) : mini(p)),
+        p.icon ? el("button", { className: "off", title: T("Icon entfernen"), ariaLabel: T("Icon von ") + p.name + T(" entfernen"), onclick: () => profile("icon", l, p.id, { data: "" }, T("Icon entfernt.")) }, "×") : null), n,
+      el("button", { className: "btn", ariaLabel: T("Icon für ") + p.name, onclick: () => chooseIcon(l, p) }, "Icon"),
+      el("button", { className: "btn use", ariaPressed: String(on), ariaLabel: p.name + (on ? T(" ist aktiv") : T(" benutzen")), onclick: () => { if (!on) profile("use", l, p.id, {}, l.name + T(" zeigt jetzt ") + p.name + "."); } }, on ? T("✓ Aktiv") : T("Benutzen")),
+      all.length > 1 ? el("button", { className: "btn", ariaLabel: p.name + T(" nach oben"), title: T("Nach oben"), disabled: !i, onclick: () => profile("move", l, p.id, { by: -1 }) }, "↑") : null,
+      all.length > 1 ? el("button", { className: "btn", ariaLabel: p.name + T(" nach unten"), title: T("Nach unten"), disabled: i === all.length - 1, onclick: () => profile("move", l, p.id, { by: 1 }) }, "↓") : null,
+      el("button", { className: "btn", disabled: full, ariaLabel: p.name + T(" kopieren"), onclick: () => profile("copy", l, p.id, {}, T("Kopiert. Gib dem Profil einen Namen.")) }, T("Kopieren")),
+      all.length > 1 ? el("button", { className: "btn", ariaLabel: p.name + T(" löschen"), onclick: () => { if (confirm(T("Profil „") + p.name + T("“ mit allen Tasten löschen?"))) profile("delete", l, p.id, {}, T("Gelöscht.")); } }, T("Löschen")) : null);
+  }), el("div", { className: "bar" }, el("button", { className: "btn", disabled: full, onclick: () => profile("add", l, "", {}, T("Leeres Profil angelegt. Gib ihm einen Namen und füll es rechts im Deck.")) }, T("+ Leeres Profil"))));
 }
 
 // ---- Layouts ----
@@ -397,15 +403,15 @@ function drawLayouts() {
   const all = lay.layouts, full = all.length >= MOST;
   $("addLayout").disabled = full; $("layFull").hidden = !full;
   $("layouts").replaceChildren(...all.map((l, i) => {
-    const n = el("input", { className: "grow", value: l.name, maxLength: 14, ariaLabel: "Name des Layouts", onchange: () => { if (!n.value.trim()) { n.value = l.name; return say("Ein Layout braucht einen Namen."); } l.name = n.value.trim(); saveLayouts("Umbenannt."); } });
+    const n = el("input", { className: "grow", value: l.name, maxLength: 14, ariaLabel: T("Name des Layouts"), onchange: () => { if (!n.value.trim()) { n.value = l.name; return say(T("Ein Layout braucht einen Namen.")); } l.name = n.value.trim(); saveLayouts(T("Umbenannt.")); } });
     n.onkeydown = (e) => { if (e.key === "Enter") n.blur(); };
-    const step = (d) => { const ids = all.map((x) => x.id); ids.splice(i + d, 0, ids.splice(i, 1)[0]); order(ids, "Reihenfolge geändert."); };
-    const grab = el("button", { className: "grab", title: "Ziehen: Reihenfolge ändern", ariaLabel: l.name + " verschieben", onpointerdown: (e) => sortRow(e, row) }, "⠿");
+    const step = (d) => { const ids = all.map((x) => x.id); ids.splice(i + d, 0, ids.splice(i, 1)[0]); order(ids, T("Reihenfolge geändert.")); };
+    const grab = el("button", { className: "grab", title: T("Ziehen: Reihenfolge ändern"), ariaLabel: l.name + T(" verschieben"), onpointerdown: (e) => sortRow(e, row) }, "⠿");
     const row = el("div", { className: "item", "data-id": l.id }, grab, n,
-      el("button", { className: "btn", ariaLabel: l.name + " nach oben", title: "Nach oben", disabled: !i, onclick: () => step(-1) }, "↑"),
-      el("button", { className: "btn", ariaLabel: l.name + " nach unten", title: "Nach unten", disabled: i === all.length - 1, onclick: () => step(1) }, "↓"),
-      el("button", { className: "btn", disabled: full, onclick: () => addLayout({ ...JSON.parse(JSON.stringify(l)), id: "l" + Date.now(), from: l.id, name: l.name.slice(0, 12) + " 2", after: i }, "Kopiert.") }, "Kopieren"),
-      el("button", { className: "btn", disabled: all.length < 2, onclick: () => { if (confirm("Layout „" + l.name + "“ mit allen Profilen und Tasten löschen?")) { all.splice(i, 1); saveLayouts("Gelöscht."); } } }, "Löschen"), drawProfiles(l));
+      el("button", { className: "btn", ariaLabel: l.name + T(" nach oben"), title: T("Nach oben"), disabled: !i, onclick: () => step(-1) }, "↑"),
+      el("button", { className: "btn", ariaLabel: l.name + T(" nach unten"), title: T("Nach unten"), disabled: i === all.length - 1, onclick: () => step(1) }, "↓"),
+      el("button", { className: "btn", disabled: full, onclick: () => addLayout({ ...JSON.parse(JSON.stringify(l)), id: "l" + Date.now(), from: l.id, name: l.name.slice(0, 12) + " 2", after: i }, T("Kopiert.")) }, T("Kopieren")),
+      el("button", { className: "btn", disabled: all.length < 2, onclick: () => { if (confirm(T("Layout „") + l.name + T("“ mit allen Profilen und Tasten löschen?"))) { all.splice(i, 1); saveLayouts(T("Gelöscht.")); } } }, T("Löschen")), drawProfiles(l));
     return row;
   }));
 }
@@ -426,7 +432,7 @@ function sortRow(d, row) {
     sorting = false; row.classList.remove("lift");
     const ids = [...box.children].map((r) => r.dataset.id);
     if (u.type === "pointercancel") return draw();
-    if (ids.join() !== before.join()) order(ids, "Reihenfolge geändert.");
+    if (ids.join() !== before.join()) order(ids, T("Reihenfolge geändert."));
   };
   addEventListener("pointermove", move); addEventListener("pointerup", end); addEventListener("pointercancel", end);
 }
@@ -438,22 +444,22 @@ function drawGrid(names) {
   const dots = (a, b) => el("span", { className: "dots", style: `grid-template-columns:repeat(${a},7px)` }, ...Array.from({ length: a * b }, () => el("i", {})));
   $("grid").replaceChildren(
     el("div", { className: "item" }, el("span", { className: "grow" }, "Layout"), pick(lookId, names, (v) => { lookId = v; showLook(); draw(); }, "Layout")),
-    el("div", { className: "sizes", role: "group", ariaLabel: "Anzahl der Knöpfe" }, ...SIZES.map(([a, b]) => el("button", { ariaPressed: String(a === c && b === r), title: a + " × " + b, onclick: () => run(() => deck().resize(lookId, a, b), a * b + " Knöpfe.") }, dots(a, b), a * b + " Knöpfe"))),
-    el("div", { className: "item" }, el("span", { className: "grow" }, "Aussehen"), pick(full ? "full" : "dark", [["dark", "Dunkel mit farbigem Symbol"], ["full", "Ganz farbig"]], (v) => { const look = { ...l.look, full: v === "full" }; showLook(look); saveLook(look); }, "Aussehen")));
+    el("div", { className: "sizes", role: "group", ariaLabel: T("Anzahl der Knöpfe") }, ...SIZES.map(([a, b]) => el("button", { ariaPressed: String(a === c && b === r), title: a + " × " + b, onclick: () => run(() => deck().resize(lookId, a, b), a * b + T(" Knöpfe.")) }, dots(a, b), a * b + T(" Knöpfe")))),
+    el("div", { className: "item" }, el("span", { className: "grow" }, T("Aussehen")), pick(full ? "full" : "dark", [["dark", T("Dunkel mit farbigem Symbol")], ["full", T("Ganz farbig")]], (v) => { const look = { ...l.look, full: v === "full" }; showLook(look); saveLook(look); }, T("Aussehen"))));
 }
 
 // ---- Farben ----
 let lookId = "";
 let draft = null; // gewählte Art, zu der noch ein Bild fehlt
 const NONE = () => ({ mode: "none", a: "#d11a2a", b: "#000000", dir: "br" });
-const THEMES = [["Rot und Schwarz", "#d11a2a", "#000000"], ["Lila und Blau", "#7b2ff7", "#0b3d91"], ["Orange und Pink", "#ff8a00", "#c2185b"], ["Grün und Schwarz", "#12a150", "#000000"], ["Blau und Schwarz", "#1668dc", "#000000"]];
+const THEMES = [[T("Rot und Schwarz"), "#d11a2a", "#000000"], [T("Lila und Blau"), "#7b2ff7", "#0b3d91"], [T("Orange und Pink"), "#ff8a00", "#c2185b"], [T("Grün und Schwarz"), "#12a150", "#000000"], [T("Blau und Schwarz"), "#1668dc", "#000000"]];
 const showLook = (look) => { const d = $("frame").contentWindow.deck; if (d) d.preview(lookId, look); };
 // Immer auf dem neuesten Stand speichern, falls am Handy gerade etwas geändert wurde.
 const saveLook = (look, all) => run(async () => {
   const now = await api("layouts");
   now.layouts.forEach((l) => { if (all || l.id === lookId) l.look = look; });
   await api("layouts", now);
-}, all ? "Gilt jetzt für alle Layouts." : "Gespeichert.");
+}, all ? T("Gilt jetzt für alle Layouts.") : T("Gespeichert."));
 function drawLook(names) {
   const focus = document.activeElement && document.activeElement.dataset.k;
   if (!names.some((n) => n[0] === lookId)) lookId = names[0][0];
@@ -464,41 +470,41 @@ function drawLook(names) {
     const p = look[key], set = (k, v) => { p[k] = v; return save(); };
     const color = (k, t) => el("label", { className: "col" }, t, el("input", { type: "color", value: p[k], "data-k": key + k, oninput: (e) => { p[k] = e.target.value; showLook(look); }, onchange: (e) => set(k, e.target.value) }));
     return el("div", { className: "item" }, el("span", { className: "grow" }, title),
-      pick(p.mode, [["none", "Standard"], ["solid", "Eine Farbe"], ["grad", "Farbverlauf"]], (v) => set("mode", v), title),
-      !["solid", "grad"].includes(p.mode) ? null : color("a", p.mode === "grad" ? "Von" : "Farbe"),
-      p.mode === "grad" ? color("b", "Nach") : null,
-      p.mode === "grad" ? pick(p.dir, [["br", "Oben links nach unten rechts"], ["bl", "Oben rechts nach unten links"], ["b", "Oben nach unten"], ["r", "Links nach rechts"]], (v) => set("dir", v), "Richtung") : null,
-      p.mode === "grad" ? el("button", { className: "btn", onclick: () => { [p.a, p.b] = [p.b, p.a]; save(); } }, "Farben tauschen") : null);
+      pick(p.mode, [["none", T("Standard")], ["solid", T("Eine Farbe")], ["grad", T("Farbverlauf")]], (v) => set("mode", v), title),
+      !["solid", "grad"].includes(p.mode) ? null : color("a", p.mode === "grad" ? T("Von") : T("Farbe")),
+      p.mode === "grad" ? color("b", T("Nach")) : null,
+      p.mode === "grad" ? pick(p.dir, [["br", T("Oben links nach unten rechts")], ["bl", T("Oben rechts nach unten links")], ["b", T("Oben nach unten")], ["r", T("Links nach rechts")]], (v) => set("dir", v), T("Richtung")) : null,
+      p.mode === "grad" ? el("button", { className: "btn", onclick: () => { [p.a, p.b] = [p.b, p.a]; save(); } }, T("Farben tauschen")) : null);
   };
   const pct = el("span", {}, look.clear + " %");
   if (draft && draft.id !== lookId) draft = null;
   const keysArea = () => {
-    const p = look.keys, mode = draft ? draft.mode : p.mode, box = area("keys", "Hintergrund der Knöpfe");
-    const sel = pick(mode, [["none", "Standard"], ["solid", "Eine Farbe"], ["grad", "Farbverlauf"], ["wall", "Ein großes Bild/GIF über alle Knöpfe"], ["media", "Dasselbe Bild/GIF in jedem Knopf"]], (v) => {
+    const p = look.keys, mode = draft ? draft.mode : p.mode, box = area("keys", T("Hintergrund der Knöpfe"));
+    const sel = pick(mode, [["none", T("Standard")], ["solid", T("Eine Farbe")], ["grad", T("Farbverlauf")], ["wall", T("Ein großes Bild/GIF über alle Knöpfe")], ["media", T("Dasselbe Bild/GIF in jedem Knopf")]], (v) => {
       draft = null;
       if ((v === "wall" || v === "media") && !p.media) { draft = { id: lookId, mode: v }; return draw(); }
       p.mode = v; save();
-    }, "Hintergrund der Knöpfe");
+    }, T("Hintergrund der Knöpfe"));
     sel.style.flexBasis = "250px";
     box.querySelector("select").replaceWith(sel);
     if (mode === "wall" || mode === "media") {
       const use = (id) => { p.mode = mode; p.media = id; draft = null; return save(); }, dark = el("span", {}, p.dim + " %");
-      box.append(el("div", { className: "walls" }, ...ids.map((id) => el("button", { ariaPressed: String(id === p.media && !draft), ariaLabel: "Dieses Bild nehmen", onclick: () => use(id) }, thumb(id)))),
-        el("button", { className: "btn" + (ids.length ? "" : " pri"), onclick: () => { swap = null; wallFor = use; $("file").click(); } }, "Neues hochladen"),
-        pick(p.fit, [["cover", "Füllen, Rand wird abgeschnitten"], ["fill", "Strecken, wird verzerrt"]], (v) => { p.fit = v; if (!draft) save(); }, "Darstellung"),
-        el("label", { className: "col grow" }, "Abdunkeln", el("input", { type: "range", className: "grow", min: 0, max: 70, step: 5, value: p.dim, "data-k": "dim", oninput: (e) => { p.dim = +e.target.value; dark.textContent = p.dim + " %"; if (!draft) showLook(look); }, onchange: () => { if (!draft) save(); } }), dark));
+      box.append(el("div", { className: "walls" }, ...ids.map((id) => el("button", { ariaPressed: String(id === p.media && !draft), ariaLabel: T("Dieses Bild nehmen"), onclick: () => use(id) }, thumb(id)))),
+        el("button", { className: "btn" + (ids.length ? "" : " pri"), onclick: () => { swap = null; wallFor = use; $("file").click(); } }, T("Neues hochladen")),
+        pick(p.fit, [["cover", T("Füllen, Rand wird abgeschnitten")], ["fill", T("Strecken, wird verzerrt")]], (v) => { p.fit = v; if (!draft) save(); }, T("Darstellung")),
+        el("label", { className: "col grow" }, T("Abdunkeln"), el("input", { type: "range", className: "grow", min: 0, max: 70, step: 5, value: p.dim, "data-k": "dim", oninput: (e) => { p.dim = +e.target.value; dark.textContent = p.dim + " %"; if (!draft) showLook(look); }, onchange: () => { if (!draft) save(); } }), dark));
     }
     const n = lay.layouts.find((l) => l.id === lookId).items.filter((x) => x.bg).length;
-    if (n) box.append(el("span", { className: "grow dim", style: "flex-basis:220px" }, n === 1 ? "1 Knopf hat einen eigenen Hintergrund." : n + " Knöpfe haben einen eigenen Hintergrund."), el("button", { className: "btn", onclick: () => run(async () => { const now = await api("layouts"); now.layouts.forEach((l) => { if (l.id === lookId) l.items.forEach((x) => { delete x.bg; }); }); await api("layouts", now); }, "Alle Knöpfe nehmen jetzt den gemeinsamen Hintergrund.") }, "Eigene entfernen"));
+    if (n) box.append(el("span", { className: "grow dim", style: "flex-basis:220px" }, n === 1 ? T("1 Knopf hat einen eigenen Hintergrund.") : n + T(" Knöpfe haben einen eigenen Hintergrund.")), el("button", { className: "btn", onclick: () => run(async () => { const now = await api("layouts"); now.layouts.forEach((l) => { if (l.id === lookId) l.items.forEach((x) => { delete x.bg; }); }); await api("layouts", now); }, T("Alle Knöpfe nehmen jetzt den gemeinsamen Hintergrund.")) }, T("Eigene entfernen")));
     return box;
   };
   $("look").replaceChildren(
     el("div", { className: "item" }, el("span", { className: "grow" }, "Layout"), pick(lookId, names, (v) => { lookId = v; showLook(); draw(); }, "Layout")),
     el("div", { className: "bar" }, ...THEMES.map(([t, a, b]) => el("button", { className: "btn theme", style: `background:linear-gradient(to bottom right,${a},${b})`, onclick: () => { look.back = { mode: "grad", a, b, dir: "br" }; save(); } }, t))),
-    area("back", "Hintergrund"), area("gap", "Zwischen den Knöpfen"), keysArea(),
-    el("label", { className: "item" }, el("span", { className: "grow" }, "Knöpfe durchsichtig"), el("input", { type: "range", className: "grow", min: 0, max: 70, step: 5, value: look.clear, "data-k": "clear", oninput: (e) => { look.clear = +e.target.value; pct.textContent = look.clear + " %"; showLook(look); }, onchange: save }), pct),
-    el("div", { className: "bar" }, el("button", { className: "btn", onclick: () => saveLook(look, true) }, "Für alle Layouts übernehmen"), el("button", { className: "btn", onclick: () => { const n = { back: NONE(), gap: NONE(), keys: NONE(), clear: 0, full: look.full }; draft = null; showLook(n); saveLook(n); } }, "Zurücksetzen")));
-  $("look").querySelectorAll("[aria-label=Richtung]").forEach((s) => s.classList.add("dir"));
+    area("back", T("Hintergrund")), area("gap", T("Zwischen den Knöpfen")), keysArea(),
+    el("label", { className: "item" }, el("span", { className: "grow" }, T("Knöpfe durchsichtig")), el("input", { type: "range", className: "grow", min: 0, max: 70, step: 5, value: look.clear, "data-k": "clear", oninput: (e) => { look.clear = +e.target.value; pct.textContent = look.clear + " %"; showLook(look); }, onchange: save }), pct),
+    el("div", { className: "bar" }, el("button", { className: "btn", onclick: () => saveLook(look, true) }, T("Für alle Layouts übernehmen")), el("button", { className: "btn", onclick: () => { const n = { back: NONE(), gap: NONE(), keys: NONE(), clear: 0, full: look.full }; draft = null; showLook(n); saveLook(n); } }, T("Zurücksetzen"))));
+  $("look").querySelectorAll("[aria-label=" + T("Richtung") + "]").forEach((s) => s.classList.add("dir"));
   const f = focus && $("look").querySelector(`[data-k="${focus}"]`);
   if (f) f.focus();
 }
@@ -507,7 +513,7 @@ function drawLook(names) {
 function draw() {
   $("barSwitch").checked = adm.bar;
   $("autoSwitch").checked = adm.auto; $("ruleBox").disabled = !adm.auto;
-  $("autoHint").textContent = adm.auto ? "Die oberste Regel, die zutrifft, gewinnt. Handys im Modus Auto wechseln sofort mit." : "Auto ist aus. Du wechselst das Layout am Handy selbst, per Tipp oder Wischen. Deine Regeln bleiben gespeichert.";
+  $("autoHint").textContent = adm.auto ? T("Die oberste Regel, die zutrifft, gewinnt. Handys im Modus Auto wechseln sofort mit.") : T("Auto ist aus. Du wechselst das Layout am Handy selbst, per Tipp oder Wischen. Deine Regeln bleiben gespeichert.");
   const names = lay.layouts.map((l) => [l.id, l.name]);
   // Wo man das aktive Profil bearbeitet, steht sein Name dabei.
   const full = lay.layouts.map((l) => [l.id, l.name + (l.profiles.length > 1 ? " · " + l.profiles.find((p) => p.id === l.profile).name : "")]);
@@ -516,16 +522,16 @@ function draw() {
   drawGrid(full);
   drawDevices(names);
   $('rules').replaceChildren(...adm.rules.map((r, i) => {
-    const val = el('input', { className: 'grow', value: r.value, placeholder: 'Programm, z. B. obs64', ariaLabel: 'Programm', onchange: () => { r.value = val.value; saveRules(); } });
+    const val = el('input', { className: 'grow', value: r.value, placeholder: T('Programm, z. B. obs64'), ariaLabel: T('Programm'), onchange: () => { r.value = val.value; saveRules(); } });
     val.setAttribute('list', 'procs'); val.hidden = r.cond === 'game';
-    return el('div', { className: 'item', 'data-rule': i }, el('span', {}, 'Wenn'),
-      pick(r.cond, [['game', 'ein Spiel läuft'], ['running', 'Programm läuft'], ['front', 'Programm vorne ist']], (v) => { r.cond = v; saveRules(); }, 'Bedingung'), val, el('span', {}, 'dann'),
+    return el('div', { className: 'item', 'data-rule': i }, el('span', {}, T('Wenn')),
+      pick(r.cond, [['game', T('ein Spiel läuft')], ['running', T('Programm läuft')], ['front', T('Programm vorne ist')]], (v) => { r.cond = v; saveRules(); }, T('Bedingung')), val, el('span', {}, T('dann')),
       pick(r.layout, names, (v) => { r.layout = v; saveRules(); }, 'Layout'),
-      el('button', { className: 'btn', ariaLabel: 'Regel nach oben', disabled: !i, onclick: () => { adm.rules.splice(i - 1, 0, adm.rules.splice(i, 1)[0]); saveRules(); } }, '↑'),
-      el('button', { className: 'btn', onclick: () => { adm.rules.splice(i, 1); saveRules(); } }, 'Löschen'));
-  }), el('div', { className: 'item' }, el('span', { className: 'grow' }, 'In allen anderen Fällen'), pick(adm.fallback, names, (v) => { adm.fallback = v; saveRules(); }, 'Standard-Layout')));
+      el('button', { className: 'btn', ariaLabel: T('Regel nach oben'), disabled: !i, onclick: () => { adm.rules.splice(i - 1, 0, adm.rules.splice(i, 1)[0]); saveRules(); } }, '↑'),
+      el('button', { className: 'btn', onclick: () => { adm.rules.splice(i, 1); saveRules(); } }, T('Löschen')));
+  }), el('div', { className: 'item' }, el('span', { className: 'grow' }, T('In allen anderen Fällen')), pick(adm.fallback, names, (v) => { adm.fallback = v; saveRules(); }, T('Standard-Layout'))));
   $('extra').value = adm.extraGames.join(', ');
-  $('games').textContent = adm.games + ' installierte Spiele aus Steam und Epic werden automatisch erkannt.';
+  $('games').textContent = adm.games + T(' installierte Spiele aus Steam und Epic werden automatisch erkannt.');
   drawLayouts();
 }
 // Der PC gibt den Code nur heraus, solange das Pop-up offen ist. Nur dann lässt sich ein Handy koppeln.
@@ -534,7 +540,7 @@ async function showCode() {
   if (t !== qrText) { qrText = t; $("qr").setAttribute("d", qrPath(t)); $("addr").textContent = p.address; $("code").textContent = p.code; }
 }
 $("openPair").onclick = async () => {
-  try { await showCode(); } catch (e) { return say("AirDeck antwortet nicht."); }
+  try { await showCode(); } catch (e) { return say(T("AirDeck antwortet nicht.")); }
   $("pairBox").append($("msg")); // Meldungen sollen über dem Pop-up liegen
   $("pairBox").showModal();
 };
@@ -545,10 +551,11 @@ async function refresh(force) {
   try {
     const a = await api('admin');
     const typing = document.activeElement && document.activeElement.matches('main input:not([type=checkbox]), main select, #devices input, #devices select');
+    if (a.lang !== document.documentElement.lang && !typing && !sorting && !$("pairBox").open) return location.reload(); // am Handy oder im Menü umgestellt
     const fresh = await api("layouts"), list = (await api("gifs")).ids;
     const sig = (x, l, g) => JSON.stringify([x.devices, x.auto, x.bar, x.rules, x.fallback, x.extraGames, l.rev, g]);
     if (force || !lay || (!typing && !sorting && sig(a, fresh, list) !== sig(adm, lay, ids))) {
-      if (adm && $("pairBox").open && a.devices.length > adm.devices.length) say("Handy gekoppelt.");
+      if (adm && $("pairBox").open && a.devices.length > adm.devices.length) say(T("Handy gekoppelt."));
       adm = a; lay = fresh; ids = list; draw();
       $('procs').replaceChildren(...[...new Set(a.processes)].map((p) => el('option', { value: p })));
     }
@@ -557,12 +564,12 @@ async function refresh(force) {
     if ($("pairBox").open) await showCode();
     const l = lay.layouts.find((x) => x.id === a.layout);
     $("pcName").firstChild.textContent = a.pc; $("pcName").hidden = !$("pcEdit").hidden;
-    $('status').textContent = !a.auto ? ' Auto ist aus, du wechselst selbst.' : ' zeigt gerade ' + (l ? l.name : '–') + ': ' + a.why + '.';
-  } catch { $("pcName").hidden = true; $('status').textContent = 'AirDeck läuft nicht. Starte AirDeck.exe.'; }
+    $('status').textContent = !a.auto ? T(' Auto ist aus, du wechselst selbst.') : T(' zeigt gerade ') + (l ? l.name : '–') + ': ' + a.why + '.';
+  } catch { $("pcName").hidden = true; $('status').textContent = T('AirDeck läuft nicht. Starte AirDeck.exe.'); }
 }
 // Kontakt unter der Versionszeile
-$("askName").onclick = () => navigator.clipboard.writeText("edaterhater66").then(() => say("Name kopiert."), () => say("Kopieren hat nicht geklappt."));
-$("findUpdate").onclick = () => api("admin/update", {}).then(() => say("Sucht nach Updates …"), (e) => say(e.message));
+$("askName").onclick = () => navigator.clipboard.writeText("edaterhater66").then(() => say(T("Name kopiert.")), () => say(T("Kopieren hat nicht geklappt.")));
+$("findUpdate").onclick = () => api("admin/update", {}).then(() => say(T("Sucht nach Updates …")), (e) => say(e.message));
 $("askInvite").onclick = () => api("admin/discord", { invite: true }).catch((e) => say(e.message));
 $("upload").onclick = () => $("file").click();
 $("file").addEventListener("cancel", () => { wallFor = null; });
@@ -571,12 +578,12 @@ $("file").onchange = async () => { await upload([...$("file").files]); $("file")
 addEventListener("dragover", (e) => { e.preventDefault(); $("drop").classList.toggle("over", $("drop").contains(e.target)); });
 addEventListener("dragleave", () => $("drop").classList.remove("over"));
 addEventListener("drop", (e) => { e.preventDefault(); $("drop").classList.remove("over"); if (e.dataTransfer.files.length) upload([...e.dataTransfer.files]); });
-$("barSwitch").onchange = (e) => run(() => api("admin/bar", { on: e.target.checked }), e.target.checked ? "Leiste wird angezeigt." : "Leiste ist ausgeblendet.");
-$("autoSwitch").onchange = (e) => run(() => api("admin/auto", { on: e.target.checked }), e.target.checked ? "Auto ist an." : "Auto ist aus.");
+$("barSwitch").onchange = (e) => run(() => api("admin/bar", { on: e.target.checked }), e.target.checked ? T("Leiste wird angezeigt.") : T("Leiste ist ausgeblendet."));
+$("autoSwitch").onchange = (e) => run(() => api("admin/auto", { on: e.target.checked }), e.target.checked ? T("Auto ist an.") : T("Auto ist aus."));
 $('addRule').onclick = () => { adm.rules.push({ cond: 'running', value: '', layout: lay.layouts[0].id }); saveRules(); };
 $('extra').onchange = () => { adm.extraGames = $('extra').value.split(',').map((s) => s.trim()).filter(Boolean); saveRules(); };
-$("addLayout").onclick = () => addLayout({ id: "l" + Date.now(), name: "Neu " + (lay.layouts.length + 1), items: [] }, "Layout angelegt. Gib ihm jetzt einen Namen.");
-$('prog').onsubmit = (e) => { e.preventDefault(); const f = e.target; run(async () => { await api('admin/program', { name: f.elements.name.value, path: f.elements.path.value }); f.reset(); $('frame').contentWindow.location.reload(); }, 'Programm hinzugefügt.'); };
+$("addLayout").onclick = () => addLayout({ id: "l" + Date.now(), name: T("Neu ") + (lay.layouts.length + 1), items: [] }, T("Layout angelegt. Gib ihm jetzt einen Namen."));
+$('prog').onsubmit = (e) => { e.preventDefault(); const f = e.target; run(async () => { await api('admin/program', { name: f.elements.name.value, path: f.elements.path.value }); f.reset(); $('frame').contentWindow.location.reload(); }, T('Programm hinzugefügt.')); };
 // Ruft das Deck auf, wenn es ein Fenster öffnet: Der Rahmen liegt dann durchsichtig über der ganzen Seite.
 window.coverPage = (on) => {
   const b = $("box");
@@ -618,9 +625,14 @@ $("pcEdit").onblur = () => {
   n.hidden = true; $("pcName").hidden = false;
   if (v === old) return;
   $("pcName").firstChild.textContent = v || old;
-  run(() => api("admin/name", { name: v }), v ? "Name geändert." : "Wieder der Name aus Windows.");
+  run(() => api("admin/name", { name: v }), v ? T("Name geändert.") : T("Wieder der Name aus Windows."));
 };
-$("auto").onchange = (e) => run(() => api("admin/autostart", { on: e.target.checked }), e.target.checked ? "Startet jetzt mit Windows." : "Startet nicht mehr mit Windows.");
+$("auto").onchange = (e) => run(() => api("admin/autostart", { on: e.target.checked }), e.target.checked ? T("Startet jetzt mit Windows.") : T("Startet nicht mehr mit Windows."));
+// Sprache umschalten: gilt für dieses Fenster, das Deck, das Menü neben der Uhr und alle gekoppelten Geräte.
+$("langBtn").children[EN ? 1 : 0].className = "on";
+$("langBtn").title = EN ? "Auf Deutsch umstellen" : "Switch to English";
+$("langBtn").setAttribute("aria-label", $("langBtn").title);
+$("langBtn").onclick = () => api("lang", { lang: EN ? "de" : "en" }).then(() => location.reload(), () => say(T("AirDeck antwortet nicht.")));
 refresh(); setInterval(refresh, 3000);
 </script>
 </body>
