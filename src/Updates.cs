@@ -11,7 +11,8 @@ using System.Windows.Forms;
 static class Updates
 {
     // version.json: { "version": "1.18.0", "sha256": "…", "notes": ["…"], "notes_en": ["…"] }, beides hängt am Release, siehe .github/workflows/release.yml.
-    static string Feed = "https://github.com/Hxze420/AirDeck/releases/latest/download/";
+    const string Releases = "https://github.com/Hxze420/AirDeck/releases/";
+    static string Feed = Releases + "latest/download/";
     const string File1 = "AirDeck-Setup.exe", Prefix = "AirDeck-Update-";
     const int MaxBytes = 60 * 1024 * 1024;
     static int busy;
@@ -24,10 +25,13 @@ static class Updates
         try { foreach (var d in Directory.GetDirectories(Path.GetTempPath(), Prefix + "*")) if (Directory.GetCreationTimeUtc(d) < DateTime.UtcNow.AddHours(-1)) Directory.Delete(d, true); } catch { }
     }
 
-    static byte[] Load(string name, int max)
+    // Das Setup kommt über die genaue Version: „latest“ zeigt bei GitHub kurz nach einem Release teils noch auf die alte.
+    static string SetupUrl(string version) { return (Paths.Test != "" ? Feed : Releases + "download/v" + version + "/") + File1; }
+
+    static byte[] Load(string url, int max)
     {
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
-        var q = WebRequest.Create(Feed + name);
+        var q = WebRequest.Create(url);
         q.Timeout = 15000;
         var h = q as HttpWebRequest;
         if (h != null) { h.UserAgent = "AirDeck"; h.ReadWriteTimeout = 15000; }
@@ -48,7 +52,7 @@ static class Updates
             string version = "", sha = "", notes = "", error = "";
             try
             {
-                var j = Config.Parse(System.Text.Encoding.UTF8.GetString(Load("version.json", 65536)));
+                var j = Config.Parse(System.Text.Encoding.UTF8.GetString(Load(Feed + "version.json", 65536)));
                 version = new Version(J.S(j, "version")).ToString(); sha = J.S(j, "sha256");
                 foreach (var n in J.A(j, Lang.En && J.A(j, "notes_en").Length > 0 ? "notes_en" : "notes")) { string t = n.ToString(); notes += "\n•  " + (t.Length > 160 ? t.Substring(0, 160) + "…" : t); if (notes.Length > 900) break; }
             }
@@ -69,17 +73,17 @@ static class Updates
                     }
                 }
                 finally { if (!go) busy = 0; }
-                if (go) ThreadPool.QueueUserWorkItem(delegate { Install(ui, window, sha); });
+                if (go) ThreadPool.QueueUserWorkItem(delegate { Install(ui, window, version, sha); });
             });
         });
     }
 
-    static void Install(Control ui, Func<Form> window, string sha)
+    static void Install(Control ui, Func<Form> window, string version, string sha)
     {
         string error = "";
         try
         {
-            var b = Load(File1, MaxBytes);
+            var b = Load(SetupUrl(version), MaxBytes);
             string have;
             using (var h = SHA256.Create()) have = BitConverter.ToString(h.ComputeHash(b)).Replace("-", "");
             if (!have.Equals(sha, StringComparison.OrdinalIgnoreCase)) throw new Bad(Lang.T("Das Update wird gerade erst veröffentlicht oder ist unvollständig. Versuch es in ein paar Minuten nochmal."));
