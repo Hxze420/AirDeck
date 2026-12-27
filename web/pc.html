@@ -602,7 +602,7 @@ function lookForm(d, { layout: l }) {
       h('div', { c: 'col' }, btn(T('Für alle Layouts übernehmen'), 'copy', () => act((x) => x.look(id, k, true).then((good) => { if (good) say(T('Gilt jetzt für alle Layouts.')); }))),
         btn(T('Zurücksetzen'), '', () => { draft = {}; Object.assign(k, { back: NONE(), gap: NONE(), keys: NONE(), clear: 0 }); on(true); })))));
 }
-const CATS = [['app', T('Programm'), 'app'], ['game', T('Spiel'), 'game'], ['url', 'Website', 'globe'], ['folder', T('Ordner'), 'folder'], ['cmd', T('Befehl'), 'lock'], ['dc', 'Discord', 'head'], ['macro', T('Ablauf'), 'bolt'], ['widget', 'Widget', 'clock']];
+const CATS = [['app', T('Programm'), 'app'], ['game', T('Spiel'), 'game'], ['url', 'Website', 'globe'], ['folder', T('Ordner'), 'folder'], ['cmd', T('Befehl'), 'lock'], ['dc', 'Discord', 'discord'], ['macro', T('Ablauf'), 'bolt'], ['widget', 'Widget', 'clock']];
 const CAT = Object.fromEntries(CATS.map((c) => [c[0], c]));
 const catOf = (a) => (a.type === 'cmd' && a.id.startsWith('dc') ? 'dc' : a.type);
 const what = (a) => { const k = dk().kit; return a.type === 'url' ? a.id : a.type === 'folder' ? k.FOLDERS[a.id] : a.type === 'cmd' ? (k.CMDS[a.id] || [a.id])[0] : a.type === 'macro' ? a.steps.map(what).join(', ') : a.label || a.id; };
