@@ -50,6 +50,7 @@ static class Config
         }
         if (J.S(data, "lang") != Lang.Code) data["lang"] = Lang.Code;
         foreach (D l in J.A(data, "layouts")) Ensure(l);
+        StockNames();
         LoadCustom();
         Save();
         CleanIcons();
@@ -70,7 +71,28 @@ static class Config
         get { lock (gate) { int n = J.I(data, "scale"); return Array.IndexOf(Scales, n) < 0 ? 100 : n; } }
         set { if (Array.IndexOf(Scales, value) < 0) throw new Bad(Lang.T("Diese Größe gibt es nicht.")); lock (gate) { data["scale"] = value; Save(); } }
     }
-    public static void SetLang(bool en) { lock (gate) { Lang.En = en; data["lang"] = Lang.Code; Save(); } }
+    public static void SetLang(bool en) { lock (gate) { Lang.En = en; data["lang"] = Lang.Code; StockNames(); Save(); } }
+
+    // Mitgelieferte Namen folgen der Sprache: das Layout „Alltag“ und das erste Profil „Standard“. Selbst vergebene Namen bleiben.
+    static void StockNames()
+    {
+        bool changed = false;
+        foreach (D l in J.A(data, "layouts"))
+        {
+            if (J.S(l, "id") == "alltag") changed |= StockName(l, "Alltag", "Everyday");
+            var all = J.A(l, "profiles");
+            if (all.Length > 0) changed |= StockName((D)all[0], "Standard", "Default");
+        }
+        if (changed) data["rev"] = J.I(data, "rev") + 1;
+    }
+
+    static bool StockName(D d, string de, string en)
+    {
+        string now = J.S(d, "name"), want = Lang.En ? en : de;
+        if (now == want || now != de && now != en) return false;
+        d["name"] = want;
+        return true;
+    }
 
     // ---- Kopplung ----
     static string Hash(string t) { using (var h = SHA256.Create()) return Convert.ToBase64String(h.ComputeHash(Encoding.UTF8.GetBytes(t))); }
