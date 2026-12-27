@@ -2,18 +2,11 @@
 
 Hier steht, was auf https://airdeck.nilszh.de noch fehlt. Die Webseite liegt in einem eigenen Repo, das nur nilszh ändern kann.
 
-**Webseite ist auf dem Stand von:** 1.18.0, bis auf die offenen Einträge
+**Webseite ist auf dem Stand von:** 1.18.0
 
 ## Offen
 
-### 1.17.0: Sicherheitsfrage vor dem Beenden
-
-- **Art:** neu
-- **Was ist anders:** AirDeck fragt nach, bevor eine Taste ein Spiel oder einen Discord-Stream beendet. So geht durch einen falschen Tipp nichts verloren.
-- **Stelle auf der Webseite:** Funktionen, bei „Alles mit einem Tipp starten“
-- **Text Deutsch:** Bevor eine Taste ein Spiel oder einen Stream beendet, fragt AirDeck nach.
-- **Text Englisch:** AirDeck asks before a button ends a game or a stream.
-- **Bild:** keins
+Zurzeit nichts.
 
 ## So kommt ein Eintrag dazu
 
