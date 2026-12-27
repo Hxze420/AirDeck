@@ -11,7 +11,7 @@ using System.Windows.Forms;
 static class Updates
 {
     // version.json: { "version": "1.18.0", "sha256": "…", "notes": ["…"], "notes_en": ["…"] }, daneben liegt das Setup.
-    static string Feed = "https://github.com/Hxze420/Handy-Desk/raw/main/";
+    static string Feed = "https://github.com/Hxze420/AirDeck/raw/main/";
     const string File1 = "AirDeck-Setup.exe", Prefix = "AirDeck-Update-";
     const int MaxBytes = 60 * 1024 * 1024;
     static int busy;

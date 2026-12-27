@@ -25,7 +25,7 @@ Die Update-Suche im Programm liest `version.json` und lädt `AirDeck-Setup.exe` 
 - Eine veröffentlichte Nummer nie noch einmal verwenden. Auch eine kleine Korrektur am Programm bekommt eine neue.
 - Name und Ort von `AirDeck-Setup.exe` und `version.json` nicht ändern. Installierte Versionen, die README und die Webseite greifen darauf zu.
 - Änderungen nur an README oder Bildern brauchen keine neue Version.
-- Das Repo hieß früher `Handy-Desk`. Die Update-Suche in `src/Updates.cs` (`Feed`) nutzt noch die alte Adresse, GitHub leitet sie weiter. Mit der nächsten Version auf `https://github.com/Hxze420/AirDeck/raw/main/` umstellen. Unter dem alten Namen nie ein neues Repo anlegen, sonst finden ältere Versionen keine Updates mehr.
+- Das Repo hieß früher `Handy-Desk`. Versionen bis 1.19.0 suchen Updates noch unter der alten Adresse, GitHub leitet sie weiter. Unter dem alten Namen deshalb nie ein neues Repo anlegen.
 
 ## Bauen und testen
 
