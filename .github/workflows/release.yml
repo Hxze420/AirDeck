@@ -1,0 +1,36 @@
+# Veröffentlicht zu jeder neuen Version in version.json ein Release mit dem Setup aus dem Repo.
+# Gibt es das Release schon, passiert nichts. Passt die Prüfsumme nicht zum Setup, bricht der Lauf ab.
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths: [version.json, AirDeck-Setup.exe, .github/workflows/release.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version version.json)
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Ungültige Version in version.json: $version"; exit 1; }
+          if gh release view "v$version" > /dev/null 2>&1; then echo "v$version gibt es schon."; exit 0; fi
+          sha=$(jq -r '.sha256 | ascii_downcase' version.json)
+          echo "$sha  AirDeck-Setup.exe" | sha256sum --check || { echo "::error::Die Prüfsumme in version.json passt nicht zu AirDeck-Setup.exe."; exit 1; }
+          {
+            jq -r '"## Neu", "", (.notes[]? | "- " + .)' version.json
+            printf '\n## Installieren\n\n`AirDeck-Setup.exe` laden und starten. Vorhandene Einstellungen bleiben. Das Setup ist nicht signiert, deshalb kann Windows SmartScreen warnen.\n\nSHA256: `%s`\n' "$sha"
+          } > notes.md
+          gh release create "v$version" AirDeck-Setup.exe --target "$GITHUB_SHA" --title "AirDeck $version" --notes-file notes.md --latest

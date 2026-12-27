@@ -6,7 +6,7 @@
 [![C#](https://img.shields.io/badge/C%23-.NET%20Framework%204.8-512bd4)](src)
 [![Phone: browser only](https://img.shields.io/badge/phone-browser%20only-f2c14e)](#get-started)
 
-[**Download**](https://github.com/Hxze420/Handy-Desk/raw/main/AirDeck-Setup.exe) · [Report a bug or suggest an idea](https://github.com/Hxze420/Handy-Desk/issues/new)
+[**Download**](https://github.com/Hxze420/Handy-Desk/raw/main/AirDeck-Setup.exe) · [**Website**](https://airdeck.nilszh.de) · [Report a bug or suggest an idea](https://github.com/Hxze420/Handy-Desk/issues/new)
 
 Turns your phone or tablet into a button panel for your Windows PC, much like a Stream Deck: start programs, games, and websites with one tap. Free and without an account. The app itself is in German.
 
