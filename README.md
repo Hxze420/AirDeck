@@ -11,7 +11,7 @@ Turns your phone or tablet into a button panel for your Windows PC, much like a 
 [![Build](https://github.com/Hxze420/AirDeck/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Hxze420/AirDeck/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/Hxze420/AirDeck?label=release&color=0d9488)](https://github.com/Hxze420/AirDeck/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Hxze420/AirDeck/total?label=downloads&color=8b5cf6)](https://github.com/Hxze420/AirDeck/releases)
-[![License: all rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-64748b)](https://choosealicense.com/no-permission/)
+[![License: all rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-64748b)](LICENSE)
 [![Windows 11](https://img.shields.io/badge/Windows-11-0078d4)](#get-started)
 [![C#](https://img.shields.io/badge/C%23-.NET%20Framework%204.8-512bd4)](src)
 
@@ -74,3 +74,5 @@ This builds the program and the setup from `src`, `web`, and `setup` into the `f
 ## Legal
 
 AirDeck is a private project and is not affiliated with Elgato, Discord, or Microsoft. Stream Deck is a product of Elgato. All other names and trademarks belong to their owners.
+
+All rights reserved, see [LICENSE](LICENSE). You may use the program free of charge, but not copy, distribute, or sell it.

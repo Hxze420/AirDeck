@@ -11,7 +11,7 @@ Macht dein Handy oder Tablet zum Tastenfeld für den Windows-PC, ähnlich wie ei
 [![Build](https://github.com/Hxze420/AirDeck/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Hxze420/AirDeck/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/Hxze420/AirDeck?label=release&color=0d9488)](https://github.com/Hxze420/AirDeck/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Hxze420/AirDeck/total?label=downloads&color=8b5cf6)](https://github.com/Hxze420/AirDeck/releases)
-[![Lizenz: alle Rechte vorbehalten](https://img.shields.io/badge/license-all%20rights%20reserved-64748b)](https://choosealicense.com/no-permission/)
+[![Lizenz: alle Rechte vorbehalten](https://img.shields.io/badge/license-all%20rights%20reserved-64748b)](LICENSE)
 [![Windows 11](https://img.shields.io/badge/Windows-11-0078d4)](#starten)
 [![C#](https://img.shields.io/badge/C%23-.NET%20Framework%204.8-512bd4)](src)
 
@@ -74,3 +74,5 @@ Das baut Programm und Setup aus `src`, `web` und `setup` in den Ordner `fertig`.
 ## Rechtliches
 
 AirDeck ist ein privates Projekt und gehört nicht zu Elgato, Discord oder Microsoft. Stream Deck ist ein Produkt von Elgato, die übrigen Namen und Marken gehören ihren Inhabern.
+
+Alle Rechte vorbehalten, siehe [LICENSE](LICENSE) (auf Englisch). Du darfst das Programm kostenlos nutzen, aber nicht kopieren, weitergeben oder verkaufen.
