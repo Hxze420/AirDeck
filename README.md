@@ -47,7 +47,7 @@ If you close the window, AirDeck keeps running next to the clock. To quit, right
 - **Discord:** toggle microphone and sound, and stream your screen. This needs your own free Discord app once, and AirDeck guides you through it.
 - **Appearance:** your own colors, pictures, and GIFs, for the whole deck or single buttons. Portrait and landscape each have their own arrangement.
 - **Safety prompt:** AirDeck asks before a button ends a game or a stream.
-- **Editing:** on the PC with the mouse, for example by dragging something from the list onto the deck, or right on the phone. Editing on the phone can be turned off in the settings.
+- **Editing:** on the PC with the mouse, for example by dragging something from the list onto the deck, or right on the phone. Editing on the phone can be turned off in the settings, which also stops switching profiles there.
 - **PC window:** your own background with a color, picture, or GIF, transparent bars, and zoom with the mouse wheel.
 - **Language:** English or German. Switch on the PC in **Settings**, on the phone under **Edit**, or by right-clicking the icon next to the clock. New installations follow the language of Windows.
 

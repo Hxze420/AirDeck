@@ -6,6 +6,15 @@ Hier steht, was auf https://airdeck.nilszh.de noch fehlt. Die Webseite liegt in 
 
 ## Offen
 
+### 1.20.1: Bearbeiten am Handy ausschaltbar
+
+- **Art:** neu
+- **Was ist anders:** In den Einstellungen am PC lässt sich das Bearbeiten am Handy ausschalten. Dann fehlt dort der Knopf „Bearbeiten“, und der PC nimmt von gekoppelten Geräten keine Änderungen an Tasten, Layouts und Bildern an. Auch das Profil lässt sich dann nur am PC wechseln (seit 1.20.1).
+- **Stelle auf der Webseite:** Gut zu wissen
+- **Text Deutsch:** Auf Wunsch lassen sich Tasten und Profile nur am PC ändern.
+- **Text Englisch:** If you like, buttons and profiles can only be changed on the PC.
+- **Bild:** keins
+
 ### 1.20.0: neues PC-Fenster
 
 - **Art:** geändert
@@ -31,15 +40,6 @@ Hier steht, was auf https://airdeck.nilszh.de noch fehlt. Die Webseite liegt in 
 - **Stelle auf der Webseite:** Funktionen
 - **Text Deutsch:** Gib dem Fenster am PC deinen eigenen Look: mit Farbe, Bild oder GIF im Hintergrund und durchsichtigen Leisten.
 - **Text Englisch:** Give the window on your PC your own look, with a color, picture, or GIF in the background and transparent bars.
-- **Bild:** keins
-
-### 1.20.0: Bearbeiten am Handy ausschaltbar
-
-- **Art:** neu
-- **Was ist anders:** In den Einstellungen am PC lässt sich das Bearbeiten am Handy ausschalten. Dann fehlt dort der Knopf „Bearbeiten“, und der PC nimmt von gekoppelten Geräten keine Änderungen an Tasten, Layouts und Bildern an.
-- **Stelle auf der Webseite:** Gut zu wissen
-- **Text Deutsch:** Auf Wunsch lässt sich das Deck nur am PC bearbeiten.
-- **Text Englisch:** If you like, the deck can only be edited on the PC.
 - **Bild:** keins
 
 ### 1.20.0: Symbole von Webseiten

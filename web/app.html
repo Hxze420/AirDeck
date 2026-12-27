@@ -578,7 +578,8 @@ function choose(id) {
   say(edit ? hint() : current().name + (autoOn() ? T(' bleibt fest, bis du wieder Auto wählst.') : ''));
 }
 // ---- Profile ----
-const more = (l) => !!l && !!l.profiles && l.profiles.length > 1;
+// Ohne Bearbeiten am Handy bleibt auch das Profil, wie es am PC gewählt ist.
+const more = (l) => canEdit() && !!l && !!l.profiles && l.profiles.length > 1;
 const profOf = (l) => l.profiles.find((p) => p.id === l.profile);
 const badges = {};
 function badge(p) {

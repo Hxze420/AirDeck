@@ -47,7 +47,7 @@ Schließt du das Fenster, läuft AirDeck neben der Uhr weiter. Beenden kannst du
 - **Discord:** Mikro und Sound umschalten und den Bildschirm streamen. Einmalig brauchst du dafür eine eigene kostenlose Discord-App, AirDeck führt dich durch.
 - **Aussehen:** eigene Farben, Bilder und GIFs, für das ganze Deck oder einzelne Tasten. Hoch- und Querformat haben ihre eigene Anordnung.
 - **Sicherheitsfrage:** AirDeck fragt nach, bevor eine Taste ein Spiel oder einen Stream beendet.
-- **Bearbeiten:** am PC mit der Maus, zum Beispiel indem du etwas aus der Liste aufs Deck ziehst, oder direkt am Handy. Das Bearbeiten am Handy lässt sich in den Einstellungen ausschalten.
+- **Bearbeiten:** am PC mit der Maus, zum Beispiel indem du etwas aus der Liste aufs Deck ziehst, oder direkt am Handy. Das Bearbeiten am Handy lässt sich in den Einstellungen ausschalten, dann wechselt man dort auch keine Profile mehr.
 - **PC-Fenster:** eigener Hintergrund mit Farbe, Bild oder GIF, durchsichtige Leisten und Zoom mit dem Mausrad.
 - **Sprache:** Deutsch oder Englisch. Umschalten am PC in den **Einstellungen**, am Handy unter **Bearbeiten** oder per Rechtsklick auf das Symbol neben der Uhr. Neue Installationen richten sich nach der Sprache von Windows.
 

@@ -319,7 +319,7 @@ static class Program
             object r;
             if (path == "/api/pair" && method == "POST") r = Pair(Config.Parse(body));
             else if (local && path.StartsWith("/api/admin")) r = AdminApi(path, method, Config.Parse(body));
-            else if (!local && !Config.Edit && method == "POST" && (path == "/api/layouts" || path.StartsWith("/api/gifs")) && Allowed(h, loop)) throw new Bad(Lang.T("Bearbeiten ist am PC ausgeschaltet."));
+            else if (!local && !Config.Edit && method == "POST" && (path == "/api/layouts" || path == "/api/profile" || path.StartsWith("/api/gifs")) && Allowed(h, loop)) throw new Bad(Lang.T("Bearbeiten ist am PC ausgeschaltet."));
             else if (path == "/api/gifs" && method == "POST" && Allowed(h, loop)) r = J.New("id", Gifs.Add(raw));
             else if (Allowed(h, loop)) r = Api(path, method, Config.Parse(body), local ? "" : Token(h));
             else { Send(s, 401, "application/json", Config.Json(J.New("error", Lang.T("Dieses Handy ist nicht gekoppelt.")))); return; }

@@ -499,7 +499,7 @@ static class Config
         set { lock (gate) { data["bar"] = value; Save(); } }
     }
 
-    // Dürfen gekoppelte Geräte Tasten, Layouts und Bilder ändern? Am PC geht es immer. Fehlt die Angabe, ist es an.
+    // Dürfen gekoppelte Geräte Tasten, Layouts und Bilder ändern und das Profil wechseln? Am PC geht es immer. Fehlt die Angabe, ist es an.
     public static bool Edit
     {
         get { lock (gate) return J.S(data, "edit") != "False"; }
