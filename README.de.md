@@ -1,0 +1,66 @@
+# AirDeck
+
+[English](README.md) | **Deutsch**
+
+[![Windows 11](https://img.shields.io/badge/Windows-11-0078d4)](#starten)
+[![C#](https://img.shields.io/badge/C%23-.NET%20Framework%204.8-512bd4)](src)
+[![Handy: nur Browser](https://img.shields.io/badge/Handy-nur%20Browser-f2c14e)](#starten)
+
+[**Download**](https://github.com/Hxze420/Handy-Desk/raw/main/AirDeck-Setup.exe) · [Fehler melden oder Idee vorschlagen](https://github.com/Hxze420/Handy-Desk/issues/new)
+
+Macht dein Handy oder Tablet zum Tastenfeld für den Windows-PC, ähnlich wie ein Stream Deck: Programme, Spiele und Webseiten per Tipp starten. Kostenlos und ohne Konto.
+
+![AirDeck im Querformat mit Tasten für Programme, PC-Leistung und Lautstärke](bilder/deck-quer.jpg)
+
+## Starten
+
+1. [`AirDeck-Setup.exe`](https://github.com/Hxze420/Handy-Desk/raw/main/AirDeck-Setup.exe) laden und starten. Es installiert AirDeck für dein Benutzerkonto und braucht keine Administratorrechte.
+2. Fragt Windows beim ersten Start nach der Firewall, klick auf „Zulassen“. Sonst erreicht das Handy den PC nicht.
+3. Klick in AirDeck oben rechts auf **Handy koppeln** und scanne den QR-Code mit der Handy-Kamera. Handy und PC müssen im selben Netzwerk sein.
+4. Am iPhone im Browser **Teilen → Zum Home-Bildschirm** wählen. So startet das Deck wie eine App.
+
+Das Setup ist nicht signiert, deshalb kann Windows SmartScreen beim ersten Start warnen.
+
+Schließt du das Fenster, läuft AirDeck neben der Uhr weiter. Beenden kannst du es dort mit einem Rechtsklick auf das Symbol.
+
+**Aktualisieren:** Neues Setup einfach darüber installieren, die Einstellungen bleiben. Das gilt auch für alte Versionen, die noch Handy-Deck hießen.
+
+**Entfernen:** Windows-Einstellungen, Apps, AirDeck.
+
+## Funktionen
+
+- **Tasten:** Programme, Spiele von Steam und Epic Games, Webseiten, Ordner und Befehle wie „PC sperren“. Programme und Spiele findet AirDeck selbst. Läuft ein Programm schon, holt die Taste es nach vorne.
+- **Abläufe:** Eine Taste führt bis zu zehn Schritte nacheinander aus.
+- **Layouts:** bis zu acht, jedes mit mehreren Profilen. Auf Wunsch wechseln sie automatisch, zum Beispiel wenn ein Spiel läuft oder ein bestimmtes Programm vorne ist.
+- **Widgets:** Uhrzeit, Musik, PC-Leistung, Lautstärke und GIFs. Werte zur Grafikkarte gibt es nur bei NVIDIA.
+- **Discord:** Mikro und Sound umschalten und den Bildschirm streamen. Einmalig brauchst du dafür eine eigene kostenlose Discord-App, AirDeck führt dich durch.
+- **Aussehen:** eigene Farben, Bilder und GIFs, für das ganze Deck oder einzelne Tasten. Hoch- und Querformat haben ihre eigene Anordnung.
+- **Sicherheitsfrage:** AirDeck fragt nach, bevor eine Taste ein Spiel oder einen Stream beendet.
+- **Bearbeiten:** am PC mit der Maus oder direkt am Handy.
+
+![AirDeck am PC: links Layouts und Profile, rechts die Vorschau des Decks](bilder/pc.jpg)
+
+## Sicherheit
+
+- Nur gekoppelte Geräte dürfen etwas auslösen. Koppeln geht nur, solange das Fenster „Handy koppeln“ am PC offen ist.
+- Das Handy kann nur Programme und Spiele wählen, die der PC selbst gefunden hat oder die du am PC eingetragen hast, dazu Webadressen, feste Ordner und feste Befehle.
+- Die Verbindung ist im Heimnetz unverschlüsselt. Nicht in fremden WLANs verwenden.
+- Die Schrift lädt AirDeck von Google Fonts, auch am Handy. Symbole von Webseiten holt es einmal direkt von der jeweiligen Seite. Verbindest du Discord, spricht es auch mit Discord.
+
+## Dateien
+
+Layouts, gekoppelte Geräte, GIFs (höchstens 50 mit je 20 MB) und Fehlermeldungen liegen in `%APPDATA%\AirDeck`.
+
+## Bauen
+
+Windows 11 bringt alles mit, du musst nichts installieren:
+
+```powershell
+.\build.cmd
+```
+
+Das baut Programm und Setup aus `src`, `web` und `setup` in den Ordner `fertig`.
+
+## Rechtliches
+
+AirDeck ist ein privates Projekt und gehört nicht zu Elgato, Discord oder Microsoft. Stream Deck ist ein Produkt von Elgato, die übrigen Namen und Marken gehören ihren Inhabern.
