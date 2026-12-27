@@ -139,13 +139,7 @@ static class Program
         if (window.WindowState == FormWindowState.Minimized) window.WindowState = FormWindowState.Normal;
         window.Activate();
         Native.Focus(window.Handle);
-        FindUpdate(false);
-    }
-
-    static void FindUpdate(bool manual)
-    {
-        if (window != null && !window.IsDisposed && window.Loading) { window.Loaded = delegate { FindUpdate(manual); }; return; }
-        Updates.Check(ui, delegate { return window; }, manual);
+        Updates.Search(false);
     }
 
     // Wartet auf Zeichen anderer Prozesse: Fenster zeigen (zweiter Start) oder beenden (Setup).
@@ -214,7 +208,7 @@ static class Program
             var menu = new ContextMenu();
             var open = menu.MenuItems.Add("", delegate { OpenPage(); });
             var auto = menu.MenuItems.Add("", delegate { Paths.Autostart = !Paths.Autostart; });
-            var find = menu.MenuItems.Add("", delegate { FindUpdate(true); });
+            var find = menu.MenuItems.Add("", delegate { OpenPage(); Updates.Search(true); }); // die Antwort steht im Fenster
             var lang = menu.MenuItems.Add("", delegate { Config.SetLang(!Lang.En); });
             var quit = menu.MenuItems.Add("", delegate { Application.Exit(); });
             menu.Popup += delegate
@@ -336,7 +330,7 @@ static class Program
     {
         lock (pairGate)
         {
-            if ((DateTime.UtcNow - pageSeen).TotalSeconds > 15) throw new Bad(Lang.T("Klick am PC in AirDeck oben rechts auf „Handy koppeln“ und versuche es nochmal."));
+            if ((DateTime.UtcNow - pageSeen).TotalSeconds > 15) throw new Bad(Lang.T("Klick am PC in AirDeck links auf „Handy koppeln“ und versuche es nochmal."));
             if (J.S(b, "code").Trim().ToUpperInvariant() != code)
             {
                 Thread.Sleep(500);
@@ -364,7 +358,21 @@ static class Program
             else if (path == "/api/admin/device") Config.SetDevice(J.S(b, "id"), J.S(b, "name"), J.S(b, "layout"));
             else if (path == "/api/admin/auto") Config.Auto = J.S(b, "on") == "True";
             else if (path == "/api/admin/bar") Config.Bar = J.S(b, "on") == "True";
-            else if (path == "/api/admin/update") ui.BeginInvoke((Action)delegate { FindUpdate(true); });
+            else if (path == "/api/admin/update")
+            {
+                string how = J.S(b, "how");
+                if (how == "older") return Updates.Older();
+                if (how == "search") Updates.Search(true);
+                else if (how == "seen") Updates.Seen();
+                else if (how == "install") Updates.Install(J.S(b, "version"));
+                else throw new Bad(Lang.T("Unbekannter Befehl."));
+                return Updates.Info();
+            }
+            else if (path == "/api/admin/open")
+            {
+                string what = J.S(b, "what");
+                Process.Start(what == "github" ? "https://github.com/Hxze420/AirDeck" : what == "web" ? "https://airdeck.nilszh.de" + (Lang.En ? "" : "/de") : "https://discord.gg/7M2S966R8e");
+            }
             else if (path == "/api/admin/discord") Discord.Setup(b);
             else if (path == "/api/admin/name") Config.SetPcName(J.S(b, "name"));
             else if (path == "/api/admin/autostart") Paths.Autostart = J.S(b, "on") == "True";
@@ -377,7 +385,7 @@ static class Program
         var n = Watcher.Now;
         var names = new List<string>(n.Names);
         names.Sort(StringComparer.OrdinalIgnoreCase);
-        r["pc"] = Config.PcName(); r["processes"] = names; r["layout"] = n.Layout; r["why"] = n.Why; r["games"] = Library.Games.Count; r["autostart"] = Paths.Autostart; r["version"] = Paths.Version; r["lang"] = Lang.Code; r["discord"] = Discord.Info();
+        r["pc"] = Config.PcName(); r["processes"] = names; r["layout"] = n.Layout; r["why"] = n.Why; r["games"] = Library.Games.Count; r["autostart"] = Paths.Autostart; r["version"] = Paths.Version; r["lang"] = Lang.Code; r["discord"] = Discord.Info(); r["update"] = Updates.Info();
         return r;
     }
 

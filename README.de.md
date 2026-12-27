@@ -27,14 +27,14 @@ Macht dein Handy oder Tablet zum Tastenfeld für den Windows-PC, ähnlich wie ei
 
 1. [`AirDeck-Setup.exe`](https://github.com/Hxze420/AirDeck/releases/latest/download/AirDeck-Setup.exe) laden und starten. Es installiert AirDeck für dein Benutzerkonto und braucht keine Administratorrechte.
 2. Fragt Windows beim ersten Start nach der Firewall, klick auf „Zulassen“. Sonst erreicht das Handy den PC nicht.
-3. Klick in AirDeck oben rechts auf **Handy koppeln** und scanne den QR-Code mit der Handy-Kamera. Handy und PC müssen im selben Netzwerk sein.
+3. Klick in AirDeck links auf **Handy koppeln** und scanne den QR-Code mit der Handy-Kamera. Handy und PC müssen im selben Netzwerk sein.
 4. Am iPhone im Browser **Teilen → Zum Home-Bildschirm** wählen. So startet das Deck wie eine App.
 
 Das Setup ist nicht signiert, deshalb kann Windows SmartScreen beim ersten Start warnen.
 
 Schließt du das Fenster, läuft AirDeck neben der Uhr weiter. Beenden kannst du es dort mit einem Rechtsklick auf das Symbol.
 
-**Aktualisieren:** Gibt es beim Öffnen eine neue Version, fragt AirDeck, ob es sie herunterladen soll. Selbst suchen: Rechtsklick auf das Symbol neben der Uhr, **Nach Updates suchen**. Von Version 1.17.0 oder älter, auch wenn sie noch Handy-Deck heißt, einmal das neue Setup darüber installieren. Die Einstellungen bleiben.
+**Aktualisieren:** Gibt es beim Öffnen eine neue Version, fragt AirDeck, ob es sie installieren soll. Selbst suchen: unten links auf die Versionsnummer klicken. Mit **Ältere Version …** kommst du dort auch zurück, bis 1.18.0. Von Version 1.17.0 oder älter, auch wenn sie noch Handy-Deck heißt, einmal das neue Setup darüber installieren. Die Einstellungen bleiben.
 
 **Entfernen:** Windows-Einstellungen, Apps, AirDeck.
 
@@ -47,8 +47,8 @@ Schließt du das Fenster, läuft AirDeck neben der Uhr weiter. Beenden kannst du
 - **Discord:** Mikro und Sound umschalten und den Bildschirm streamen. Einmalig brauchst du dafür eine eigene kostenlose Discord-App, AirDeck führt dich durch.
 - **Aussehen:** eigene Farben, Bilder und GIFs, für das ganze Deck oder einzelne Tasten. Hoch- und Querformat haben ihre eigene Anordnung.
 - **Sicherheitsfrage:** AirDeck fragt nach, bevor eine Taste ein Spiel oder einen Stream beendet.
-- **Bearbeiten:** am PC mit der Maus oder direkt am Handy.
-- **Sprache:** Deutsch oder Englisch. Umschalten mit **DE EN** oben im Fenster, am Handy unter **Bearbeiten** oder per Rechtsklick auf das Symbol neben der Uhr. Neue Installationen richten sich nach der Sprache von Windows.
+- **Bearbeiten:** am PC eine Taste in der Vorschau anklicken und daneben ändern oder direkt am Handy.
+- **Sprache:** Deutsch oder Englisch. Umschalten in den Einstellungen (Zahnrad unten links), am Handy unter **Bearbeiten** oder per Rechtsklick auf das Symbol neben der Uhr. Neue Installationen richten sich nach der Sprache von Windows.
 
 ![AirDeck am PC: links Layouts und Profile, rechts die Vorschau des Decks](bilder/pc.jpg)
 
@@ -57,7 +57,7 @@ Schließt du das Fenster, läuft AirDeck neben der Uhr weiter. Beenden kannst du
 - Nur gekoppelte Geräte dürfen etwas auslösen. Koppeln geht nur, solange das Fenster „Handy koppeln“ am PC offen ist.
 - Das Handy kann nur Programme und Spiele wählen, die der PC selbst gefunden hat oder die du am PC eingetragen hast, dazu Webadressen, feste Ordner und feste Befehle.
 - Die Verbindung ist im Heimnetz unverschlüsselt. Nicht in fremden WLANs verwenden.
-- Die Schrift lädt AirDeck von Google Fonts, auch am Handy. Symbole von Webseiten holt es einmal direkt von der jeweiligen Seite. Verbindest du Discord, spricht es auch mit Discord. Für die Update-Suche fragt es diese GitHub-Seite ab.
+- Die Schrift lädt AirDeck von Google Fonts, auch am Handy. Symbole von Webseiten holt es einmal direkt von der jeweiligen Seite. Verbindest du Discord, spricht es auch mit Discord. Für Updates und ältere Versionen fragt es GitHub ab.
 
 ## Dateien
 

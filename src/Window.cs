@@ -53,9 +53,6 @@ class DeckWindow : Form
     readonly string url;
     readonly Action failed;
     IController view;
-    // Solange die Seite noch lädt, darf keine Rückfrage kommen: Sie sperrt das Fenster und das Laden bricht ab.
-    public bool Loading = true;
-    public Action Loaded;
     object keep1, keep2; // Rückrufe leben, bis das Fenster zu ist
 
     public DeckWindow(string url, Action failed)
@@ -135,14 +132,12 @@ class DeckWindow : Form
             set.SetStatusBar(0); set.SetDevTools(0); set.SetMenus(0);
             web.Navigate(url);
             c.MoveFocus(0);
-            Loading = false;
-            if (Loaded != null) { BeginInvoke(Loaded); Loaded = null; }
         }
         catch (Exception x) { Fail(x.Message); }
     }
 
     // Klappt das eigene Fenster nicht, gibt es die Seite weiter im Browser.
-    void Fail(string why) { Log.Write("Fenster: " + why); BeginInvoke((Action)delegate { Close(); failed(); Loading = false; if (Loaded != null) { Loaded(); Loaded = null; } }); }
+    void Fail(string why) { Log.Write("Fenster: " + why); BeginInvoke((Action)delegate { Close(); failed(); }); }
 
     void Fit() { if (view != null && WindowState != FormWindowState.Minimized) view.SetBounds(new Box { Right = ClientSize.Width, Bottom = ClientSize.Height }); }
     protected override void OnResize(EventArgs e) { base.OnResize(e); Fit(); }

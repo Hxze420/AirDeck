@@ -6,7 +6,23 @@ Hier steht, was auf https://airdeck.nilszh.de noch fehlt. Die Webseite liegt in 
 
 ## Offen
 
-Zurzeit nichts.
+### Nächste Version: neues Fenster am PC und neues Logo
+
+- **Art:** geändert
+- **Was ist anders:** Das PC-Fenster ist neu aufgeteilt: links die Bereiche Deck, Automatik, Geräte und Bilder, in der Mitte die Vorschau, rechts die Einstellungen zu dem, was man anklickt. „Handy koppeln“ steht jetzt links statt oben rechts, die Sprache in den Einstellungen statt als „DE EN“ oben. Programm, Setup und das Symbol auf dem Handy zeigen das Logo von GitHub.
+- **Stelle auf der Webseite:** Startbereich (Bild, Logo), Funktionen, Einrichten („oben rechts“ und „DE EN“ ersetzen)
+- **Text Deutsch:** Klick am PC auf eine Taste und ändere sie direkt daneben: Name, Farbe, Größe und was sie macht.
+- **Text Englisch:** Click a button on the PC and change it right next to it: name, color, size, and what it does.
+- **Bild:** `bilder/pc.jpg` und `bilder/pc-en.jpg` zeigen noch das alte Fenster und werden mit der Version erneuert. Logo: `bilder/logo.svg`
+
+### Nächste Version: ältere Versionen laden
+
+- **Art:** neu
+- **Was ist anders:** Unten links im PC-Fenster stehen Version und Update-Suche. Dort lässt sich auch eine ältere Version ab 1.18.0 installieren. Dafür fragt AirDeck bei GitHub zusätzlich die Liste der Versionen ab (api.github.com).
+- **Stelle auf der Webseite:** Funktionen und Datenschutz
+- **Text Deutsch:** Updates mit einem Klick, und wenn nötig auch zurück zu einer älteren Version.
+- **Text Englisch:** Update with one click, and go back to an older version if you need to.
+- **Bild:** keins
 
 ## So kommt ein Eintrag dazu
 

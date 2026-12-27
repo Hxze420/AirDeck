@@ -296,6 +296,12 @@ dialog::backdrop{background:#000A}
 #sheet.ask{width:min(400px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 24px);margin:auto;padding:22px;border:1px solid #434A54;border-radius:26px;background:#16181B}
 .ask h1{font-size:22px}.ask p{color:#C3C8CE;overflow-wrap:anywhere}
 .ask .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.ask .stop{background:#B3322F;color:#fff;font-weight:700}
+/* Vorschau im PC-Fenster: nur das Raster, alles andere steht im Fenster drumherum */
+.bare :is(#deck>header,.side,#msg){display:none!important}
+.bare .edit .cell:not(.sel):hover{border-color:#8D96A1}
+.bare .edit .near:not(:hover){border-color:transparent}
+.bare .edit .empty.near:not(:hover){border-color:#59616B}
+.bare .edit .empty{cursor:pointer}
 /* Größere Tasten bekommen ein größeres Symbol */
 .key.sv .tile{zoom:1.25}
 .key.sq .tile{zoom:1.7}
@@ -330,7 +336,7 @@ dialog .bar p:empty{display:none}
 <body>
 <section id="pair" hidden>
   <h1>Mit dem PC koppeln</h1>
-  <p>Klick am PC in AirDeck oben rechts auf „Handy koppeln“. Dort stehen QR-Code und Code.</p>
+  <p>Klick am PC in AirDeck links auf „Handy koppeln“. Dort stehen QR-Code und Code.</p>
   <form id="pairForm" style="display:flex;flex-direction:column;gap:14px">
     <label>Code<input type="text" id="code" autocomplete="off" autocapitalize="characters" maxlength="8" required></label>
     <button class="btn pri">Koppeln</button>
@@ -349,6 +355,9 @@ dialog .bar p:empty{display:none}
 translatePage();
 const $ = (id) => document.getElementById(id);
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).has('local');
+// Vorschau im PC-Fenster: Ein Klick wählt aus, geändert wird im Fenster daneben. Die Funktionen dafür stehen bei window.deck.
+const BARE = LOCAL && parent !== window && new URLSearchParams(location.search).has('bare');
+document.documentElement.classList.toggle('bare', BARE);
 const ICONS = {
   globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18c-5-5-5-13 0-18',
   music: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0',
@@ -378,7 +387,7 @@ const store = { get: (k) => { try { return localStorage.getItem(k); } catch { re
 const params = new URLSearchParams(location.hash.slice(1));
 let token = store.get('token') || params.get('t') || '';
 let mode = LOCAL ? 'auto' : store.get('mode') || 'auto';
-let rev = -1, layouts = [], state = null, edit = false, sel = [], moving = -1, library = null, live = [], shown = '', busy = false;
+let rev = -1, layouts = [], state = null, edit = BARE, sel = [], moving = -1, library = null, live = [], shown = '', busy = false;
 
 function el(tag, props, ...kids) {
   const e = document.createElement(tag);
@@ -402,7 +411,7 @@ async function api(path, body) {
   return j;
 }
 let old;
-function say(t, err) { $("msg").textContent = t; $("msg").className = err ? "err" : ""; clearTimeout(old); old = setTimeout(() => $("msg").classList.add("old"), err || edit ? 5000 : 2500); }
+function say(t, err) { if (BARE && t) parent.say(t); $("msg").textContent = t; $("msg").className = err ? "err" : ""; clearTimeout(old); old = setTimeout(() => $("msg").classList.add("old"), err || edit ? 5000 : 2500); }
 const fail = (e) => say(e.known ? e.message : T('Der PC antwortet nicht.'), true);
 
 // ---- Kopplung ----
@@ -505,12 +514,13 @@ function moveTo(it, target) {
   const g = geo(), before = cellsOf(it), old = it[g.pos], s = it[g.span];
   if ((s === "h" || s === "q") && target % g.cols === g.cols - 1) target--;
   if ((s === "v" || s === "q") && target + g.cols >= count(g)) target -= g.cols;
-  moving = -1; sel = [];
+  moving = -1; sel = BARE ? [old] : [];
   if (target === old) { draw(); return say(hint()); }
   const l = current(), undo = JSON.stringify(l.items);
   it[g.pos] = target;
   if (!fit(l, g, it, before.filter((x) => !cellsOf(it).includes(x)))) { l.items = JSON.parse(undo); draw(); return say(T('Dort ist nicht genug Platz.'), true); }
-  save();
+  if (BARE) sel = [it[g.pos]];
+  return save();
 }
 
 // Ziehen mit Maus oder Finger, nur beim Bearbeiten.
@@ -527,7 +537,7 @@ function dragable(e, it) {
       if (m.pointerId !== d.pointerId) return;
       const x = m.clientX - d.clientX, y = m.clientY - d.clientY;
       if (!on && Math.hypot(x, y) < 8) return;
-      if (!on) { on = dragged = busy = true; e.setPointerCapture(d.pointerId); e.classList.add('drag'); say(T('Auf den neuen Platz ziehen.')); }
+      if (!on) { on = dragged = busy = true; e.setPointerCapture(d.pointerId); e.classList.add('drag'); if (!BARE) say(T('Auf den neuen Platz ziehen.')); }
       e.style.transform = 'translate(' + x + 'px,' + y + 'px)';
     };
     const end = (u) => {
@@ -538,6 +548,7 @@ function dragable(e, it) {
       const c = u.type === 'pointerup' ? cellAt(u.clientX, u.clientY) : -1;
       setTimeout(() => { dragged = false; }, 0);
       if (c < 0) { draw(); return say(hint()); }
+      if (BARE) return queue(() => moveTo(at(it[g.pos]) || it, Math.max(0, c - grab))); // inzwischen kann neu geladen worden sein
       moveTo(it, Math.max(0, c - grab));
     };
     addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
@@ -784,7 +795,7 @@ function paintBacks() {
 let drawnWide = null;
 function relayout() {
   if (held !== null || busy || !layouts.length || $('sheet').open) return;
-  if (drawnWide !== isWide()) { sel = []; moving = -1; return draw(); }
+  if (drawnWide !== isWide()) { sel = BARE ? sameItem(drawnWide) : []; moving = -1; return draw(); }
   fitSize();
   const l = current();
   if (l.look && l.look.keys && l.look.keys.mode === 'wall') paintBacks();
@@ -794,6 +805,7 @@ wideQuery.addEventListener('change', relayout);
 addEventListener('resize', relayout);
 
 function draw() {
+  if (BARE && pressed) { drawLater = true; return; }
   $('deck').classList.toggle('nobar', hiddenBar());
   drawTabs();
   live = []; clocks = [];
@@ -830,7 +842,7 @@ function draw() {
     place(b, it);
   }
   // Freie Plätze sind immer zu sehen. Ein Tipp legt dort direkt eine Taste an.
-  for (let s = 0; s < count(g); s++) if (!at(s)) place(el('button', { className: 'cell empty' + (edit ? '' : ' free'), ariaLabel: T('Freier Platz ') + (s + 1) + (edit ? '' : T(', Taste hinzufügen')), onclick: () => { if (edit) return tap(s); if (busy) return; sel = [s]; openSheet(null); } }, '+'), { [g.pos]: s, kind: "empty" });
+  for (let s = 0; s < count(g); s++) if (!at(s)) place(el('button', { className: 'cell empty' + (edit ? '' : ' free'), ariaLabel: T('Freier Platz ') + (s + 1) + (edit && !BARE ? '' : T(', Taste hinzufügen')), onclick: () => { if (edit) return tap(s); if (busy) return; sel = [s]; openSheet(null); } }, '+'), { [g.pos]: s, kind: "empty" });
   grid.className = edit ? "edit" : "";
   grid.style.gridTemplate = `repeat(${g.rows},minmax(0,1fr)) / repeat(${g.cols},minmax(0,1fr))`;
   grid.replaceChildren(...kids);
@@ -839,6 +851,7 @@ function draw() {
   drawFoot();
   fitSize();
   paintBacks();
+  if (BARE && parent.deckDrawn) parent.deckDrawn();
 }
 // Bei vielen Knöpfen rücken die Inhalte zusammen, je nach echter Höhe auf diesem Gerät.
 function fitSize() {
@@ -969,7 +982,7 @@ async function fullscreen() {
   d.replaceChildren(el("header", {}, el("h1", { id: "sheetTitle" }, T("Vollbild einrichten")), el("button", { type: "button", className: "btn", style: "flex:none", onclick: () => d.close() }, T("Schließen"))),
     el("p", {}, T("Dein Browser blendet die Adresse nicht aus. Als App vom Home-Bildschirm startet das Deck ohne sie. Das machst du nur einmal:")),
     el("ol", { className: "steps" }, step(T("Tippe im Browser auf das Teilen-Symbol, das Quadrat mit dem Pfeil nach oben.")), step(T("Wähle „Zum Home-Bildschirm“. Siehst du „Als Web-App öffnen“, lass es eingeschaltet.")), step(T("Tippe auf „Hinzufügen“ und öffne das Deck über das neue Symbol."))),
-    el("p", {}, T("Fragt es dort nach einem Code, klick am PC in AirDeck oben rechts auf „Handy koppeln“.")));
+    el("p", {}, T("Fragt es dort nach einem Code, klick am PC in AirDeck links auf „Handy koppeln“.")));
   openBox(d);
 }
 document.addEventListener("fullscreenchange", () => { if (layouts.length) draw(); });
@@ -980,6 +993,7 @@ $("sheet").addEventListener("close", () => { if (!edit) sel = []; if (layouts.le
 
 // ---- Bearbeiten ----
 const hint = () => {
+  if (BARE) return '';
   if (moving >= 0) return T('Wohin? Tippe den neuen Platz an.');
   if (sel.length === 2) return T('Welches Widget soll auf diese beiden Plätze?');
   if (!sel.length) return T('Zieh etwas an seinen neuen Platz oder tippe es an.');
@@ -988,6 +1002,12 @@ const hint = () => {
 };
 function tap(slot) {
   if (dragged) return;
+  if (BARE) {
+    if (moving >= 0) { const from = moving; return queue(() => moveTo(at(from), slot)); }
+    const x = at(slot);
+    sel = [x ? x[geo().pos] : slot]; draw();
+    return x ? null : parent.deckFree();
+  }
   const it = at(slot), first = sel.length === 1 ? at(sel[0]) : null;
   if (moving >= 0) return moveTo(at(moving), slot);
   if (sel.includes(slot) || (it && !single(it) && sel.includes(it[geo().pos]))) sel = [];
@@ -1012,13 +1032,13 @@ async function setWidget(type) {
 
 // Bringt ein GIF in der gewünschten Größe unter. Andere Widgets weichen aus,
 // fehlende Felder kommen von freien Plätzen und zuletzt von Tasten, die sich das GIF merkt.
-function placeGif(l, w, size) {
+function placeGif(l, w, size, spans = GIF_SPANS[size]) {
   const g = geo(), isNew = !l.items.includes(w), have = isNew ? 0 : area(w), need = AREA[size] - have;
   if (isNew) l.items.push(w);
   const n = l.items.indexOf(w), undo = JSON.stringify(l.items), own = isNew ? [] : cellsOf(w), tries = [];
   const isWidget = (x) => at(x) && at(x) !== w && !single(at(x));
   if (isNew) w[g.pos] = undefined;
-  for (const s of GIF_SPANS[size]) for (let p = 0; p < count(g); p++) {
+  for (const s of spans) for (let p = 0; p < count(g); p++) {
     const c = cover(p, s, g);
     if (c) tries.push({ p, s, c, cost: 20 * c.filter(isWidget).length - 10 * c.filter((x) => own.includes(x)).length + 3 * c.filter((x) => at(x) && single(at(x))).length + (s === 'v' ? 2 : 0) - p / 100 });
   }
@@ -1041,9 +1061,9 @@ function placeGif(l, w, size) {
 }
 
 // Ändert die Größe einer Taste oder eines GIFs. Verdeckte Tasten merkt es sich, beim Verkleinern kommen sie zurück.
-function sizeGif(l, it, size) {
+function sizeGif(l, it, size, spans) {
   if (sizeOf(it) === size) return it;
-  if (AREA[size] > area(it)) return placeGif(l, it, size);
+  if (AREA[size] > area(it)) return placeGif(l, it, size, spans);
   const g = geo(), undo = JSON.stringify(l.items), n = l.items.indexOf(it), under = it.under || [], keep = AREA[size];
   const a = cellsOf(it, tallOf(l)), b = cellsOf(it, wideOf(l));
   it.span = it.wspan = size; it.under = under.slice(0, keep);
@@ -1085,6 +1105,7 @@ window.deck = {
     const was = edit;
     mode = layout; edit = true; sel = []; moving = -1;
     let ok = false;
+    $("msg").textContent = "";
     try { ok = await f(current()); } finally { edit = was; sel = []; draw(); }
     if (!ok) throw new Error($("msg").textContent || T("Das hat nicht geklappt."));
   },
@@ -1106,6 +1127,83 @@ window.deck = {
     return save();
   })
 };
+
+// ---- Vorschau im PC-Fenster ----
+// Änderungen laufen nacheinander, denn jede braucht den Stand, den die vorige gespeichert hat.
+let line = Promise.resolve();
+const queue = (f) => { const p = line.then(f); line = p.catch(() => {}); return p; };
+// Solange die Maus gedrückt ist, wird nicht neu gezeichnet. Sonst ginge der Klick ins Leere.
+let pressed = false, drawLater = false;
+if (BARE) {
+  addEventListener('pointerdown', () => { pressed = true; }, true);
+  for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => setTimeout(() => { pressed = false; if (drawLater) { drawLater = false; draw(); } }, 0));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('sheet').open) deck.clear(); });
+  for (const e of ['dragover', 'drop']) addEventListener(e, (d) => d.preventDefault()); // fallen gelassene Dateien nicht öffnen
+}
+// Bleibt beim Wechsel zwischen Hoch- und Querformat auf demselben Element.
+function sameItem(wide) {
+  const l = current(), g = wide ? wideOf(l) : tallOf(l), it = sel.length ? l.items.find((x) => cellsOf(x, g).includes(sel[0])) : null;
+  return it ? [it[geo().pos]] : [];
+}
+// Ändert das ausgewählte Element. f bekommt Layout, Element und Platz und gibt zurück, was danach ausgewählt ist.
+function act(f) {
+  const slot = sel[0], id = current().id, of = isWide() ? wideOf : tallOf;
+  return queue(() => {
+    const l = layouts.find((x) => x.id === id);
+    if (!l) return false;
+    const undo = JSON.stringify(l.items), done = f(l, l.items.find((x) => cellsOf(x, of(l)).includes(slot)), slot);
+    if (!done) { l.items = JSON.parse(undo); draw(); return false; }
+    if (current() === l && sel[0] === slot) sel = done.kind ? [done[geo().pos]] : [];
+    return save();
+  });
+}
+const full = () => { say(T('Dafür ist nicht genug Platz. Entferne zuerst ein Widget.'), true); return null; };
+if (BARE) Object.assign(deck, {
+  kit: { ICONS, COLORS, SITES, FOLDERS, CMDS, WIDGETS, TYPE_ICON, tile, isSwitch, sizeOf, name: stockName },
+  now() {
+    const l = current(), it = l && sel.length ? at(sel[0]) : null;
+    return l ? { layout: l, item: it || null, span: it ? it[geo().span] || '1' : '', moving: moving >= 0, state } : null;
+  },
+  show(id) { mode = id; sel = []; moving = -1; draw(); },
+  clear() { sel = []; moving = -1; draw(); },
+  move() { moving = sel[0]; draw(); },
+  test() { const it = at(sel[0]); if (it) press(it); },
+  // Andere Änderungen vom PC-Fenster einreihen und danach den neuen Stand holen
+  queue,
+  sync: () => queue(async () => { await load(); if (sel.length && !at(sel[0])) sel = []; draw(); }),
+  // Farbe oder Name schon zeigen, gespeichert wird mit set
+  peek(what) { const it = at(sel[0]); if (it) { Object.assign(it, what); draw(); } },
+  set: (what) => act((l, it) => it && Object.assign(it, what)),
+  look: (id, look, all) => queue(() => { layouts.forEach((l) => { if (all || l.id === id) l.look = look; }); return save(); }),
+  plain: (id) => queue(() => { layouts.forEach((l) => { if (l.id === id) l.items.forEach((x) => { delete x.bg; }); }); return save(); }),
+  grid: (id, cols, rows) => queue(() => deck.resize(id, cols, rows)),
+  gif: (id, media) => queue(async () => {
+    await deck.put(id, media, '1');
+    const it = current().items.find((x) => x.widget === 'gif' && x.media === media);
+    if (it) { sel = [it[geo().pos]]; draw(); }
+  }),
+  remove: () => act((l, it) => it && takeOff(l, it)),
+  // Legt etwas auf den gewählten Platz oder ersetzt, was dort liegt. Eine Taste unter einem Widget merkt es sich.
+  place: (what) => act((l, old, slot) => {
+    const g = geo(), wid = what.kind === 'widget', gif = what.widget === 'gif';
+    let under = (old && old.under) || [];
+    if (old && old.kind === 'key' && wid) under = [{ ...old, under: undefined }, ...under.slice(1)];
+    const it = { ...(old ? { slot: old.slot, wide: old.wide, span: old.span, wspan: old.wspan, ...(old.bg && !gif && { bg: old.bg }) } : { [g.pos]: slot, span: '1', wspan: '1' }), ...what, under };
+    l.items = l.items.filter((x) => x !== old); l.items.push(it);
+    if (!fit(l, g, it) || !fitAll(l)) return full();
+    return wid && !gif && sizeOf(it) !== 'h' ? sizeGif(l, it, 'h') || full() : it;
+  }),
+  // s gilt für das gezeigte Format: 1, h = 2 breit, v = 2 hoch, q = 2 x 2
+  size: (s) => act((l, it) => {
+    const g = geo(), before = it ? cellsOf(it) : [];
+    if (!it || it[g.span] === s) return it;
+    if (AREA[s] !== area(it)) return sizeGif(l, it, s, [s]) || full();
+    it[g.span] = s;
+    if (s === 'h' && it[g.pos] % g.cols === g.cols - 1) it[g.pos]--;
+    if (s === 'v' && it[g.pos] + g.cols >= count(g)) it[g.pos] -= g.cols;
+    return fit(l, g, it, before.filter((x) => !cellsOf(it).includes(x))) ? it : full();
+  })
+});
 
 // Anzahl der Knöpfe ändern. Was in das neue Raster passt, bleibt in seiner Zeile und Spalte.
 function resize(l, cols, rows) {
@@ -1221,10 +1319,13 @@ async function openGifs() {
   openBox(d);
   try { await list(); } catch (e) { err.textContent = e.known ? e.message : T("Der PC antwortet nicht."); }
 }
-function removeSel() {
-  const l = current(), it = at(sel[0]);
+function takeOff(l, it) {
   l.items = l.items.filter((x) => x !== it);
   [0, 1, 2, 3].forEach((i) => { const u = (it.under || [])[i]; if (u) l.items.push({ ...u, span: "1", wspan: "1", slot: cellsOf(it, tallOf(l))[i], wide: cellsOf(it, wideOf(l))[i] }); });
+  return true;
+}
+function removeSel() {
+  takeOff(current(), at(sel[0]));
   sel = [];
   return save();
 }
@@ -1232,12 +1333,13 @@ async function save() {
   layouts.forEach(fitAll);
   let good = false;
   busy = true; draw();
-  try { const j = await api("layouts", { rev, layouts }); rev = j.rev; layouts = j.layouts; layouts.forEach(fitAll); good = true; say(T("Gespeichert.")); }
+  try { const j = await api("layouts", { rev, layouts }); rev = j.rev; layouts = j.layouts; layouts.forEach(fitAll); good = true; if (!BARE) say(T("Gespeichert.")); }
   catch (e) { fail(e); try { await load(); } catch {} }
   busy = false; draw();
   return good;
 }
 function drawFoot() {
+  if (BARE) return;
   $("deck").classList.toggle("picking", edit && sel.length > 0);
   const b = (t, f, pri) => el('button', { className: 'btn' + (pri ? ' pri' : ''), onclick: f }, t), f = $('foot');
   if (!edit) {
@@ -1355,7 +1457,7 @@ async function tick() {
     if (was && was.bar !== s.bar && !edit && layouts.length) draw();
     if (version && version !== s.v && !edit && !$("sheet").open) return location.reload(); // neue Fassung am PC
     version = version || s.v;
-    if (s.rev !== rev && !busy && !$('sheet').open) { await load(); sel = []; moving = -1; draw(); }
+    if (s.rev !== rev && !busy && !$('sheet').open) { await load(); if (!BARE || !sel.length || !at(sel[0])) sel = []; moving = -1; draw(); }
     $('pc').textContent = s.pc; $("pc").className = ""; $("deck").classList.remove("lost");
     if (!current() || shown !== current().id + rev) draw();
     else live.forEach((f) => f(s));

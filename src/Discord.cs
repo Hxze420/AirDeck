@@ -58,7 +58,6 @@ static class Discord
 
     public static void Setup(D b)
     {
-        if (J.S(b, "invite") == "True") { System.Diagnostics.Process.Start("https://discord.gg/7M2S966R8e"); return; }
         if (J.S(b, "portal") == "True") { System.Diagnostics.Process.Start("https://discord.com/developers/applications"); return; }
         if (J.S(b, "off") == "True") { lock (gate) saved = null; Store(); ask = false; status = "off"; note = ""; Drop(); wake.Set(); return; }
         string id = J.S(b, "id").Trim(), secret = J.S(b, "secret").Trim();

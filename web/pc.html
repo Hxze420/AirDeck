@@ -2,227 +2,301 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>AirDeck Einstellungen</title>
+<title>AirDeck</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap">
 <link rel="icon" href="/icon.png">
 <script src="/qr.js"></script>
 <script src="/lang.js"></script>
 <style>
-*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#59616B transparent}
-html{scrollbar-gutter:stable;background:#0F1113}
+:root{--bg:#0F1113;--pane:#16181B;--card:#1D2024;--up:#2A2E34;--line:#2A2E34;--edge:#59616B;--text:#F4F5F6;--dim:#AEB5BD;--gold:#F2C14E;--ink:#17191C;--ok:#5FD38D}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#434A54 transparent}
 [hidden]{display:none!important}
-body{margin:0;background:#0F1113;color:#F4F5F6;font:500 16px/1.45 Barlow,system-ui,sans-serif}
-button,input,select{font:inherit;color:inherit}
-button{border:0;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
-h1,h2,p{margin:0}
-h1{font-size:34px;line-height:40px;font-weight:700}
-h2{font-size:22px;line-height:28px;font-weight:700}
-.page{max-width:1240px;margin:auto;padding:32px;display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}
-main{flex:999 1 540px;min-width:0;display:flex;flex-direction:column;gap:40px}
-section{display:flex;flex-direction:column;gap:12px}
-aside{flex:1 1 340px;max-width:400px;display:flex;flex-direction:column;gap:12px}
-iframe{width:100%;height:760px;border:1px solid #434A54;border-radius:28px;background:#0F1113}
-.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:#1D2024}
-.seg button{flex:1;min-height:44px;border-radius:10px;background:none;color:#C3C8CE;font-weight:600}
-.seg [aria-pressed=true]{background:#F2C14E;color:#17191C}
-@media (min-width:1000px) and (min-height:700px){aside:not(.wide){position:sticky;top:12px}aside:not(.wide) iframe{height:min(760px,calc(100vh - 210px))}}
-.grow.dir{flex-basis:250px}
-header{order:-2;flex:1 1 100%;display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:-12px}
-.btn.qrbtn{display:flex;align-items:center;gap:10px;flex:none;min-height:52px;background:#F2C14E;color:#17191C;font-weight:700}
-.qrbtn svg{width:28px;height:28px}
-dialog{width:min(680px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:24px;border:1px solid #434A54;border-radius:26px;background:#16181B;color:#F4F5F6;overflow:auto}
-dialog[open]{display:flex;flex-direction:column;gap:14px}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:500 15px/1.4 Barlow,Bahnschrift,"Segoe UI",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit;margin:0}
+button{border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+button:disabled{opacity:.4;cursor:default}
+:is(button,input,select,summary):focus-visible{outline:2px solid #fff;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1{font-size:24px;line-height:30px;font-weight:700}
+h2{font-size:18px;line-height:24px;font-weight:700}
+h3{font-size:14px;line-height:20px;font-weight:600;color:var(--dim)}
+svg{display:block;width:20px;height:20px;flex:none}
+.dim{color:var(--dim)}.small{font-size:14px}
+.grow{flex:1;min-width:0}
+.cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row{display:flex;align-items:center;gap:10px}
+.col{display:flex;flex-direction:column;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border-radius:10px;background:var(--up);font-weight:600;white-space:nowrap}
+.btn:hover:not(:disabled){background:#363B43}
+.btn.pri{background:var(--gold);color:var(--ink)}
+.btn.pri:hover:not(:disabled){background:#FFD36B}
+.btn.stop{background:#B3322F;color:#fff}
+.btn.stop:hover{background:#C93D39}
+.ico{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;color:var(--dim)}
+.ico:hover:not(:disabled){background:var(--up);color:var(--text)}
+.link{color:var(--gold);text-decoration:underline;font-weight:600}
+input:not([type]),input[type=text],input[type=search],input[type=password],select{width:100%;height:40px;padding:0 12px;border:1px solid var(--edge);border-radius:10px;background:var(--bg);min-width:0}
+input[type=color]{width:100%;height:40px;padding:3px;border:1px solid var(--edge);border-radius:10px;background:var(--bg);cursor:pointer}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--gold)}
+.seg{display:flex;gap:3px;padding:3px;border-radius:12px;background:var(--card)}
+.seg button{flex:1;min-height:36px;padding:0 8px;border-radius:9px;text-align:center;font-weight:600;color:var(--dim);white-space:nowrap}
+.seg button:hover{color:var(--text)}
+.seg [aria-pressed=true]{background:#434A54;color:#fff}
+.insp .seg,.card .seg{background:var(--bg)}
+.sw{position:relative;flex:none;width:46px;height:26px;border-radius:13px;background:#434A54;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw[aria-checked=true]{background:#1E8A4C}
+.sw[aria-checked=true]::after{transform:translateX(20px)}
+.dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.dot.off{background:#8D96A1}.dot.bad{background:#F0656B}
+
+/* Leiste links */
+#app{height:100%;display:grid;grid-template-columns:228px minmax(0,1fr)}
+.nav{display:flex;flex-direction:column;gap:4px;padding:18px 12px 12px;background:var(--pane);border-right:1px solid var(--line);min-height:0;overflow:auto}
+.logo{display:flex;align-items:center;gap:11px;padding:0 8px 16px;font-size:21px;font-weight:700}
+.logo svg{width:36px;height:36px}
+.nav .to{display:flex;align-items:center;gap:12px;flex:none;min-height:44px;padding:0 12px;border-radius:10px;font-weight:600;color:var(--dim)}
+.nav .to:hover{color:var(--text)}
+.nav .to[aria-current=page]{background:var(--up);color:var(--text)}
+.nav .to[aria-current=page] svg{color:var(--gold)}
+.state{margin-top:auto;padding:14px 12px 12px;font-size:14px;line-height:19px;color:var(--dim);overflow-wrap:anywhere}
+.state b{color:var(--text)}
+.state .row{gap:8px}
+#openPair{min-height:46px;flex:none}
+.ver{display:flex;align-items:center;gap:2px;margin:10px 0 0 12px}
+.ver .t{flex:1;min-width:0;display:flex;flex-direction:column;padding:4px 0;border-radius:8px;font-size:14px;line-height:19px;color:var(--dim)}
+.ver .t b{font-size:15px;color:var(--text)}
+.ver .t span{white-space:nowrap}
+.ver .new{color:var(--gold);font-weight:600}
+.ver .ico{width:34px;height:34px;color:var(--text)}
+.ver .round{border-radius:50%;background:var(--up)}
+.ver .round:disabled{opacity:1;color:var(--gold)}
+.ver .round svg{width:18px;height:18px}
+.ver .arrow{width:28px;color:var(--dim)}
+.links{display:flex;gap:4px;margin:4px 0 0 4px}
+.links .ico{width:36px;height:36px;color:var(--text)}
+.links .ico:last-child{margin-left:auto}
+.links [aria-current=page]{color:var(--gold);background:var(--up)}
+.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Seiten */
+#pages{position:relative;min-width:0;min-height:0}
+/* Die Deck-Seite bleibt immer in voller Größe, sonst hielte sich das Deck darin für gedreht. */
+#deckPage{position:absolute;inset:0}
+#deckPage.away{visibility:hidden}
+.page{position:absolute;inset:0;overflow:auto;padding:28px 36px 40px}
+.page>*{max-width:760px}
+.page>header{margin-bottom:20px}
+.page>header p{margin-top:4px;color:var(--dim)}
+.card{display:flex;flex-direction:column;border-radius:16px;background:var(--pane);border:1px solid var(--line);margin-bottom:16px}
+.card>.line{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px}
+.card>.line+.line{border-top:1px solid var(--line)}
+.card>.title{padding:14px 16px 4px}
+.line>.t{flex:1;min-width:0;overflow-wrap:anywhere}
+.line>.t p{font-size:14px;color:var(--dim)}
+.line :is(select,input),.line .seg{width:210px;flex:none}
+.steps{margin:0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:6px}
+.line.rule :is(select,input){flex:1;width:auto}
+.line.rule>.last{flex:0 1 210px}
+.rule span{flex:none;color:var(--dim)}
+.rule span.grow{flex:1}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+fieldset:disabled{opacity:.45}
+fieldset:disabled *{cursor:default}
+
+/* Seite „Deck“ */
+#deckPage{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 336px}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0;min-height:68px;padding:10px 20px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:4px;min-width:0;overflow-x:auto;padding:2px}
+.tabs button{display:flex;align-items:center;gap:8px;flex:none;min-height:40px;padding:0 15px;border-radius:10px;font-weight:600;color:var(--dim)}
+.tabs button:hover{color:var(--text)}
+.tabs [aria-pressed=true]{background:var(--gold);color:var(--ink)!important}
+.tabs [aria-pressed=true] .dot{background:#12713B}
+.tabs .over{outline:2px solid var(--gold);outline-offset:-2px}
+.prof{margin-left:auto;max-width:300px}
+.stage{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 20px}
+.stage>.seg{flex:none;width:250px}
+#box{flex:1;min-height:0;width:100%;display:grid;place-items:center}
+.stage>p{flex:none;font-size:14px;color:var(--dim);text-align:center}
+#shell{position:relative}
+iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;outline:1px solid #434A54;border-radius:34px;background:var(--bg)}
+#box.cover iframe{position:fixed;inset:0;z-index:10;width:100%!important;height:100%!important;outline:0;border-radius:0;background:none;transform:none!important}
+.insp{min-height:0;overflow:auto;background:var(--pane);border-left:1px solid var(--line);padding:18px}
+.form{display:flex;flex-direction:column;gap:18px}
+.who{display:flex;align-items:center;gap:12px}
+.who h2,.who p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:#fff;overflow:hidden}
+.tile svg{width:56%;height:56%}
+.tile img{width:100%;height:100%;object-fit:contain}
+.act{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 6px 0 12px;border-radius:10px;background:var(--card)}
+.act .btn{min-height:36px}
+.sws{display:flex;gap:6px}
+.sws button{flex:1;height:34px;border-radius:9px;border:2px solid transparent}
+.sws [aria-pressed=true]{border-color:#fff}
+.grids{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.grids button{height:38px;border-radius:9px;background:var(--card);text-align:center;font-weight:600;color:var(--dim)}
+.grids button:hover{color:var(--text)}
+.grids [aria-pressed=true]{background:#434A54;color:#fff}
+.themes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.themes button{height:40px;border-radius:10px;border:2px solid var(--line)}
+.themes [aria-pressed=true]{border-color:#fff}
+details{border-top:1px solid var(--line);padding-top:6px}
+summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-weight:600;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary svg{transition:transform .15s;color:var(--dim)}
+details[open] summary svg{transform:rotate(180deg)}
+details>.form{padding:6px 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:174px;overflow:auto}
+.pics button{height:52px;border-radius:9px;border:2px solid transparent;overflow:hidden;background:var(--bg)}
+.pics img{display:block;width:100%;height:100%;object-fit:cover}
+.pics [aria-pressed=true]{border-color:var(--gold)}
+.pics .new{display:grid;place-items:center;border:2px dashed var(--edge);color:var(--dim)}
+.val{display:flex;justify-content:space-between}
+.foot{display:flex;gap:6px;border-top:1px solid var(--line);padding-top:16px}
+.foot .btn{flex:1 1 auto;padding:0 8px;gap:6px}
+.note{padding:10px 12px;border-radius:10px;background:var(--card);font-size:14px;color:var(--dim)}
+.note ul{margin:4px 0 0;padding-left:18px}
+
+/* Menü, Dialog, Meldung */
+.menu{position:fixed;z-index:20;min-width:230px;max-width:300px;max-height:calc(100vh - 16px);overflow:auto;padding:6px;border-radius:14px;background:#24282D;border:1px solid #434A54;box-shadow:0 16px 40px #000B}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:2px 10px;border-radius:9px;font-weight:600}
+.menu button:hover:not(:disabled){background:#363B43}
+.menu hr{border:0;border-top:1px solid #434A54;margin:6px 4px}
+.menu h3{padding:6px 10px 2px}
+.menu svg{color:var(--dim)}
+.menu .on{color:var(--gold)}
+.menu .bad{color:#FFB4B4}
+.mini{flex:none;display:grid;gap:2px;width:26px;height:36px;padding:3px;border-radius:6px;background:var(--bg);border:1px solid var(--edge)}
+.mini i{border-radius:1.5px;background:var(--edge);min-width:0;min-height:0}
+.mini.face{place-items:center;padding:1px}
+.mini.face img{width:100%;height:100%;object-fit:contain}
+dialog{width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 48px);padding:0;border:1px solid #434A54;border-radius:20px;background:var(--pane);color:var(--text);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:#000B}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-aside.wide{order:-1;flex:1 1 100%;max-width:none}
-@media (min-width:1000px) and (min-height:800px){aside.wide{position:sticky;top:0;z-index:2;padding:12px 0;background:#0F1113}.wide .dim{display:none}}
-.wide .seg{width:min(100%,340px)}
-#box{position:relative}
-.wide iframe{display:block;width:860px;height:392px;transform-origin:0 0}
-#grip{display:none;position:absolute;right:-14px;bottom:-14px;width:30px;height:30px;padding:0;background:none;color:#8D96A1;cursor:nwse-resize;touch-action:none}
-#grip:hover,.sizing #grip{color:#F4F5F6}
-#grip svg{display:block;width:30px;height:30px;pointer-events:none}
-.wide #grip{display:block}
-#box.cover iframe{position:fixed;inset:0;z-index:10;width:100%;height:100%;border:0;border-radius:0;background:none;transform:none!important}
-.cover #grip{display:none}
-.sizing iframe{pointer-events:none}
-.dim{color:#C3C8CE}
-.pair{display:flex;flex-wrap:wrap;gap:24px;align-items:center;padding:24px;border-radius:22px;background:#F2C14E;color:#17191C}
-.pair svg{width:190px;height:190px;border-radius:12px;background:#fff;flex:none}
-.pair div{flex:1 1 240px;display:flex;flex-direction:column;gap:8px}
-.code{font-size:30px;line-height:36px;font-weight:700;letter-spacing:.08em}
-.item{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border:2px solid #1D2024;border-radius:16px;background:#1D2024;font-weight:600}
-.item.hit{border-color:#5FD38D}
-.item>span:first-child{min-width:44px}
-.grow{flex:1 1 120px;min-width:0}
-input,select{height:44px;padding:0 12px;border:1px solid #6B737E;border-radius:12px;background:#17191C;min-width:0}
-input[type=color]{width:56px;padding:4px;cursor:pointer}
-input[type=checkbox]{width:22px;height:22px;accent-color:#F2C14E;cursor:pointer}
-input[type=range]{padding:0;border:0;background:none;accent-color:#F2C14E}
-.col{display:flex;align-items:center;gap:8px}
-.btn{min-height:44px;padding:0 16px;border-radius:12px;background:#434A54;font-weight:600}
-.pri{background:#F2C14E;color:#17191C;font-weight:700}
-.theme{color:#fff;text-shadow:0 1px 3px #000;border:1px solid #59616B}
-.bar{display:flex;flex-wrap:wrap;gap:10px}
-.drop{display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px;border:2px dashed #59616B;border-radius:18px;text-align:center}
-.drop.over{border-color:#F2C14E;background:#1D2024}
-.gifs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
-.gifs>div{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:18px;background:#1D2024}
-.gifs img,.item img{width:100%;height:120px;object-fit:contain;border-radius:12px;background:#0F1113}
-.item img{width:72px;height:56px;flex:none}
-.pairs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.pairs>*{width:100%;padding:0 10px}
-.sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
-.sizes button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px;min-height:92px;padding:14px 8px 10px;border:2px solid transparent;border-radius:16px;background:#1D2024;font-weight:600}
-.sizes [aria-pressed=true]{border-color:#F2C14E}
-.dots{display:grid;gap:3px;margin:auto}
-.dots i{height:7px;border-radius:2px;background:#8D96A1}
-.sizes [aria-pressed=true] i{background:#F2C14E}
-.grab{flex:none;min-width:36px;height:44px;padding:0;border-radius:10px;background:none;color:#8D96A1;font-size:22px;line-height:1;cursor:grab;touch-action:none}
-.grab:hover{color:#F4F5F6}
-.lift{border-color:#F2C14E;box-shadow:0 8px 24px #000A}
-.lift .grab{cursor:grabbing}
-.btn:disabled{opacity:.4;cursor:default}
-#pcName{display:inline-flex;align-items:center;gap:6px;padding:2px 6px;margin:0 0 0 -6px;border-radius:8px;background:none;color:#F4F5F6;font-weight:600}
-#pcName svg{width:15px;height:15px;color:#8D96A1}
-#pcName:hover{background:#24282D}
-#pcName:hover svg{color:#F2C14E}
-#pcEdit{width:230px;height:34px;margin-right:4px}
-.dev .grow{flex:1 1 170px}
-.since{flex:1 1 100%;font-size:14px;font-weight:500}
-.item.dev>span:first-child{min-width:0}
-.since.on::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#5FD38D}
-#ruleBox{display:flex;flex-direction:column;gap:12px;min-width:0;margin:0;padding:0;border:0;transition:opacity .2s}
-#ruleBox:disabled{opacity:.4}
-#ruleBox:disabled *{cursor:not-allowed;opacity:1}
-#dcSetup{display:flex;flex-direction:column;gap:12px}
-#dcSetup[hidden]{display:none}
-#discord p{margin:0}
-#discord ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
-.link{padding:0;border:0;background:none;color:#F2C14E;font:inherit;text-decoration:underline;cursor:pointer}
-.dot{flex:none;width:10px;height:10px;border-radius:50%;background:#8D96A1}
-#dcDot{flex:none;min-width:0;width:10px;padding:0}
-.dot.on{background:#5FD38D}.dot.bad{background:#F0656B}
-.profs{flex:1 1 100%;display:flex;flex-direction:column;gap:8px;margin-top:4px;padding:10px 0 0 14px;border-top:1px solid #363B43}
-.prof{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 8px;border-radius:12px}
-.prof.on{background:#2A2E34}
-.prof .use{min-width:104px}
-.prof .use[aria-pressed=true]{background:#1E8A4C;color:#fff}
-.face{position:relative;flex:none;width:46px;height:46px}
-.face .pic{display:grid;place-items:center;width:46px;height:46px;padding:0;border-radius:10px;background:none;overflow:hidden}
-.face .pic img{width:46px;height:46px;object-fit:contain}
-.face .off{position:absolute;top:-7px;right:-7px;width:20px;height:20px;padding:0;border-radius:50%;background:#434A54;font-size:15px;line-height:18px}
-.face .off:hover{background:#B3363C}
-.mini{flex:none;display:grid;gap:2px;width:34px;height:46px;padding:3px;border-radius:7px;background:#0F1113;border:1px solid #59616B}
-.mini i{border-radius:2px;background:#59616B;min-width:0;min-height:0}
-.walls{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;max-height:250px;overflow:auto}
-.walls button{padding:0;height:80px;border:3px solid transparent;border-radius:14px;overflow:hidden;background:#0F1113}
-.walls [aria-pressed=true]{border-color:#F2C14E}
-.walls img{width:100%;height:100%;object-fit:cover;border-radius:10px}
-h3{margin:8px 0 0;font-size:17px;line-height:24px;font-weight:700}
-#msg{position:fixed;z-index:3;left:50%;bottom:24px;transform:translateX(-50%);padding:12px 20px;border-radius:14px;background:#F4F5F6;color:#17191C;font-weight:600;max-width:90vw}
-.tools{display:flex;gap:10px;align-items:center;flex:none}
-.lang{display:flex;align-items:center;gap:8px;min-height:50px}
-.lang span{opacity:.45}
-.lang .on{opacity:1;color:#F2C14E}
+dialog.slim{width:min(440px,calc(100vw - 32px))}
+.head{flex:none;display:flex;align-items:center;gap:12px;padding:16px 16px 12px 22px}
+.head h2{flex:1;min-width:0;overflow-wrap:anywhere}
+.body{flex:1;min-height:0;overflow:auto;padding:4px 22px 22px;display:flex;flex-direction:column;gap:14px}
+.body .two .btn{white-space:normal}
+.picker{flex:0 1 560px;height:560px;min-height:0;display:flex;flex-direction:column;gap:12px;padding:0 22px 22px}
+.find{position:relative;flex:none}
+.find svg{position:absolute;left:12px;top:10px;color:var(--dim)}
+.find input{padding-left:40px}
+.pick{flex:1;min-height:0;display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px}
+.cats{display:flex;flex-direction:column;gap:2px;overflow:auto;padding:2px}
+.cats button{display:flex;align-items:center;gap:10px;min-height:42px;flex:none;padding:0 12px;border-radius:10px;font-weight:600;color:var(--dim)}
+.cats button:hover{color:var(--text)}
+.cats [aria-pressed=true]{background:var(--up);color:var(--text)}
+.cats [aria-pressed=true] svg{color:var(--gold)}
+.list{min-height:0;min-width:0;overflow:auto;display:flex;flex-direction:column;gap:2px;padding:2px}
+.list .opt{display:flex;align-items:center;gap:12px;flex:none;min-height:50px;padding:6px 10px;border-radius:10px;font-weight:600}
+.list .opt:hover{background:var(--card)}
+.list .opt[aria-pressed=true]{background:var(--up)}
+.list .tile{width:34px;height:34px;border-radius:10px}
+.list .num{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:var(--ink);font-size:14px}
+.list .extra{display:flex;flex-direction:column;gap:8px;flex:none;margin:8px 2px 2px;padding-top:12px;border-top:1px solid var(--line)}
+.list .first{border:0;padding:0;margin:0 2px 10px}
+.list .stick{position:sticky;bottom:-2px;padding-bottom:4px;background:var(--pane)}
+.wids{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;flex:none}
+.wids button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:112px;padding:10px;border-radius:14px;background:var(--card);font-weight:600;border:2px solid transparent}
+.wids button:hover{border-color:var(--edge)}
+.wids svg{width:34px;height:34px;color:var(--gold)}
+.qr{display:flex;flex-wrap:wrap;gap:22px;align-items:center}
+.qr svg{width:200px;height:200px;border-radius:14px;background:#fff}
+.code{font-size:32px;line-height:40px;font-weight:700;letter-spacing:.1em;color:var(--gold)}
+.olds{display:flex;flex-direction:column;gap:8px}
+.olds button{display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.olds button:hover{border-color:var(--gold)}
+.prog{height:8px;border-radius:4px;background:var(--up);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s linear}
+#msg{position:fixed;z-index:50;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;padding:10px 18px;border-radius:12px;background:#F4F5F6;color:var(--ink);font-weight:600;max-width:calc(100vw - 32px);pointer-events:none}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.gal>div{border-radius:14px;overflow:hidden;background:var(--pane);border:1px solid var(--line)}
+.gal img{display:block;width:100%;height:120px;object-fit:contain;background:var(--bg)}
+.gal .cap{display:flex;align-items:center;gap:2px;min-height:48px;padding:4px 4px 4px 12px}
+.drop{display:flex;align-items:center;gap:14px;padding:18px;margin-bottom:16px;border:2px dashed #434A54;border-radius:16px}
+.dropping .drop{border-color:var(--gold);background:var(--card)}
+@media (max-width:1080px){
+  #app{grid-template-columns:64px minmax(0,1fr)}
+  .nav{padding:14px 8px}
+  .logo{padding:0 6px 12px}
+  .logo span,.nav .to span,.state,#openPair span,.ver .t{display:none}
+  .ver{flex-direction:column;margin:10px 0 0}
+  .links{flex-direction:column;align-items:center;margin:4px 0 0}
+  .links .ico:last-child{margin:0}
+  .nav .to{justify-content:center;padding:0}
+  #openPair{margin-top:auto;padding:0}
+  #deckPage{grid-template-columns:minmax(0,1fr) 300px}
+  .page{padding:22px 20px}
+}
+@media (max-width:760px){
+  #deckPage{display:block;overflow:auto}
+  .top{flex-wrap:wrap}
+  .stage{height:560px}
+  .insp{border-left:0;border-top:1px solid var(--line);overflow:visible}
+  .card>.line{flex-wrap:wrap}
+  .rule :is(select,input){flex:1 1 40%!important}
+  .pick{grid-template-columns:130px minmax(0,1fr)}
+}
 </style>
 </head>
 <body>
-<div class="page">
-<header><div><h1>AirDeck</h1><p class="dim"><button id="pcName" title="Namen ändern" hidden><span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></button><input id="pcEdit" maxlength="24" aria-label="Name des PCs" hidden><span id="status">Verbinde …</span></p></div><div class="tools"><button class="btn lang" id="langBtn"><span>DE</span><span>EN</span></button><button class="btn qrbtn" id="openPair" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path fill="currentColor" d="M13 13h3v3h-3zM18 13h3v3h-3zM13 18h3v3h-3zM18 18h3v3h-3z"/></svg>Handy koppeln</button></div></header>
-<main>
-  <section>
-    <h2>Layouts</h2>
-    <p class="dim">Von oben nach unten ist die Reihenfolge, in der sie auf dem Deck stehen. Zieh am Griff oder nimm die Pfeile. Zum Umbenennen klick in den Namen.</p>
-    <p class="dim">Jedes Layout kann mehrere Profile haben, jedes mit eigenen Tasten, GIFs und Farben. Mit „Icon“ gibst du einem Profil ein Bild für die Auswahl am Handy. Unten bei „Knöpfe“ und „Farben“ und rechts im Deck änderst du immer das aktive Profil.</p>
-    <div id="layouts" style="display:contents"></div>
-    <div class="bar"><button class="btn pri" id="addLayout">Layout hinzufügen</button><p class="dim" id="layFull" style="align-self:center" hidden>Mehr als 8 Layouts sind nicht möglich.</p></div>
-    <label class="item"><input type="checkbox" id="barSwitch">Layout-Leiste auf dem Deck anzeigen</label>
-    <p class="dim">Ohne Haken verschwinden die Layout-Namen vom Deck und die Knöpfe bekommen mehr Platz. Du wechselst dann durch Wischen, in der Vorschau hier durch Ziehen mit der Maus.</p>
-  </section>
-  <section>
-    <h2>Knöpfe</h2>
-    <p class="dim">Jedes Layout kann eine eigene Anzahl haben. Im Hochformat ist das Raster gedreht.</p>
-    <div id="grid" style="display:contents"></div>
-  </section>
-  <section>
-    <h2>Farben</h2>
-    <p class="dim">Jedes Layout kann eigene Farben haben. Im Deck siehst du sie sofort. Einen einzelnen Knopf änderst du rechts im Deck: „Bearbeiten“, Knopf anklicken, „Hintergrund“.</p>
-    <div id="look" style="display:contents"></div>
-  </section>
-  <section>
-    <h2>GIFs und Bilder</h2>
-    <div class="drop" id="drop"><p>Zieh ein GIF oder Bild hierher oder wähl eins aus.</p><button class="btn pri" id="upload">Hochladen</button><p class="dim">GIF, WebP, PNG oder JPG, bis 20 MB</p><input type="file" id="file" accept="image/gif,image/webp,image/png,image/jpeg" multiple hidden></div>
-    <div id="placed" style="display:contents"></div>
-    <h3 id="libTitle" hidden>Hochgeladen</h3>
-    <div class="gifs" id="lib"></div>
-  </section>
-  <section>
-    <h2>Wann welches Layout?</h2>
-    <label class="item"><input type="checkbox" id="autoSwitch">Layout automatisch wechseln</label>
-    <p class="dim" id="autoHint"></p>
-    <fieldset id="ruleBox">
-    <div id="rules" style="display:contents"></div>
-    <div class="bar"><button class="btn pri" id="addRule">Regel hinzufügen</button></div>
-    <label class="item">Auch als Spiel zählen<input class="grow" id="extra" placeholder="Programmnamen, mit Komma getrennt"></label>
-    <p class="dim" id="games"></p>
-    </fieldset>
-  </section>
-  <section id="discord">
-    <h2>Discord</h2>
-    <p class="dim">Mikro, Sound und Bildschirm-Stream von Discord mit einer Taste schalten. Die Tasten zeigen grün oder rot, was gerade an ist, auch wenn du es in Discord selbst umstellst.</p>
-    <div class="item"><span class="dot" id="dcDot"></span><span class="grow" id="dcState"></span><button class="btn pri" id="dcGo" hidden>Verbinden</button><button class="btn" id="dcOff" hidden>Trennen</button></div>
-    <div id="dcSetup" hidden>
-      <p>Discord verlangt dafür einmalig eine eigene kleine App von dir. Das ist kostenlos und dauert etwa fünf Minuten:</p>
-      <ol>
-        <li>Öffne <button class="link" id="dcPortal">discord.com/developers/applications</button> und melde dich mit deinem Discord-Konto an.</li>
-        <li>Klick auf „New Application“, nenn sie zum Beispiel „Mein Deck“ und bestätige mit „Create“.</li>
-        <li>Klick links auf „OAuth2“. Trag bei „Redirects“ genau <b>http://localhost</b> ein und speichere.</li>
-        <li>Kopier auf derselben Seite die „Client ID“ hier hinein. Klick dann auf „Reset Secret“ und kopier auch das „Client Secret“.</li>
-        <li>Klick hier auf „Verbinden“ und bestätige das Fenster, das in Discord aufgeht.</li>
-      </ol>
-      <form class="bar" id="dcForm"><input class="grow" name="id" placeholder="Client ID" aria-label="Client ID" inputmode="numeric" autocomplete="off" required><input class="grow" name="secret" type="password" placeholder="Client Secret" aria-label="Client Secret" autocomplete="off" required><button class="btn pri">Verbinden</button></form>
-      <p class="dim">Beides bleibt verschlüsselt auf diesem PC und geht nur an Discord. Gib das Client Secret niemandem weiter.</p>
+<div id="app">
+  <nav class="nav" id="nav" aria-label="Bereiche">
+    <div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#1d2024"/><rect x="7" y="7" width="15" height="15" rx="4.5" fill="#2f62c9"/><rect x="26" y="7" width="15" height="15" rx="4.5" fill="#7350bd"/><rect x="7" y="26" width="15" height="15" rx="4.5" fill="#1e8a4c"/><path d="M22 20.5v18a2 2 0 0 0 3.1 1.7l13.8-9a2 2 0 0 0 0-3.4l-13.8-9a2 2 0 0 0-3.1 1.7z" fill="#f2c14e" stroke="#1d2024" stroke-width="3"/></svg><span>AirDeck</span></div>
+    <div id="tos" style="display:contents"></div>
+    <div class="state" id="state"></div>
+    <button class="btn pri" id="openPair" aria-haspopup="dialog"></button>
+    <div class="ver" id="ver"></div>
+    <div class="links" id="links"></div>
+  </nav>
+  <main id="pages">
+    <div id="deckPage">
+      <div class="top" id="top"></div>
+      <div class="stage">
+        <div class="seg" id="views" role="group" aria-label="Ansicht"></div>
+        <div id="box"><div id="shell"><iframe id="frame" src="/?local=1&amp;bare=1" title="Dein Deck"></iframe></div></div>
+        <p id="tip"></p>
+      </div>
+      <aside class="insp" id="insp"></aside>
     </div>
-  </section>
-  <section>
-    <h2>Eigenes Programm</h2>
-    <p class="dim">Fehlt ein Programm in der Liste? Trag hier den Pfad zur EXE-Datei ein. Danach kannst du es rechts auf eine Taste legen.</p>
-    <form class="bar" id="prog"><input class="grow" name="name" placeholder="Name" aria-label="Name"><input class="grow" style="flex-basis:280px" name="path" placeholder="C:\Pfad\Programm.exe" aria-label="Pfad" required><button class="btn">Hinzufügen</button></form>
-  </section>
-  <section>
-    <h2>Programm</h2>
-    <label class="item"><input type="checkbox" id="auto">Mit Windows starten</label>
-    <p class="dim">Schließt du das Fenster, läuft AirDeck neben der Uhr weiter. Beenden kannst du es dort mit einem Rechtsklick. <span id="ver"></span> <button class="link" id="findUpdate">Nach Updates suchen</button></p>
-    <p class="dim">Fragen? Discord: <button class="link" id="askName" title="Name kopieren">edaterhater66</button> · <button class="link" id="askInvite" title="Im Browser öffnen">discord.gg/7M2S966R8e</button></p>
-  </section>
-</main>
-<aside id="side"><h2>Dein Deck</h2><div class="seg" role="group" aria-label="Ansicht"><button id="tall" aria-pressed="true">Hochformat</button><button id="wide" aria-pressed="false">Querformat</button></div><p class="dim">Klicke im Deck auf „Bearbeiten“ und zieh Tasten und Widgets mit der Maus. Beide Formate haben ihre eigene Anordnung.</p><div id="box"><iframe id="frame" src="/?local=1" title="Dein Deck"></iframe><button id="grip" title="Ziehen: Größe ändern. Doppelklick: volle Größe" aria-label="Größe der Vorschau, mit den Pfeiltasten ändern"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M19 7L7 19M19 13.5L13.5 19"/></svg></button></div></aside>
+    <div class="page" id="page" hidden></div>
+  </main>
 </div>
-<dialog id="pairBox" aria-labelledby="pairTitle">
-  <div class="top"><h2 id="pairTitle">Handy koppeln</h2><button class="btn" id="closePair">Schließen</button></div>
-    <div class="pair">
-      <svg viewBox="0 0 41 41" role="img" aria-label="QR-Code zum Koppeln"><path id="qr" fill="#000" shape-rendering="crispEdges"/></svg>
-      <div><p>Scanne den Code mit der Handy-Kamera. Handy und PC müssen im selben Netzwerk sein.</p><p>Oder öffne am Handy <b id="addr"></b> und gib ein:</p><p class="code" id="code"></p></div>
-    </div>
-    <h3 id="devTitle">Deine Geräte</h3>
-    <p class="dim" id="devHint">Bei „Auto“ wechselt das Layout nach deinen Regeln. Oder du legst fest, was ein Gerät immer zeigt.</p>
-    <div id="devices" style="display:contents"></div>
-</dialog>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
 <datalist id="procs"></datalist>
+<input type="file" id="file" accept="image/gif,image/webp,image/png,image/jpeg" multiple hidden>
+<input type="file" id="iconFile" accept="image/*" hidden>
 <p id="msg" role="status" hidden></p>
 <script>
 'use strict';
 translatePage();
+const ICONS = {
+  app: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M3 12h18M12 3c5 5 5 13 0 18c-5-5-5-13 0-18', chat: 'M4 4h16v12H10l-5 4v-4H4zM8 9h8M8 12h5', edit: 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4', stop: 'M5 5l14 14M19 5L5 19',
+  plus: 'M12 5v14M5 12h14', dots: 'M5 12v.1M12 12v.1M19 12v.1', down: 'M6 9l6 6l6-6', up: 'M6 15l6-6l6 6', left: 'M15 6l-6 6l6 6', right: 'M9 6l6 6l-6 6', copy: 'M8 8h12v12H8zM16 8V4H4v12h4', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', move: 'M12 3v18M3 12h18M9 6l3-3l3 3M9 18l3 3l3-3M6 9l-3 3l3 3M18 9l3 3l-3 3',
+  search: 'M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14M16 16l4.500 4.500', phone: 'M7 2h10v20H7zM11 19h2', image: 'M3 4h18v16H3zM3 16l5-5l5 5l3-3l5 5M15.500 8.500v.1', swap: 'M4 8h15l-4-4M20 16H5l4 4', clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 7v5l3 2', chart: 'M5 20v-7M12 20V4M19 20v-11', check: 'M5 12l5 5l9-10', sync: 'M20 11A8 8 0 1 0 18 17M20 5v6h-6', code: 'M8 7l-5 5l5 5M16 7l5 5l-5 5', load: 'M12 4v11M7 10l5 5l5-5M4 20h16',
+  qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2',
+  gear: 'M10.0 5.3L10.3 2.6L13.7 2.6L14.0 5.3L15.4 5.9L17.5 4.1L19.9 6.5L18.1 8.6L18.7 10.0L21.4 10.3L21.4 13.7L18.7 14.0L18.1 15.4L19.9 17.5L17.5 19.9L15.4 18.1L14.0 18.7L13.7 21.4L10.3 21.4L10.0 18.7L8.6 18.1L6.5 19.9L4.1 17.5L5.9 15.4L5.3 14.0L2.6 13.7L2.6 10.3L5.3 10.0L5.9 8.6L4.1 6.5L6.5 4.1L8.6 5.9zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6'
+};
 const $ = (id) => document.getElementById(id);
-let adm = null, lay = null, qrText = "", ids = [];
-function el(tag, props, ...kids) {
+// c = Klasse, s = Stil, on… = Ereignis. Leere Angaben fallen weg.
+function h(tag, p, ...kids) {
   const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(props || {})) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : k in e && k !== 'list' ? (e[k] = v) : e.setAttribute(k, v);
-  e.append(...kids.filter((x) => x != null));
+  for (const [k, v] of Object.entries(p || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'c') e.className = v; else if (k === 's') e.style.cssText = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'value' && tag === 'input') { e.setAttribute(k, v); e.value = v; } // so lässt sich erkennen, ob gerade getippt wird
+    else if (k in e && k !== 'list' && !k.startsWith('aria')) e[k] = v; else e.setAttribute(k, v);
+  }
+  e.append(...kids.flat(3).filter((x) => x != null && x !== false));
   return e;
+}
+function ic(n) {
+  const N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), p = document.createElementNS(N, 'path'), d = dk();
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': n === 'dots' ? 3 : 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, v);
+  p.setAttribute('d', ICONS[n] || (d && d.kit.ICONS[n]) || ICONS.app); s.append(p); return s;
 }
 async function api(path, body) {
   const r = await fetch('/api/' + path, { method: body ? 'POST' : 'GET', headers: { 'X-Deck': 'local', ...(body && { 'Content-Type': 'application/json' }) }, body: body && JSON.stringify(body) });
@@ -230,410 +304,579 @@ async function api(path, body) {
   if (!r.ok) throw new Error(j.error);
   return j;
 }
-let timer;
-function say(t) { $('msg').textContent = t; $('msg').hidden = false; clearTimeout(timer); timer = setTimeout(() => { $('msg').hidden = true; }, 3500); }
-async function run(f, ok) { try { await f(); if (ok) say(ok); } catch (e) { say(e.message); } await refresh(true); }
+let adm = null, lay = null, ids = [], cur = '', page = 'deck', wide = false, draft = {}, fine = false, dcOpen = false, qrText = '', installing = false;
 
-const pick = (value, opts, on, name) => { const s = el('select', { className: 'grow', ariaLabel: name, onchange: () => on(s.value) }, ...opts.map(([v, t]) => el('option', { value: v }, t))); s.value = value; return s; };
-const saveRules = () => run(() => api('admin/rules', { rules: adm.rules, fallback: adm.fallback, extraGames: adm.extraGames }), T('Gespeichert.'));
-const saveLayouts = (ok) => run(() => api('layouts', lay), ok);
+// ---- Bausteine ----
+let msgTimer;
+function say(t) { const m = $('msg'); ($('dlg').open ? $('dlg') : document.body).append(m); m.textContent = t; m.hidden = false; clearTimeout(msgTimer); msgTimer = setTimeout(() => { m.hidden = true; }, 3500); }
+const seg = (opts, v, f, name) => h('div', { c: 'seg', role: 'group', 'aria-label': name }, opts.map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(k === v), onclick: () => { if (k !== v) f(k); } }, t)));
+const sw = (v, f, name) => h('button', { type: 'button', c: 'sw', role: 'switch', 'aria-checked': String(!!v), 'aria-label': name, onclick: () => f(!v) });
+const select = (opts, v, f, name) => { const s = h('select', { 'aria-label': name, onchange: () => f(s.value) }, opts.map(([k, t]) => h('option', { value: k }, t))); s.value = v; return s; };
+const btn = (t, i, f, c = '', more = {}) => h('button', { type: 'button', c: 'btn ' + c, onclick: f, ...more }, i && ic(i), h('span', {}, t));
+const ico = (i, name, f, more = {}) => h('button', { type: 'button', c: 'ico', title: name, 'aria-label': name, onclick: f, ...more }, ic(i));
+const group = (t, ...k) => h('div', { c: 'col' }, h('h3', {}, t), k);
+const line = (t, sub, ...k) => h('div', { c: 'line' }, h('div', { c: 't' }, h('b', {}, t), sub && h('p', {}, sub)), k);
+const enterSaves = (e) => { if (e.key === 'Enter') e.target.blur(); };
 
-// ---- GIFs ----
-const pics = {};
-function thumb(id) {
-  const img = el("img", { alt: "GIF", draggable: false });
-  (pics[id] = pics[id] || fetch("/api/gifs/" + id, { headers: { "X-Deck": "local" } }).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b))).then((u) => { img.src = u; }, () => { delete pics[id]; img.style.visibility = "hidden"; });
-  return img;
+// Fenster. Wird eins durch ein anderes ersetzt, gilt das erste als geschlossen.
+let onShut = null;
+const shut = () => { const f = onShut; onShut = null; if (f) f(); };
+function dialog(title, body, slim, closed) {
+  const d = $('dlg');
+  closeMenu(); shut();
+  d.className = slim ? 'slim' : '';
+  d.replaceChildren(h('div', { c: 'head' }, h('h2', { id: 'dlgTitle' }, title), ico('stop', T('Schließen'), () => d.close())), body);
+  onShut = closed || null;
+  if (!d.open) d.showModal();
 }
-const deck = () => { const d = $("frame").contentWindow.deck; if (!d) throw new Error(T("Das Deck lädt noch. Versuch es gleich nochmal.")); return d; };
-let swap = null; // Platz, der gerade ein anderes GIF bekommt
-const sizes = [["1", "1×1"], ["h", "1×2"], ["q", "2×2"]], wish = {};
-let wallFor = null; // wartet auf ein neues Bild für den Hintergrund aller Knöpfe
-async function upload(files) {
-  let n = 0, last = "";
-  await run(async () => {
-    for (const f of files) {
-      if (f.size > 20 * 1024 * 1024) throw new Error(f.name + T(" ist größer als 20 MB."));
-      say(f.name + T(" wird hochgeladen …"));
-      deck(); // das Deck daneben verkleinert große Fotos vor dem Hochladen
-      try { last = await $("frame").contentWindow.sendPic(f); } catch (e) { throw new Error(f.name + ": " + e.message); }
-      n++;
-    }
-  });
-  if (n === 1 && swap) return take(last);
-  if (n && wallFor) { const f = wallFor; wallFor = null; return f(last); }
-  if (n === files.length && n) say(n === 1 ? T("Hochgeladen. Leg es jetzt aufs Deck.") : n + T(" Dateien hochgeladen."));
+$('dlg').onclick = (e) => { if (e.target === $('dlg')) $('dlg').close(); };
+$('dlg').onclose = () => { if ($('dlg').open) return; document.body.append($('msg')); shut(); tellUpdate(); };
+const ask = (title, text, yes, f) => dialog(title, h('div', { c: 'body' }, h('p', { c: 'dim' }, text), h('div', { c: 'two' }, btn(T('Abbrechen'), '', () => $('dlg').close()), btn(yes, '', () => { $('dlg').close(); f(); }, 'stop'))), true);
+function rename(title, v, max, f) {
+  const n = h('input', { type: 'text', value: v, maxLength: max, 'aria-label': title });
+  dialog(title, h('form', { c: 'body', onsubmit: (e) => { e.preventDefault(); const t = n.value.trim(); if (!t) return say(T('Gib einen Namen ein.')); $('dlg').close(); if (t !== v) f(t); } }, n, h('button', { c: 'btn pri' }, T('Speichern'))), true);
+  n.focus(); n.select();
 }
-const take = (id) => { const s = swap; swap = null; return run(() => deck().change(s.layout, s.id, { media: id }), T("GIF übernommen.")); };
-function drawGifs(names) {
-  const on = lay.layouts.flatMap((l) => l.items.filter((i) => i.widget === "gif").map((i) => [l, i]));
-  if (swap && !on.some(([l, i]) => l.id === swap.layout && i.id === swap.id)) swap = null;
-  $("placed").replaceChildren(...(on.length ? [el("h3", {}, T("Auf dem Deck"))] : []), ...on.map(([l, i]) => {
-    const change = (what, ok) => run(() => deck().change(l.id, i.id, what), ok);
-    return el("div", { className: "item" }, i.media ? thumb(i.media) : null, el("span", { className: "grow" }, names.find((n) => n[0] === l.id)[1] + (i.media ? "" : T(": noch kein GIF"))),
-      el("button", { className: "btn" + (i.media ? "" : " pri"), ariaPressed: String(!!swap && swap.id === i.id), onclick: () => {
-        if (swap && swap.id === i.id) { swap = null; return draw(); }
-        swap = { layout: l.id, id: i.id };
-        if (!ids.length) return $("file").click();
-        draw(); say(T("Wähle unten ein GIF oder lade ein neues hoch."));
-      } }, swap && swap.id === i.id ? T("Abbrechen") : i.media ? T("GIF tauschen") : T("GIF wählen")),
-      pick(i.span === "v" ? "h" : i.span, sizes, (v) => change({ resize: v }, T("Größe geändert.")), T("Größe")),
-      pick(i.show === "all" ? "all" : "fill", [["fill", T("Füllen")], ["all", T("Ganz zeigen")]], (v) => change({ show: v }, T("Gespeichert.")), T("Darstellung")),
-      el("button", { className: "btn", onclick: () => change({ remove: true }, T("Vom Deck genommen. Verdeckte Tasten sind zurück.")) }, T("Vom Deck nehmen")));
-  }));
-  $("libTitle").hidden = !ids.length;
-  $("lib").replaceChildren(...ids.map((id) => {
-    const w = wish[id] = wish[id] || { size: "h" };
-    if (!names.some((n) => n[0] === w.layout)) w.layout = names[0][0];
-    if (swap) return el("div", {}, thumb(id), el("button", { className: "btn pri", onclick: () => take(id) }, T("Dieses nehmen")));
-    return el("div", {}, thumb(id),
-      el("div", { className: "pairs" }, pick(w.layout, names, (v) => { w.layout = v; }, "Layout"), pick(w.size, sizes, (v) => { w.size = v; }, T("Größe"))),
-      el("button", { className: "btn pri", onclick: () => run(() => deck().put(w.layout, id, w.size), T("Liegt auf dem Deck. Verschieben kannst du es dort über „Bearbeiten“.")) }, T("Aufs Deck legen")),
-      el("button", { className: "btn", onclick: () => run(() => api("gifs/delete", { id }), T("GIF gelöscht.")) }, T("Löschen")));
-  }));
+let menuFrom = null;
+function closeMenu() { document.querySelectorAll('.menu').forEach((m) => m.remove()); menuFrom = null; }
+function menu(e, ...rows) {
+  const b = e.currentTarget, was = menuFrom === b;
+  closeMenu();
+  if (was) return;
+  menuFrom = b;
+  const r = b.getBoundingClientRect(), m = h('div', { c: 'menu' }, rows);
+  document.body.append(m);
+  m.style.top = Math.max(8, r.bottom + 6 + m.offsetHeight > innerHeight - 8 && r.top > m.offsetHeight ? r.top - m.offsetHeight - 6 : Math.min(r.bottom + 6, innerHeight - m.offsetHeight - 8)) + 'px';
+  m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + 'px';
+  const f = m.querySelector('button:not(:disabled)');
+  if (f) f.focus();
 }
+const mi = (i, t, f, more = {}) => h('button', { type: 'button', onclick: () => { closeMenu(); f(); }, ...more }, ic(i), t);
+addEventListener('pointerdown', (e) => { if (menuFrom && !e.target.closest('.menu') && !menuFrom.contains(e.target)) closeMenu(); });
+addEventListener('blur', closeMenu); // Klick in die Vorschau
+addEventListener('resize', closeMenu);
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || $('dlg').open) return;
+  if (menuFrom) { menuFrom.focus(); return closeMenu(); }
+  if (page === 'deck' && dk()) dk().clear();
+});
+// Neu zeichnen, ohne dass Tastatur-Fokus und Scrollstand verloren gehen. Solange die Maus darin gedrückt ist, wartet es, sonst ginge der Klick verloren.
+let pressed = null;
+const later = new Map();
+const release = () => setTimeout(() => { pressed = null; const l = [...later]; later.clear(); l.forEach(([box, kids]) => refill(box, ...kids)); }, 0);
+addEventListener('pointerdown', (e) => { pressed = e.target; }, true);
+for (const e of ['pointerup', 'pointercancel', 'dragend', 'change']) addEventListener(e, release, true);
+function refill(box, ...kids) {
+  if (pressed && box.contains(pressed)) return void later.set(box, kids);
+  later.delete(box);
+  const all = () => [...box.querySelectorAll('button,input,select,summary')], at = all().indexOf(document.activeElement), tag = at >= 0 ? document.activeElement.tagName : '', top = box.scrollTop;
+  box.replaceChildren(...kids.flat(3).filter(Boolean));
+  box.scrollTop = top;
+  const n = at >= 0 && all()[at];
+  if (n && n.tagName === tag) n.focus({ preventScroll: true });
+}
+const typing = (box) => { const a = document.activeElement; return !!a && box.contains(a) && (a.tagName === 'SELECT' || a.matches('input:not([type=range],[type=color])') && a.value !== a.defaultValue); };
 
-// ---- Discord ----
-function drawDiscord(d) {
-  const text = { off: T("Noch nicht eingerichtet"), closed: T("Discord ist nicht geöffnet. Sobald du es startest, verbindet sich AirDeck."), wait: T("Verbindet sich mit Discord …"), ask: d.note, login: d.note, error: d.note, on: T("Verbunden") + (d.user ? T(" als ") + d.user : "") + (d.share ? "." : T(". Streamen erlaubt Discord gerade nicht.")) };
-  $("dcState").textContent = text[d.status] || d.note;
-  $("dcDot").className = "dot" + (d.status === "on" ? " on" : d.status === "error" || d.status === "login" ? " bad" : "");
-  $("dcSetup").hidden = d.known && !["login", "error"].includes(d.status);
-  $("dcGo").hidden = !d.known || !["login", "error"].includes(d.status);
-  $("dcOff").hidden = !d.known;
+// ---- Deck in der Mitte ----
+// dk() ist das Deck im Rahmen oder nichts, solange es lädt. deck() meldet das als Fehler.
+function dk() { try { const d = $('frame').contentWindow.deck; return d && d.kit ? d : null; } catch { return null; } }
+function deck() { const d = dk(); if (!d) throw new Error(T('Das Deck lädt noch. Versuch es gleich nochmal.')); return d; }
+async function run(f, ok) {
+  let good = false;
+  try { await f(); good = true; if (ok) say(ok); } catch (e) { say(e.message); }
+  await refresh(true);
+  if (dk()) await dk().sync().catch(() => {});
+  return good;
 }
-$("dcForm").onsubmit = (e) => { e.preventDefault(); const f = e.target; run(async () => { await api("admin/discord", { id: f.elements.id.value, secret: f.elements.secret.value }); f.reset(); }); };
-$("dcPortal").onclick = () => run(() => api("admin/discord", { portal: true }));
-$("dcGo").onclick = () => run(() => api("admin/discord", { connect: true }));
-$("dcOff").onclick = () => run(() => api("admin/discord", { off: true }), T("Discord ist getrennt."));
+// Ändert die Layouts auf dem neuesten Stand, falls am Handy gerade etwas geändert wurde.
+const change = (f, ok) => run(() => deck().queue(async () => { const now = await api('layouts'); f(now.layouts); await api('layouts', now); }), ok);
+const nowLay = () => lay.layouts.find((l) => l.id === cur) || lay.layouts[0];
+function switchTo(id) { cur = id; draft = {}; if (dk()) dk().show(id); drawTop(); }
 
-// ---- Gekoppelte Geräte ----
-function drawDevices(names) {
-  const none = !adm.devices.length;
-  $("devHint").textContent = (adm.auto ? T("Bei „Auto“ wechselt das Layout nach deinen Regeln.") : T("Auto ist aus. Bei „Frei wählbar“ wechselst du am Gerät selbst.")) + T(" Oder du legst fest, was ein Gerät zeigen soll.");
-  $("devTitle").hidden = $("devHint").hidden = none;
-  $("devices").replaceChildren(...adm.devices.map((d) => {
-    const put = (x, ok) => run(() => api("admin/device", { id: d.id, name: d.name, layout: d.layout, ...x }), ok);
-    const n = el("input", { className: "grow", value: d.name, maxLength: 24, ariaLabel: T("Name des Geräts"), onchange: () => put({ name: n.value }, T("Umbenannt.")) });
-    n.onkeydown = (e) => { if (e.key === "Enter") n.blur(); };
-    return el("div", { className: "item dev" }, n, pick(d.layout, [["", adm.auto ? "Auto" : T("Frei wählbar")], ...names.map(([id, t]) => [id, T("Immer ") + t])], (v) => put({ layout: v }, T("Gespeichert.")), T("Layout für ") + d.name),
-      el("button", { className: "btn", onclick: () => run(() => api("admin/remove", { id: d.id }), T("Gerät entfernt.")) }, T("Entfernen")),
-      el("span", { className: "dim since" + (d.on ? " on" : "") }, (d.on ? T("Gerade verbunden, ") : "") + T("gekoppelt am ") + d.since));
-  }));
+// Größe des Handys in der Vorschau, danach wird es als Ganzes eingepasst.
+const SIZE = { tall: [390, 740], wide: [844, 390] };
+function fitPreview() {
+  const [w, t] = wide ? SIZE.wide : SIZE.tall, box = $('box'), k = Math.min(1.1, box.clientWidth / w, box.clientHeight / t), f = $('frame');
+  if (!(k > 0) || box.classList.contains('cover')) return;
+  $('shell').style.width = w * k + 'px'; $('shell').style.height = t * k + 'px';
+  f.style.width = w + 'px'; f.style.height = t + 'px'; f.style.transform = `scale(${k})`;
+}
+new ResizeObserver(fitPreview).observe($('box'));
+function drawViews() {
+  $('views').replaceChildren(...seg([[false, T('Hochformat')], [true, T('Querformat')]], wide, (v) => { wide = v; if (dk() && dk().now() && dk().now().moving) dk().clear(); drawViews(); fitPreview(); }, '').children);
+}
+// Ruft das Deck auf, wenn es ein Fenster öffnet: Der Rahmen liegt dann durchsichtig über der ganzen Seite.
+window.coverPage = (on) => { $('box').classList.toggle('cover', on); fitPreview(); };
+$('frame').addEventListener('load', () => coverPage(false));
+let quiet = false;
+window.deckDrawn = () => { if (!quiet) drawInsp(); };
+window.deckFree = () => openPicker();
+const peek = (f) => { quiet = true; try { f(deck()); } finally { quiet = false; } };
+const act = (f) => { try { f(deck()).catch((e) => say(e.message)); } catch (e) { say(e.message); } };
+
+function drawTop() {
+  const l = nowLay(), all = lay.layouts, p = l.profiles.find((x) => x.id === l.profile), full = all.length >= 8, live = adm.auto ? adm.layout : '';
+  const order = (from, to) => change((a) => { const i = a.findIndex((x) => x.id === from), j = a.findIndex((x) => x.id === to); if (i >= 0 && j >= 0) a.splice(j, 0, a.splice(i, 1)[0]); }, T('Reihenfolge geändert.'));
+  const tab = (x) => {
+    const b = h('button', { type: 'button', draggable: true, 'aria-pressed': String(x === l), title: x.id === live ? T('Wird im Modus Auto gerade gezeigt') : '', onclick: () => switchTo(x.id), ondblclick: () => renameLayout(x) }, x.name, x.id === live && h('i', { c: 'dot' }));
+    b.ondragstart = (e) => { e.dataTransfer.setData('text/plain', x.id); e.dataTransfer.effectAllowed = 'move'; };
+    b.ondragover = (e) => { e.preventDefault(); b.classList.add('over'); };
+    b.ondragleave = () => b.classList.remove('over');
+    b.ondrop = (e) => { e.preventDefault(); b.classList.remove('over'); const id = e.dataTransfer.getData('text/plain'); if (id && id !== x.id) order(id, x.id); };
+    return b;
+  };
+  const old = $('top').querySelector('.tabs'), at = old ? old.scrollLeft : 0, tabs = h('div', { c: 'tabs', role: 'group', 'aria-label': 'Layouts' }, all.map(tab));
+  refill($('top'), tabs,
+    ico('plus', full ? T('Mehr als 8 Layouts sind nicht möglich.') : T('Layout hinzufügen'), addLayout, { disabled: full }),
+    ico('dots', T('Layout bearbeiten'), layoutMenu, { 'aria-haspopup': 'true' }),
+    h('button', { type: 'button', c: 'btn prof', onclick: profMenu, 'aria-haspopup': 'true' }, h('span', { c: 'dim' }, T('Profil')), h('span', { c: 'cut' }, p.name), ic('down')));
+  tabs.scrollLeft = at;
+}
+const renameLayout = (l) => rename(T('Layout umbenennen'), l.name, 14, (v) => change((a) => { a.find((x) => x.id === l.id).name = v; }, T('Umbenannt.')));
+async function newLayout(l, after, ok) {
+  if (await change((a) => { const i = a.findIndex((x) => x.id === after); a.splice(i < 0 ? a.length : i + 1, 0, l); }, ok)) { switchTo(l.id); return true; }
+}
+async function addLayout() {
+  const l = { id: 'l' + Date.now(), name: T('Neu ') + (lay.layouts.length + 1), items: [] };
+  if (await newLayout(l)) renameLayout(l);
+}
+function layoutMenu(e) {
+  const l = nowLay(), all = lay.layouts, n = all.indexOf(l);
+  const step = (d) => change((a) => { const i = a.findIndex((x) => x.id === l.id), j = i + d; if (j >= 0 && j < a.length) a.splice(j, 0, a.splice(i, 1)[0]); }, T('Reihenfolge geändert.'));
+  menu(e, h('h3', {}, 'Layout ' + l.name),
+    mi('edit', T('Umbenennen'), () => renameLayout(l)),
+    mi('left', T('Nach links'), () => step(-1), { disabled: !n }), mi('right', T('Nach rechts'), () => step(1), { disabled: n === all.length - 1 }),
+    mi('copy', T('Kopieren'), () => newLayout({ ...JSON.parse(JSON.stringify(l)), id: 'l' + Date.now(), from: l.id, name: l.name.slice(0, 12) + ' 2' }, l.id, T('Kopiert.')), { disabled: all.length >= 8 }), h('hr'),
+    mi('trash', T('Löschen'), () => ask(T('Layout „') + l.name + T('“ löschen?'), T('Alle Profile und Tasten darin gehen verloren.'), T('Löschen'), async () => { if (await change((a) => { a.splice(a.findIndex((x) => x.id === l.id), 1); }, T('Gelöscht.'))) switchTo(nowLay().id); }), { c: 'bad', disabled: all.length < 2 }));
 }
 
 // ---- Profile ----
-const DIRS = { br: "to bottom right", bl: "to bottom left", b: "to bottom", r: "to right" };
-const fillOf = (p) => (!p || p.mode === "none" ? "" : p.mode === "solid" ? p.a : `linear-gradient(${DIRS[p.dir]},${p.a},${p.b})`);
-// Kleine Vorschau eines Profils: Hintergrund und Farben der Tasten im Hochformat
+const profile = (how, l, id, more, ok) => {
+  let made = '';
+  return run(() => deck().queue(async () => { made = (await api('admin/profile', { how, layout: l.id, id, ...more })).made; }), ok).then((good) => { if (good && ['use', 'add', 'copy', 'delete'].includes(how) && dk()) dk().clear(); return good && made; });
+};
+const DIRS = { br: 'to bottom right', bl: 'to bottom left', b: 'to bottom', r: 'to right' };
+const fillOf = (p) => (!p || p.mode === 'none' ? '' : p.mode === 'solid' ? p.a : `linear-gradient(${DIRS[p.dir]},${p.a},${p.b})`);
+const pics = {};
+// Bilder brauchen den Kopf X-Deck, deshalb per fetch statt direkt im img.
+function picture(path) {
+  const img = h('img', { alt: '', draggable: false });
+  (pics[path] = pics[path] || fetch('/api/' + path, { headers: { 'X-Deck': 'local' } }).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b))).then((u) => { img.src = u; }, () => { delete pics[path]; img.style.visibility = 'hidden'; });
+  return img;
+}
+// Kleine Vorschau eines Profils: sein Bild oder Hintergrund und Farben der Tasten im Hochformat
 function mini(p) {
-  const c = p.rows || 3, r = p.cols || 4, m = el("span", { className: "mini", ariaHidden: "true" });
-  m.style.gridTemplate = `repeat(${r},1fr) / repeat(${c},1fr)`; m.style.background = fillOf(p.look.back);
-  p.cells.split(";").filter(Boolean).forEach((x) => {
-    const [at, span, color] = x.split(","), i = el("i", {});
-    i.style.gridArea = `${(at / c | 0) + 1} / ${at % c + 1} / span ${"vq".includes(span) ? 2 : 1} / span ${"hq".includes(span) ? 2 : 1}`;
-    if (color[0] === "#") i.style.background = color; else if (color === "gif") i.style.background = "#F2C14E";
+  if (p.icon) return h('span', { c: 'mini face' }, picture('profile/icon/' + p.icon));
+  const c = p.rows || 3, r = p.cols || 4, m = h('span', { c: 'mini', s: `grid-template:repeat(${r},1fr)/repeat(${c},1fr);background:${fillOf(p.look.back)}` });
+  p.cells.split(';').filter(Boolean).forEach((x) => {
+    const [at, span, color] = x.split(','), i = h('i');
+    i.style.gridArea = `${(at / c | 0) + 1} / ${at % c + 1} / span ${'vq'.includes(span) ? 2 : 1} / span ${'hq'.includes(span) ? 2 : 1}`;
+    if (color[0] === '#') i.style.background = color; else if (color === 'gif') i.style.background = '#F2C14E';
     m.append(i);
   });
   return m;
 }
-// ---- Icon eines Profils ----
-const badges = {};
-function badge(p) {
-  const img = el("img", { alt: "", draggable: false });
-  (badges[p.icon] = badges[p.icon] || fetch("/api/profile/icon/" + p.icon, { headers: { "X-Deck": "local" } }).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b))).then((u) => { img.src = u; }, () => { delete badges[p.icon]; });
-  return img;
+const renameProfile = (l, id, name, title) => rename(title || T('Profil umbenennen'), name, 20, (v) => profile('name', l, id, { name: v }, T('Umbenannt.')));
+function profMenu(e) {
+  const l = nowLay(), all = l.profiles, p = all.find((x) => x.id === l.profile), n = all.indexOf(p), full = all.length >= 10;
+  menu(e, h('h3', {}, T('Profile von ') + l.name),
+    all.map((x) => h('button', { type: 'button', c: x === p ? 'on' : '', onclick: () => { closeMenu(); if (x !== p) profile('use', l, x.id); } }, mini(x), h('span', { c: 'grow cut' }, x.name), x === p && ic('check'))),
+    mi('plus', T('Leeres Profil'), async () => { const made = await profile('add', l, ''); if (made) renameProfile(l, made, T('Neues Profil'), T('Wie soll das Profil heißen?')); }, { disabled: full }), h('hr'), h('h3', { c: 'cut' }, p.name),
+    mi('edit', T('Umbenennen'), () => renameProfile(l, p.id, p.name)),
+    mi('image', p.icon ? T('Bild ändern') : T('Bild für die Auswahl am Handy'), () => { iconFor = [l, p]; $('iconFile').click(); }),
+    p.icon && mi('stop', T('Bild entfernen'), () => profile('icon', l, p.id, { data: '' }, T('Bild entfernt.'))),
+    all.length > 1 && [mi('up', T('Nach oben'), () => profile('move', l, p.id, { by: -1 }), { disabled: !n }), mi('down', T('Nach unten'), () => profile('move', l, p.id, { by: 1 }), { disabled: n === all.length - 1 })],
+    mi('copy', T('Kopieren'), () => profile('copy', l, p.id, {}, T('Kopiert.')), { disabled: full }),
+    mi('trash', T('Löschen'), () => ask(T('Profil „') + p.name + T('“ löschen?'), T('Alle Tasten darin gehen verloren.'), T('Löschen'), () => profile('delete', l, p.id, {}, T('Gelöscht.'))), { c: 'bad', disabled: all.length < 2 }));
 }
 // Verkleinert das Bild auf ein Quadrat. Logos mit durchsichtigem Rand bleiben ganz, Fotos füllen das Feld.
 async function square(file) {
   const u = URL.createObjectURL(file), img = new Image();
-  try { img.src = u; await img.decode(); } catch { throw new Error(T("Das Bild lässt sich nicht lesen. Nimm ein PNG oder JPG.")); } finally { setTimeout(() => URL.revokeObjectURL(u), 5000); }
-  const N = 192, w = img.naturalWidth || N, h = img.naturalHeight || N, c = el("canvas", { width: N, height: N }), g = c.getContext("2d");
-  g.imageSmoothingQuality = "high";
-  const put = (k) => { g.clearRect(0, 0, N, N); g.drawImage(img, (N - w * k) / 2, (N - h * k) / 2, w * k, h * k); };
-  put(Math.max(N / w, N / h));
-  const t = el("canvas", { width: 32, height: 32 }), q = t.getContext("2d");
+  try { img.src = u; await img.decode(); } catch { throw new Error(T('Das Bild lässt sich nicht lesen. Nimm ein PNG oder JPG.')); } finally { setTimeout(() => URL.revokeObjectURL(u), 5000); }
+  const N = 192, w = img.naturalWidth || N, t = img.naturalHeight || N, c = h('canvas', { width: N, height: N }), g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  const put = (k) => { g.clearRect(0, 0, N, N); g.drawImage(img, (N - w * k) / 2, (N - t * k) / 2, w * k, t * k); };
+  put(Math.max(N / w, N / t));
+  const s = h('canvas', { width: 32, height: 32 }), q = s.getContext('2d');
   q.drawImage(img, 0, 0, 32, 32);
-  const px = q.getImageData(0, 0, 32, 32).data;
-  if (px.some((v, i) => i % 4 === 3 && v < 128)) put(Math.min(N / w, N / h));
-  return c.toDataURL("image/png");
+  if (q.getImageData(0, 0, 32, 32).data.some((v, i) => i % 4 === 3 && v < 128)) put(Math.min(N / w, N / t));
+  return c.toDataURL('image/png');
 }
 let iconFor = null;
-const iconFile = el("input", { type: "file", accept: "image/*", hidden: true, onchange: () => {
-  const f = iconFile.files[0], [l, p] = iconFor || [];
-  iconFile.value = "";
-  if (f && p) run(async () => { await api("admin/profile", { how: "icon", layout: l.id, id: p.id, data: await square(f) }); }, T("Icon gespeichert."));
-} });
-document.body.append(iconFile);
-const chooseIcon = (l, p) => { iconFor = [l, p]; iconFile.click(); };
+$('iconFile').onchange = () => {
+  const f = $('iconFile').files[0], [l, p] = iconFor || [];
+  $('iconFile').value = '';
+  if (f && p) square(f).then((data) => profile('icon', l, p.id, { data }, T('Bild gespeichert.')), (e) => say(e.message));
+};
 
-const profile = (how, l, id, more, ok) => run(async () => { const r = await api("admin/profile", { how, layout: l.id, id, ...more }); if (!["name", "move", "icon"].includes(how)) lookId = l.id; showLook(); if (r.made) setTimeout(() => { const n = document.querySelector(`[data-prof="${r.made}"] input`); if (n) { n.focus(); n.select(); } }, 60); }, ok);
-function drawProfiles(l) {
-  const all = l.profiles, full = all.length >= 10;
-  return el("div", { className: "profs" }, ...all.map((p, i) => {
-    const on = p.id === l.profile, n = el("input", { className: "grow", value: p.name, maxLength: 20, ariaLabel: T("Name des Profils"), onchange: () => { if (!n.value.trim()) { n.value = p.name; return say(T("Ein Profil braucht einen Namen.")); } profile("name", l, p.id, { name: n.value }, T("Umbenannt.")); } });
-    n.onkeydown = (e) => { if (e.key === "Enter") n.blur(); };
-    return el("div", { className: "prof" + (on ? " on" : ""), "data-prof": p.id }, el("span", { className: "face" }, el("button", { className: "pic", title: p.icon ? T("Icon ändern") : T("Icon wählen"), ariaLabel: T("Icon für ") + p.name + T(" wählen"), onclick: () => chooseIcon(l, p) }, p.icon ? badge(p) : mini(p)),
-        p.icon ? el("button", { className: "off", title: T("Icon entfernen"), ariaLabel: T("Icon von ") + p.name + T(" entfernen"), onclick: () => profile("icon", l, p.id, { data: "" }, T("Icon entfernt.")) }, "×") : null), n,
-      el("button", { className: "btn", ariaLabel: T("Icon für ") + p.name, onclick: () => chooseIcon(l, p) }, "Icon"),
-      el("button", { className: "btn use", ariaPressed: String(on), ariaLabel: p.name + (on ? T(" ist aktiv") : T(" benutzen")), onclick: () => { if (!on) profile("use", l, p.id, {}, l.name + T(" zeigt jetzt ") + p.name + "."); } }, on ? T("✓ Aktiv") : T("Benutzen")),
-      all.length > 1 ? el("button", { className: "btn", ariaLabel: p.name + T(" nach oben"), title: T("Nach oben"), disabled: !i, onclick: () => profile("move", l, p.id, { by: -1 }) }, "↑") : null,
-      all.length > 1 ? el("button", { className: "btn", ariaLabel: p.name + T(" nach unten"), title: T("Nach unten"), disabled: i === all.length - 1, onclick: () => profile("move", l, p.id, { by: 1 }) }, "↓") : null,
-      el("button", { className: "btn", disabled: full, ariaLabel: p.name + T(" kopieren"), onclick: () => profile("copy", l, p.id, {}, T("Kopiert. Gib dem Profil einen Namen.")) }, T("Kopieren")),
-      all.length > 1 ? el("button", { className: "btn", ariaLabel: p.name + T(" löschen"), onclick: () => { if (confirm(T("Profil „") + p.name + T("“ mit allen Tasten löschen?"))) profile("delete", l, p.id, {}, T("Gelöscht.")); } }, T("Löschen")) : null);
-  }), el("div", { className: "bar" }, el("button", { className: "btn", disabled: full, onclick: () => profile("add", l, "", {}, T("Leeres Profil angelegt. Gib ihm einen Namen und füll es rechts im Deck.")) }, T("+ Leeres Profil"))));
-}
-
-// ---- Layouts ----
-let sorting = false;
-const MOST = 8;
-function order(ids, ok) { lay.layouts.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)); return saveLayouts(ok); }
-async function addLayout(l, ok) {
-  const at = l.after === undefined ? lay.layouts.length : l.after + 1;
-  delete l.after;
-  lay.layouts.splice(at, 0, l);
-  await saveLayouts(ok);
-  if (!lay.layouts.some((x) => x.id === l.id)) return;
-  lookId = l.id; draw();
-  const n = $("layouts").querySelector(`[data-id="${l.id}"] input`);
-  n.focus(); n.select();
-  setTimeout(() => { if (lookId === l.id) showLook(); }, 1500); // sobald das Deck daneben das neue Layout kennt
-}
-function drawLayouts() {
-  const all = lay.layouts, full = all.length >= MOST;
-  $("addLayout").disabled = full; $("layFull").hidden = !full;
-  $("layouts").replaceChildren(...all.map((l, i) => {
-    const n = el("input", { className: "grow", value: l.name, maxLength: 14, ariaLabel: T("Name des Layouts"), onchange: () => { if (!n.value.trim()) { n.value = l.name; return say(T("Ein Layout braucht einen Namen.")); } l.name = n.value.trim(); saveLayouts(T("Umbenannt.")); } });
-    n.onkeydown = (e) => { if (e.key === "Enter") n.blur(); };
-    const step = (d) => { const ids = all.map((x) => x.id); ids.splice(i + d, 0, ids.splice(i, 1)[0]); order(ids, T("Reihenfolge geändert.")); };
-    const grab = el("button", { className: "grab", title: T("Ziehen: Reihenfolge ändern"), ariaLabel: l.name + T(" verschieben"), onpointerdown: (e) => sortRow(e, row) }, "⠿");
-    const row = el("div", { className: "item", "data-id": l.id }, grab, n,
-      el("button", { className: "btn", ariaLabel: l.name + T(" nach oben"), title: T("Nach oben"), disabled: !i, onclick: () => step(-1) }, "↑"),
-      el("button", { className: "btn", ariaLabel: l.name + T(" nach unten"), title: T("Nach unten"), disabled: i === all.length - 1, onclick: () => step(1) }, "↓"),
-      el("button", { className: "btn", disabled: full, onclick: () => addLayout({ ...JSON.parse(JSON.stringify(l)), id: "l" + Date.now(), from: l.id, name: l.name.slice(0, 12) + " 2", after: i }, T("Kopiert.")) }, T("Kopieren")),
-      el("button", { className: "btn", disabled: all.length < 2, onclick: () => { if (confirm(T("Layout „") + l.name + T("“ mit allen Profilen und Tasten löschen?"))) { all.splice(i, 1); saveLayouts(T("Gelöscht.")); } } }, T("Löschen")), drawProfiles(l));
-    return row;
-  }));
-}
-// Zeile am Griff ziehen: Die anderen rücken sofort zur Seite, gespeichert wird beim Loslassen.
-function sortRow(d, row) {
-  if (d.button || sorting) return;
-  d.preventDefault();
-  const box = $("layouts"), before = [...box.children].map((r) => r.dataset.id);
-  sorting = true; row.classList.add("lift");
-  const move = (m) => {
-    if (m.pointerId !== d.pointerId) return;
-    const next = [...box.children].find((r) => { const q = r.getBoundingClientRect(); return r !== row && m.clientY < q.top + q.height / 2; }) || null;
-    if (row.nextElementSibling !== next) box.insertBefore(row, next);
-  };
-  const end = (u) => {
-    if (u.pointerId !== d.pointerId) return;
-    removeEventListener("pointermove", move); removeEventListener("pointerup", end); removeEventListener("pointercancel", end);
-    sorting = false; row.classList.remove("lift");
-    const ids = [...box.children].map((r) => r.dataset.id);
-    if (u.type === "pointercancel") return draw();
-    if (ids.join() !== before.join()) order(ids, T("Reihenfolge geändert."));
-  };
-  addEventListener("pointermove", move); addEventListener("pointerup", end); addEventListener("pointercancel", end);
-}
-
-// ---- Knöpfe ----
-const SIZES = [[3, 2], [4, 2], [4, 3], [5, 3], [6, 3], [6, 4], [8, 4]];
-function drawGrid(names) {
-  const l = lay.layouts.find((x) => x.id === lookId), c = l.cols || 4, r = l.rows || 3, full = !!(l.look && l.look.full);
-  const dots = (a, b) => el("span", { className: "dots", style: `grid-template-columns:repeat(${a},7px)` }, ...Array.from({ length: a * b }, () => el("i", {})));
-  $("grid").replaceChildren(
-    el("div", { className: "item" }, el("span", { className: "grow" }, "Layout"), pick(lookId, names, (v) => { lookId = v; showLook(); draw(); }, "Layout")),
-    el("div", { className: "sizes", role: "group", ariaLabel: T("Anzahl der Knöpfe") }, ...SIZES.map(([a, b]) => el("button", { ariaPressed: String(a === c && b === r), title: a + " × " + b, onclick: () => run(() => deck().resize(lookId, a, b), a * b + T(" Knöpfe.")) }, dots(a, b), a * b + T(" Knöpfe")))),
-    el("div", { className: "item" }, el("span", { className: "grow" }, T("Aussehen")), pick(full ? "full" : "dark", [["dark", T("Dunkel mit farbigem Symbol")], ["full", T("Ganz farbig")]], (v) => { const look = { ...l.look, full: v === "full" }; showLook(look); saveLook(look); }, T("Aussehen"))));
-}
-
-// ---- Farben ----
-let lookId = "";
-let draft = null; // gewählte Art, zu der noch ein Bild fehlt
-const NONE = () => ({ mode: "none", a: "#d11a2a", b: "#000000", dir: "br" });
-const THEMES = [[T("Rot und Schwarz"), "#d11a2a", "#000000"], [T("Lila und Blau"), "#7b2ff7", "#0b3d91"], [T("Orange und Pink"), "#ff8a00", "#c2185b"], [T("Grün und Schwarz"), "#12a150", "#000000"], [T("Blau und Schwarz"), "#1668dc", "#000000"]];
-const showLook = (look) => { const d = $("frame").contentWindow.deck; if (d) d.preview(lookId, look); };
-// Immer auf dem neuesten Stand speichern, falls am Handy gerade etwas geändert wurde.
-const saveLook = (look, all) => run(async () => {
-  const now = await api("layouts");
-  now.layouts.forEach((l) => { if (all || l.id === lookId) l.look = look; });
-  await api("layouts", now);
-}, all ? T("Gilt jetzt für alle Layouts.") : T("Gespeichert."));
-function drawLook(names) {
-  const focus = document.activeElement && document.activeElement.dataset.k;
-  if (!names.some((n) => n[0] === lookId)) lookId = names[0][0];
-  const old = lay.layouts.find((l) => l.id === lookId).look || {};
-  const look = { back: { ...NONE(), ...old.back }, gap: { ...NONE(), ...old.gap }, clear: old.clear || 0, full: !!old.full, keys: { ...NONE(), media: "", fit: "cover", dim: 25, ...old.keys } };
-  const save = () => { showLook(look); return saveLook(look); };
-  const area = (key, title) => {
-    const p = look[key], set = (k, v) => { p[k] = v; return save(); };
-    const color = (k, t) => el("label", { className: "col" }, t, el("input", { type: "color", value: p[k], "data-k": key + k, oninput: (e) => { p[k] = e.target.value; showLook(look); }, onchange: (e) => set(k, e.target.value) }));
-    return el("div", { className: "item" }, el("span", { className: "grow" }, title),
-      pick(p.mode, [["none", T("Standard")], ["solid", T("Eine Farbe")], ["grad", T("Farbverlauf")]], (v) => set("mode", v), title),
-      !["solid", "grad"].includes(p.mode) ? null : color("a", p.mode === "grad" ? T("Von") : T("Farbe")),
-      p.mode === "grad" ? color("b", T("Nach")) : null,
-      p.mode === "grad" ? pick(p.dir, [["br", T("Oben links nach unten rechts")], ["bl", T("Oben rechts nach unten links")], ["b", T("Oben nach unten")], ["r", T("Links nach rechts")]], (v) => set("dir", v), T("Richtung")) : null,
-      p.mode === "grad" ? el("button", { className: "btn", onclick: () => { [p.a, p.b] = [p.b, p.a]; save(); } }, T("Farben tauschen")) : null);
-  };
-  const pct = el("span", {}, look.clear + " %");
-  if (draft && draft.id !== lookId) draft = null;
-  const keysArea = () => {
-    const p = look.keys, mode = draft ? draft.mode : p.mode, box = area("keys", T("Hintergrund der Knöpfe"));
-    const sel = pick(mode, [["none", T("Standard")], ["solid", T("Eine Farbe")], ["grad", T("Farbverlauf")], ["wall", T("Ein großes Bild/GIF über alle Knöpfe")], ["media", T("Dasselbe Bild/GIF in jedem Knopf")]], (v) => {
-      draft = null;
-      if ((v === "wall" || v === "media") && !p.media) { draft = { id: lookId, mode: v }; return draw(); }
-      p.mode = v; save();
-    }, T("Hintergrund der Knöpfe"));
-    sel.style.flexBasis = "250px";
-    box.querySelector("select").replaceWith(sel);
-    if (mode === "wall" || mode === "media") {
-      const use = (id) => { p.mode = mode; p.media = id; draft = null; return save(); }, dark = el("span", {}, p.dim + " %");
-      box.append(el("div", { className: "walls" }, ...ids.map((id) => el("button", { ariaPressed: String(id === p.media && !draft), ariaLabel: T("Dieses Bild nehmen"), onclick: () => use(id) }, thumb(id)))),
-        el("button", { className: "btn" + (ids.length ? "" : " pri"), onclick: () => { swap = null; wallFor = use; $("file").click(); } }, T("Neues hochladen")),
-        pick(p.fit, [["cover", T("Füllen, Rand wird abgeschnitten")], ["fill", T("Strecken, wird verzerrt")]], (v) => { p.fit = v; if (!draft) save(); }, T("Darstellung")),
-        el("label", { className: "col grow" }, T("Abdunkeln"), el("input", { type: "range", className: "grow", min: 0, max: 70, step: 5, value: p.dim, "data-k": "dim", oninput: (e) => { p.dim = +e.target.value; dark.textContent = p.dim + " %"; if (!draft) showLook(look); }, onchange: () => { if (!draft) save(); } }), dark));
+// ---- Bilder hochladen ----
+let afterUpload = null; // bekommt das neue Bild, zum Beispiel als Hintergrund
+function pickFile(f) { afterUpload = f || null; $('file').multiple = !f; $('file').click(); }
+$('file').addEventListener('cancel', () => { afterUpload = null; });
+$('file').onchange = () => { const l = [...$('file').files]; $('file').value = ''; upload(l); };
+async function upload(files) {
+  let n = 0, last = '';
+  const then = afterUpload;
+  afterUpload = null;
+  await run(async () => {
+    for (const f of files) {
+      if (f.size > 20 * 1024 * 1024) throw new Error(f.name + T(' ist größer als 20 MB.'));
+      say(f.name + T(' wird hochgeladen …'));
+      deck();
+      try { last = await $('frame').contentWindow.sendPic(f); } catch (e) { throw new Error(f.name + ': ' + e.message); }
+      n++;
     }
-    const n = lay.layouts.find((l) => l.id === lookId).items.filter((x) => x.bg).length;
-    if (n) box.append(el("span", { className: "grow dim", style: "flex-basis:220px" }, n === 1 ? T("1 Knopf hat einen eigenen Hintergrund.") : n + T(" Knöpfe haben einen eigenen Hintergrund.")), el("button", { className: "btn", onclick: () => run(async () => { const now = await api("layouts"); now.layouts.forEach((l) => { if (l.id === lookId) l.items.forEach((x) => { delete x.bg; }); }); await api("layouts", now); }, T("Alle Knöpfe nehmen jetzt den gemeinsamen Hintergrund.")) }, T("Eigene entfernen")));
-    return box;
+  });
+  if (n && then) return then(last);
+  if (n && n === files.length) say(n === 1 ? T('Hochgeladen.') : n + T(' Dateien hochgeladen.'));
+}
+const chooser = (v, f) => h('div', { c: 'pics' }, h('button', { type: 'button', c: 'new', title: T('Neues hochladen'), 'aria-label': T('Neues hochladen'), onclick: () => pickFile(f) }, ic('plus')),
+  ids.map((id) => h('button', { type: 'button', 'aria-label': T('Dieses Bild nehmen'), 'aria-pressed': String(id === v), onclick: () => f(id) }, picture('gifs/' + id))));
+
+// ---- Rechte Spalte ----
+const NONE = () => ({ mode: 'none', a: '#d11a2a', b: '#000000', dir: 'br', media: '', fit: 'cover', dim: 25 });
+const THEMES = [[T('Standard')], [T('Rot und Schwarz'), '#d11a2a', '#000000'], [T('Lila und Blau'), '#7b2ff7', '#0b3d91'], [T('Orange und Pink'), '#ff8a00', '#c2185b'], [T('Grün und Schwarz'), '#12a150', '#000000'], [T('Blau und Schwarz'), '#1668dc', '#000000']];
+const PLAIN = [['none', T('Standard')], ['solid', T('Eine Farbe')], ['grad', T('Farbverlauf')]];
+const GRIDS = [[3, 2], [4, 2], [4, 3], [5, 3], [6, 3], [6, 4], [8, 4]];
+const WICON = { clock: 'clock', music: 'music', perf: 'chart', volume: 'vol', gif: 'image' };
+let inspSig = '';
+function drawInsp(force) {
+  const d = dk(), n = d && d.now();
+  if (!n || !adm) return;
+  if (n.layout.id !== cur) return; // die Vorschau zieht gleich nach
+  const s = JSON.stringify([n.layout.id, n.layout.name, n.layout.profile, n.layout.cols, n.layout.rows, n.layout.look, n.item, n.span, n.moving, n.layout.items.filter((x) => x.bg).length, draft, ids]);
+  $('tip').textContent = n.moving ? T('Klick auf den neuen Platz. Esc bricht ab.') : T('Anklicken zum Ändern, ziehen zum Verschieben, + zum Hinzufügen.');
+  if (!force && (s === inspSig || typing($('insp')))) return;
+  if (JSON.stringify([n.item && [n.item.slot, n.item.kind], n.layout.id]) !== $('insp').dataset.of) { $('insp').scrollTop = 0; $('insp').dataset.of = JSON.stringify([n.item && [n.item.slot, n.item.kind], n.layout.id]); }
+  inspSig = s;
+  refill($('insp'), n.item ? itemForm(d, n) : lookForm(d, n));
+}
+// Hintergrund einstellen. on(false) zeigt nur, on(true) speichert.
+function ground(key, title, b, modes, on) {
+  const mode = draft[key] || b.mode, set = (k, v) => { b[k] = v; on(true); };
+  const color = (k, name) => h('input', { type: 'color', value: b[k], 'aria-label': title + ', ' + name, oninput: (e) => { b[k] = e.target.value; on(false); }, onchange: (e) => set(k, e.target.value) });
+  const pct = h('span', {}, b.dim + ' %'), pic = mode === 'media' || mode === 'wall';
+  return group(title, select(modes, mode, (v) => {
+    delete draft[key];
+    if ((v === 'media' || v === 'wall') && !b.media) { draft[key] = v; return drawInsp(true); } // erst ein Bild wählen
+    set('mode', v);
+  }, title),
+  mode === 'solid' && color('a', T('Farbe')),
+  mode === 'grad' && [h('div', { c: 'row' }, color('a', T('Von')), ico('swap', T('Farben tauschen'), () => { [b.a, b.b] = [b.b, b.a]; on(true); }), color('b', T('Nach'))), seg([['br', '↘'], ['r', '→'], ['b', '↓'], ['bl', '↙']], b.dir, (v) => set('dir', v), T('Richtung'))],
+  pic && [chooser(draft[key] ? '' : b.media, (id) => { delete draft[key]; b.media = id; set('mode', mode); }),
+    !draft[key] && [seg([['cover', T('Füllen')], ['fill', T('Strecken')]], b.fit, (v) => set('fit', v), T('Darstellung')),
+      h('label', {}, h('span', { c: 'val dim small' }, T('Abdunkeln'), pct), h('input', { type: 'range', min: 0, max: 70, step: 5, value: b.dim, oninput: (e) => { b.dim = +e.target.value; pct.textContent = b.dim + ' %'; on(false); }, onchange: () => on(true) }))]]);
+}
+// Nichts ausgewählt: Aussehen des ganzen Layouts
+function lookForm(d, { layout: l }) {
+  const o = l.look || {}, id = l.id, k = { back: { ...NONE(), ...o.back }, gap: { ...NONE(), ...o.gap }, keys: { ...NONE(), ...o.keys }, clear: o.clear || 0, full: !!o.full };
+  const on = (save) => { if (save) return act((x) => x.look(id, k)); peek((x) => x.preview(id, k)); }, pct = h('span', {}, k.clear + ' %'), own = l.items.filter((x) => x.bg).length;
+  const p = l.profiles.length > 1 && l.profiles.find((x) => x.id === l.profile), is = (a, b) => (a ? k.back.mode === 'grad' && k.back.a === a && k.back.b === b : k.back.mode === 'none');
+  return h('div', { c: 'form' },
+    h('div', {}, h('h2', {}, T('Aussehen')), h('p', { c: 'dim small' }, T('Gilt für ') + l.name + (p ? ', ' + T('Profil ') + p.name : '') + T('. Für eine einzelne Taste klick sie im Deck an.'))),
+    group(T('Anzahl der Tasten'), h('div', { c: 'grids' }, GRIDS.map(([a, b]) => h('button', { type: 'button', title: a + ' × ' + b, 'aria-label': a * b + T(' Tasten'), 'aria-pressed': String(a === (l.cols || 4) && b === (l.rows || 3)), onclick: () => act((x) => x.grid(id, a, b)) }, a * b)))),
+    group(T('Tasten'), seg([[false, T('Dunkel')], [true, T('Farbig')]], k.full, (v) => { k.full = v; on(true); }, T('Tasten'))),
+    group(T('Farbthema'), h('div', { c: 'themes' }, THEMES.map(([n, a, b]) => h('button', { type: 'button', title: n, 'aria-label': n, 'aria-pressed': String(is(a, b)), s: 'background:' + (a ? `linear-gradient(to bottom right,${a},${b})` : '#1D2024'), onclick: () => { Object.assign(k.back, a ? { mode: 'grad', a, b, dir: 'br' } : { mode: 'none' }); on(true); } })))),
+    h('details', { open: fine, ontoggle: (e) => { fine = e.target.open; } }, h('summary', {}, T('Feinheiten'), ic('down')), h('div', { c: 'form' },
+      ground('back', T('Hintergrund'), k.back, PLAIN, on), ground('gap', T('Zwischen den Tasten'), k.gap, PLAIN, on),
+      ground('keys', T('Hintergrund aller Tasten'), k.keys, [...PLAIN, ['wall', T('Ein Bild über alle Tasten')], ['media', T('Dasselbe Bild in jeder Taste')]], on),
+      own > 0 && h('div', { c: 'note' }, h('p', {}, own === 1 ? T('1 Taste hat einen eigenen Hintergrund.') : own + T(' Tasten haben einen eigenen Hintergrund.')), h('button', { type: 'button', c: 'link', onclick: () => act((x) => x.plain(id)) }, T('Eigene entfernen'))),
+      h('label', {}, h('span', { c: 'val' }, h('h3', {}, T('Tasten durchsichtig')), pct), h('input', { type: 'range', min: 0, max: 70, step: 5, value: k.clear, oninput: (e) => { k.clear = +e.target.value; pct.textContent = k.clear + ' %'; on(false); }, onchange: () => on(true) })),
+      h('div', { c: 'col' }, btn(T('Für alle Layouts übernehmen'), 'copy', () => act((x) => x.look(id, k, true).then((good) => { if (good) say(T('Gilt jetzt für alle Layouts.')); }))),
+        btn(T('Zurücksetzen'), '', () => { draft = {}; Object.assign(k, { back: NONE(), gap: NONE(), keys: NONE(), clear: 0 }); on(true); })))));
+}
+const CATS = [['app', T('Programm'), 'app'], ['game', T('Spiel'), 'game'], ['url', 'Website', 'globe'], ['folder', T('Ordner'), 'folder'], ['cmd', T('Befehl'), 'lock'], ['dc', 'Discord', 'head'], ['macro', T('Ablauf'), 'bolt'], ['widget', 'Widget', 'clock']];
+const CAT = Object.fromEntries(CATS.map((c) => [c[0], c]));
+const catOf = (a) => (a.type === 'cmd' && a.id.startsWith('dc') ? 'dc' : a.type);
+const what = (a) => { const k = dk().kit; return a.type === 'url' ? a.id : a.type === 'folder' ? k.FOLDERS[a.id] : a.type === 'cmd' ? (k.CMDS[a.id] || [a.id])[0] : a.type === 'macro' ? a.steps.map(what).join(', ') : a.label || a.id; };
+// Taste oder Widget ausgewählt
+function itemForm(d, { item: i, span, layout: l }) {
+  const k = d.kit, key = i.kind === 'key', b = { ...NONE(), ...i.bg }, title = key ? k.name(i) : k.WIDGETS[i.widget], set = (x) => act((y) => y.set(x));
+  const name = key && h('input', { type: 'text', value: title, maxLength: 24, 'aria-label': T('Name der Taste'), onkeydown: enterSaves, onchange: () => { const v = name.value.trim(); if (!v) { name.value = title; return say(T('Die Taste braucht einen Namen.')); } set({ name: v }); } });
+  const under = (i.under || []).filter(Boolean);
+  return h('div', { c: 'form' },
+    h('div', { c: 'who' }, key ? k.tile(i) : h('span', { c: 'tile', s: 'background:#434A54' }, ic(WICON[i.widget])), h('div', { c: 'grow' }, h('h2', {}, title), h('p', { c: 'dim small' }, key ? CAT[catOf(i.action)][1] : 'Widget')), ico('stop', T('Auswahl aufheben'), () => d.clear())),
+    key && group('Name', name),
+    group(key ? T('Das passiert beim Tippen') : T('Inhalt'), h('div', { c: 'act' }, h('span', { c: 'grow cut', title: key ? what(i.action) : '' }, key ? what(i.action) : title), btn(T('Ändern'), '', () => openPicker(i)))),
+    i.widget === 'gif' && group(T('Bild'), chooser(i.media, (id) => set({ media: id })), seg([['fill', T('Füllen')], ['all', T('Ganz zeigen')]], i.show === 'all' ? 'all' : 'fill', (v) => set({ show: v }), T('Darstellung'))),
+    i.widget === 'clock' && h('div', { c: 'row' }, h('span', { c: 'grow' }, T('Sekunden anzeigen')), sw(i.secs, (v) => set({ secs: v }), T('Sekunden anzeigen'))),
+    group(T('Größe'), seg([['1', '1×1'], ['h', T('2 breit')], ['v', T('2 hoch')], ['q', '2×2']].filter(([x]) => key || i.widget === 'gif' || x === 'h' || x === 'v'), span, (v) => act((x) => x.size(v)), T('Größe'))),
+    key && group(T('Farbe'), k.isSwitch(i.action) ? h('p', { c: 'note' }, T('Zeigt grün für an und rot für aus.')) : h('div', { c: 'sws' }, Object.entries(k.COLORS).map(([n, c]) => h('button', { type: 'button', title: T(n), 'aria-label': T(n), 'aria-pressed': String(c === i.color), s: 'background:' + c, onclick: () => set({ color: c }) })))),
+    i.widget !== 'gif' && ground('item', T('Hintergrund'), b, [['none', T('Wie alle Tasten')], ['solid', T('Eine Farbe')], ['grad', T('Farbverlauf')], ['media', T('Bild oder GIF')]], (save) => { const x = { bg: b.mode === 'none' ? undefined : { ...b } }; if (save) set(x); else peek((y) => y.peek(x)); }),
+    under.length > 0 && h('p', { c: 'note' }, T('Verdeckt: ') + under.map((x) => k.name(x)).join(', ') + T('. Kommt zurück, sobald du das hier verkleinerst oder vom Deck nimmst.')),
+    h('div', { c: 'foot' }, key && btn(T('Testen'), 'start', () => d.test()), btn(T('Verschieben'), 'move', () => d.move()), ico('trash', T('Vom Deck nehmen'), () => act((x) => x.remove()))));
+}
+
+// ---- Auswahl „Was soll hierhin?“ ----
+async function openPicker(old) {
+  const d = dk();
+  let lib;
+  try { lib = await api('library'); } catch (e) { return say(e.message); }
+  const k = d.kit, C = k.COLORS, oldKey = old && old.kind === 'key' ? old : null, st = { cat: !old ? 'app' : oldKey ? catOf(old.action) : 'widget', q: '', steps: oldKey && old.action.type === 'macro' ? [...old.action.steps] : [] };
+  const color = { app: C.Blau, game: C.Violett, url: C.Türkis, folder: C.Grau, cmd: C.Grau, dc: C.Violett, macro: C.Orange };
+  const cmds = (dc) => Object.entries(k.CMDS).filter(([id]) => id.startsWith('dc') === dc).map(([id, c]) => ({ type: 'cmd', id, label: c[0], short: c[2], icon: c[1] }));
+  const sites = k.SITES.map(([label, id]) => ({ type: 'url', id, label, icon: 'globe' }));
+  lay.layouts.forEach((l) => l.items.forEach((i) => { if (i.kind === 'key' && i.action.type === 'url' && !sites.some((x) => x.id === i.action.id)) sites.push({ type: 'url', id: i.action.id, label: k.name(i), icon: 'globe' }); }));
+  const LIB = { app: lib.apps.map((x) => ({ type: 'app', id: x.id, label: x.name, icon: 'app' })), game: lib.games.map((x) => ({ type: 'game', id: x.id, label: x.name, icon: 'game' })), url: sites, folder: Object.entries(k.FOLDERS).map(([id, label]) => ({ type: 'folder', id, label, icon: 'folder' })), cmd: cmds(false), dc: cmds(true) };
+  const same = (a, b) => a.type === b.type && a.id === b.id, step = (x) => ({ type: x.type, id: x.id, label: x.label });
+  let done = false;
+  const place = (x) => { done = true; $('dlg').close(); act((y) => y.place(x)); };
+  const key = (cat, x, name) => place({ kind: 'key', name: (name || x.short || x.label).slice(0, 24), color: oldKey ? oldKey.color : color[cat], icon: x.icon, action: x.action || step(x) });
+  const face = (cat, x) => h('span', { c: 'tile', s: 'background:' + color[cat] }, ic(x.icon));
+  const opt = (cat, x, tag) => h('button', { type: 'button', c: 'opt', 'aria-pressed': String(!!oldKey && same(oldKey.action, x)), onclick: () => key(cat, x) }, face(cat, x), h('span', { c: 'grow cut' }, x.label), tag && h('span', { c: 'dim small' }, tag));
+  const wid = (w) => h('button', { type: 'button', onclick: () => place({ kind: 'widget', widget: w, ...(w === 'gif' && { show: 'fill', media: ids[0] || '' }) }) }, ic(WICON[w]), k.WIDGETS[w]);
+  const cats = h('div', { c: 'cats', role: 'group', 'aria-label': T('Art') }), list = h('div', { c: 'list' });
+  const search = h('input', { type: 'search', placeholder: T('Alles durchsuchen'), 'aria-label': T('Alles durchsuchen'), oninput: () => { st.q = search.value.trim().toLowerCase(); fill(); } });
+  const address = () => {
+    const u = h('input', { type: 'text', placeholder: 'https://', 'aria-label': T('Adresse'), value: oldKey && old.action.type === 'url' ? old.action.id : '' });
+    return h('form', { c: 'extra first', onsubmit: (e) => {
+      e.preventDefault();
+      let v = u.value.trim();
+      if (!v) return say(T('Gib eine Adresse ein.'));
+      if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+      let host;
+      try { host = new URL(v).hostname.replace(/^www\./, ''); } catch { return say(T('Das ist keine gültige Adresse.')); }
+      key('url', { type: 'url', id: v, label: host, icon: 'globe' }, oldKey && old.action.type === 'url' && old.action.id.includes(host) ? k.name(old) : '');
+    } }, h('h3', {}, T('Eigene Adresse')), h('div', { c: 'row' }, u, h('button', { c: 'btn pri' }, T('Nehmen'))));
   };
-  $("look").replaceChildren(
-    el("div", { className: "item" }, el("span", { className: "grow" }, "Layout"), pick(lookId, names, (v) => { lookId = v; showLook(); draw(); }, "Layout")),
-    el("div", { className: "bar" }, ...THEMES.map(([t, a, b]) => el("button", { className: "btn theme", style: `background:linear-gradient(to bottom right,${a},${b})`, onclick: () => { look.back = { mode: "grad", a, b, dir: "br" }; save(); } }, t))),
-    area("back", T("Hintergrund")), area("gap", T("Zwischen den Knöpfen")), keysArea(),
-    el("label", { className: "item" }, el("span", { className: "grow" }, T("Knöpfe durchsichtig")), el("input", { type: "range", className: "grow", min: 0, max: 70, step: 5, value: look.clear, "data-k": "clear", oninput: (e) => { look.clear = +e.target.value; pct.textContent = look.clear + " %"; showLook(look); }, onchange: save }), pct),
-    el("div", { className: "bar" }, el("button", { className: "btn", onclick: () => saveLook(look, true) }, T("Für alle Layouts übernehmen")), el("button", { className: "btn", onclick: () => { const n = { back: NONE(), gap: NONE(), keys: NONE(), clear: 0, full: look.full }; draft = null; showLook(n); saveLook(n); } }, T("Zurücksetzen"))));
-  $("look").querySelectorAll("[aria-label=" + T("Richtung") + "]").forEach((s) => s.classList.add("dir"));
-  const f = focus && $("look").querySelector(`[data-k="${focus}"]`);
-  if (f) f.focus();
+  function fill() {
+    const top = list.scrollTop;
+    cats.replaceChildren(...CATS.map(([c, t, i]) => h('button', { type: 'button', 'aria-pressed': String(!st.q && c === st.cat), onclick: () => { st.cat = c; st.q = search.value = ''; fill(); list.scrollTop = 0; } }, ic(i), t)));
+    if (st.q) {
+      const r = Object.keys(LIB).flatMap((c) => LIB[c].filter((x) => x.label.toLowerCase().includes(st.q)).map((x) => opt(c, x, CAT[c][1]))), w = Object.keys(k.WIDGETS).filter((x) => k.WIDGETS[x].toLowerCase().includes(st.q));
+      return list.replaceChildren(...r, ...(w.length ? [h('div', { c: 'wids' }, w.map(wid))] : []), ...(r.length || w.length ? [] : [h('p', { c: 'dim' }, T('Nichts gefunden.'))]));
+    }
+    if (st.cat === 'widget') return list.replaceChildren(h('div', { c: 'wids' }, Object.keys(k.WIDGETS).map(wid)));
+    if (st.cat === 'macro') {
+      const src = Object.entries(LIB).flatMap(([c, a]) => a.map((x) => [c, x]));
+      st.steps.forEach((s) => { if (!src.some(([, x]) => same(s, x))) src.unshift([catOf(s), { ...s, label: s.label || s.id, icon: k.TYPE_ICON[s.type] || 'app' }]); });
+      const n = st.steps.length;
+      list.replaceChildren(h('p', { c: 'dim small', s: 'padding:0 10px 6px' }, T('Klick an, was nacheinander passieren soll. Bis zu zehn Schritte.')), ...src.map(([c, x]) => {
+        const at = st.steps.findIndex((s) => same(s, x));
+        return h('button', { type: 'button', c: 'opt', 'aria-pressed': String(at >= 0), onclick: () => { if (at >= 0) st.steps.splice(at, 1); else if (st.steps.length < 10) st.steps.push(step(x)); else return say(T('Mehr als zehn Schritte sind nicht möglich.')); fill(); } }, face(c, x), h('span', { c: 'grow cut' }, x.label), at >= 0 && h('span', { c: 'num' }, at + 1));
+      }), h('div', { c: 'extra stick' }, btn(!n ? T('Noch kein Schritt gewählt') : n === 1 ? T('Ablauf mit 1 Schritt übernehmen') : T('Ablauf mit ') + n + T(' Schritten übernehmen'), '', () => key('macro', { label: T('Ablauf'), icon: 'bolt', action: { type: 'macro', steps: st.steps } }, oldKey && old.action.type === 'macro' ? old.name : ''), 'pri', { disabled: !n })));
+      list.scrollTop = top;
+      return;
+    }
+    const note = (t) => h('p', { c: 'extra dim small' }, t), all = LIB[st.cat];
+    list.replaceChildren(...(st.cat === 'url' ? [address()] : []), ...all.map((x) => opt(st.cat, x)),
+      ...(st.cat === 'app' ? [ownForm(() => openPicker(old))] : st.cat === 'game' ? [note(T('Spiele aus Steam und Epic Games findet AirDeck selbst.'))] : st.cat === 'dc' && adm.discord.status !== 'on' ? [note(T('Discord ist gerade nicht verbunden. Einrichten kannst du es unter „Einstellungen“.'))] : []));
+  }
+  fill();
+  dialog(old ? T('Wodurch ersetzen?') : T('Was soll hierhin?'), h('div', { c: 'picker' }, h('div', { c: 'find' }, ic('search'), search), h('div', { c: 'pick' }, cats, list)), false, () => { if (!done && !old && dk()) dk().clear(); });
+  search.focus();
+}
+function ownForm(after) {
+  const n = h('input', { type: 'text', placeholder: 'Name', 'aria-label': 'Name', maxLength: 40 }), p = h('input', { type: 'text', placeholder: T('C:\\Pfad\\Programm.exe'), 'aria-label': T('Pfad') });
+  return h('form', { c: 'extra', onsubmit: async (e) => {
+    e.preventDefault();
+    if (!p.value.trim()) return say(T('Gib den Pfad zur EXE-Datei ein.'));
+    try { await api('admin/program', { name: n.value, path: p.value }); } catch (x) { return say(x.message); }
+    say(T('Programm hinzugefügt.')); after();
+  } }, h('h3', {}, T('Fehlt ein Programm? Trag den Pfad zur EXE-Datei ein.')), h('div', { c: 'two' }, n, p), h('button', { c: 'btn' }, T('Hinzufügen')));
 }
 
-
-function draw() {
-  $("barSwitch").checked = adm.bar;
-  $("autoSwitch").checked = adm.auto; $("ruleBox").disabled = !adm.auto;
-  $("autoHint").textContent = adm.auto ? T("Die oberste Regel, die zutrifft, gewinnt. Handys im Modus Auto wechseln sofort mit.") : T("Auto ist aus. Du wechselst das Layout am Handy selbst, per Tipp oder Wischen. Deine Regeln bleiben gespeichert.");
-  const names = lay.layouts.map((l) => [l.id, l.name]);
-  // Wo man das aktive Profil bearbeitet, steht sein Name dabei.
-  const full = lay.layouts.map((l) => [l.id, l.name + (l.profiles.length > 1 ? " · " + l.profiles.find((p) => p.id === l.profile).name : "")]);
-  drawGifs(full);
-  drawLook(full);
-  drawGrid(full);
-  drawDevices(names);
-  $('rules').replaceChildren(...adm.rules.map((r, i) => {
-    const val = el('input', { className: 'grow', value: r.value, placeholder: T('Programm, z. B. obs64'), ariaLabel: T('Programm'), onchange: () => { r.value = val.value; saveRules(); } });
-    val.setAttribute('list', 'procs'); val.hidden = r.cond === 'game';
-    return el('div', { className: 'item', 'data-rule': i }, el('span', {}, T('Wenn')),
-      pick(r.cond, [['game', T('ein Spiel läuft')], ['running', T('Programm läuft')], ['front', T('Programm vorne ist')]], (v) => { r.cond = v; saveRules(); }, T('Bedingung')), val, el('span', {}, T('dann')),
-      pick(r.layout, names, (v) => { r.layout = v; saveRules(); }, 'Layout'),
-      el('button', { className: 'btn', ariaLabel: T('Regel nach oben'), disabled: !i, onclick: () => { adm.rules.splice(i - 1, 0, adm.rules.splice(i, 1)[0]); saveRules(); } }, '↑'),
-      el('button', { className: 'btn', onclick: () => { adm.rules.splice(i, 1); saveRules(); } }, T('Löschen')));
-  }), el('div', { className: 'item' }, el('span', { className: 'grow' }, T('In allen anderen Fällen')), pick(adm.fallback, names, (v) => { adm.fallback = v; saveRules(); }, T('Standard-Layout'))));
-  $('extra').value = adm.extraGames.join(', ');
-  $('games').textContent = adm.games + T(' installierte Spiele aus Steam und Epic werden automatisch erkannt.');
-  drawLayouts();
+// ---- Seiten ----
+const PAGES = [['deck', 'Deck', 'app'], ['auto', T('Automatik'), 'swap'], ['dev', T('Geräte'), 'phone'], ['pics', T('Bilder'), 'image']];
+const names = () => lay.layouts.map((l) => [l.id, l.name]);
+const head = (t, sub) => h('header', {}, h('h1', {}, t), h('p', {}, sub));
+function go(p) {
+  closeMenu(); page = p;
+  $('deckPage').classList.toggle('away', p !== 'deck'); $('page').hidden = p === 'deck';
+  drawNav(); drawPage(true); $('page').scrollTop = 0;
 }
-// Der PC gibt den Code nur heraus, solange das Pop-up offen ist. Nur dann lässt sich ein Handy koppeln.
+function drawNav() {
+  $('tos').replaceChildren(...PAGES.map(([k, t, i]) => h('button', { type: 'button', c: 'to', title: t, 'aria-label': t, 'aria-current': page === k ? 'page' : null, onclick: () => go(k) }, ic(i), h('span', {}, t))));
+  const open = (what) => () => api('admin/open', { what }).catch((e) => say(e.message));
+  $('links').replaceChildren(ico('code', T('Projekt auf GitHub öffnen'), open('github')), ico('globe', T('Webseite von AirDeck öffnen'), open('web')), ico('chat', T('Hilfe auf Discord'), open('discord')), ico('gear', T('Einstellungen'), () => go('set'), { 'aria-current': page === 'set' ? 'page' : null }));
+}
+let pageSig = '';
+function drawPage(force) {
+  if (page === 'deck' || !adm) return;
+  const s = JSON.stringify([page, adm.devices, adm.auto, adm.bar, adm.rules, adm.fallback, adm.extraGames, adm.games, adm.pc, adm.autostart, adm.version, adm.discord, adm.update.version, adm.update.state, lay.rev, ids, dcOpen]);
+  if (!force && (s === pageSig || typing($('page')))) return;
+  pageSig = s;
+  refill($('page'), ({ auto: autoPage, dev: devPage, pics: picsPage, set: setPage })[page]());
+}
+const saveRules = () => run(() => api('admin/rules', { rules: adm.rules, fallback: adm.fallback, extraGames: adm.extraGames }), T('Gespeichert.'));
+function autoPage() {
+  const rule = (r, n) => {
+    const v = r.cond !== 'game' && h('input', { type: 'text', value: r.value, placeholder: T('Programm, z. B. obs64'), 'aria-label': T('Programm'), list: 'procs', onkeydown: enterSaves, onchange: () => { r.value = v.value; saveRules(); } });
+    return h('div', { c: 'line rule' }, h('span', {}, T('Wenn')), select([['game', T('ein Spiel läuft')], ['running', T('Programm läuft')], ['front', T('Programm vorne ist')]], r.cond, (x) => { r.cond = x; saveRules(); }, T('Bedingung')), v, h('span', {}, ic('right')),
+      select(names(), r.layout, (x) => { r.layout = x; saveRules(); }, 'Layout'),
+      ico('up', T('Regel nach oben'), () => { adm.rules.splice(n - 1, 0, adm.rules.splice(n, 1)[0]); saveRules(); }, { disabled: !n }), ico('trash', T('Regel löschen'), () => { adm.rules.splice(n, 1); saveRules(); }));
+  };
+  const x = h('input', { type: 'text', value: adm.extraGames.join(', '), placeholder: T('mit Komma getrennt'), 'aria-label': T('Auch als Spiel zählen'), onkeydown: enterSaves, onchange: () => { adm.extraGames = x.value.split(',').map((s) => s.trim()).filter(Boolean); saveRules(); } });
+  const last = select(names(), adm.fallback, (v) => { adm.fallback = v; saveRules(); }, T('Standard-Layout'));
+  last.className = 'last';
+  return [head(T('Automatik'), T('Das Deck wechselt von selbst zum passenden Layout.')),
+    h('div', { c: 'card' }, line(T('Layout automatisch wechseln'), adm.auto ? T('Handys im Modus Auto wechseln sofort mit.') : T('Du wechselst am Handy selbst. Deine Regeln bleiben gespeichert.'), sw(adm.auto, (on) => run(() => api('admin/auto', { on }), on ? T('Auto ist an.') : T('Auto ist aus.')), T('Layout automatisch wechseln')))),
+    h('fieldset', { disabled: !adm.auto },
+      h('div', { c: 'card' }, h('div', { c: 'title' }, h('h2', {}, T('Regeln')), h('p', { c: 'dim small' }, T('Die oberste Regel, die zutrifft, gewinnt.'))), adm.rules.map(rule),
+        h('div', { c: 'line rule' }, h('span', { c: 'grow' }, T('In allen anderen Fällen')), h('span', {}, ic('right')), last),
+        h('div', { c: 'line' }, btn(T('Regel hinzufügen'), 'plus', () => { adm.rules.push({ cond: 'running', value: '', layout: lay.layouts[0].id }); saveRules(); }))),
+      h('div', { c: 'card' }, line(T('Auch als Spiel zählen'), adm.games + T(' installierte Spiele aus Steam und Epic erkennt AirDeck selbst. Andere trägst du hier mit ihrem Programmnamen ein.'), x)))];
+}
+function devPage() {
+  const put = (d, x, ok) => run(() => api('admin/device', { id: d.id, name: d.name, layout: d.layout, ...x }), ok);
+  return [head(T('Geräte'), T('Handys und Tablets, die dein Deck zeigen dürfen.')),
+    h('div', { c: 'card' }, adm.devices.map((d) => line(d.name, [d.on && h('i', { c: 'dot', s: 'display:inline-block;margin-right:7px' }), (d.on ? T('Gerade verbunden, ') : '') + T('gekoppelt am ') + d.since],
+      select([['', adm.auto ? 'Auto' : T('Frei wählbar')], ...names().map(([id, t]) => [id, T('Immer ') + t])], d.layout, (v) => put(d, { layout: v }, T('Gespeichert.')), T('Layout für ') + d.name),
+      ico('edit', T('Umbenennen'), () => rename(T('Gerät umbenennen'), d.name, 24, (v) => put(d, { name: v }, T('Umbenannt.')))), ico('trash', T('Entfernen'), () => ask(T('Gerät „') + d.name + T('“ entfernen?'), T('Das Gerät muss danach neu gekoppelt werden.'), T('Entfernen'), () => run(() => api('admin/remove', { id: d.id }), T('Gerät entfernt.')))))),
+    !adm.devices.length && h('div', { c: 'line' }, h('p', { c: 'dim' }, T('Noch kein Gerät gekoppelt.'))),
+    h('div', { c: 'line' }, btn(T('Handy koppeln'), 'qr', openPair, 'pri'))),
+    h('div', { c: 'card' }, line(T('Layout-Leiste auf dem Deck'), T('Ohne Leiste haben die Tasten mehr Platz. Du wechselst dann durch Wischen.'), sw(adm.bar, (on) => run(() => api('admin/bar', { on }), on ? T('Leiste wird angezeigt.') : T('Leiste ist ausgeblendet.')), T('Layout-Leiste auf dem Deck'))))];
+}
+function picsPage() {
+  const uses = (id) => lay.layouts.filter((l) => (l.look && l.look.keys && l.look.keys.media === id) || l.items.some((i) => i.media === id || (i.bg && i.bg.media === id))).map((l) => l.name);
+  return [head(T('Bilder'), T('Alle hochgeladenen GIFs und Bilder an einem Ort.')),
+    h('div', { c: 'drop' }, ic('image'), h('div', { c: 'grow' }, h('b', {}, T('GIF oder Bild hierher ziehen')), h('p', { c: 'dim small' }, T('GIF, WebP, PNG oder JPG, bis 20 MB'))), btn(T('Hochladen'), 'plus', () => pickFile(), 'pri')),
+    h('div', { c: 'gal' }, ids.map((id) => {
+      const u = uses(id);
+      return h('div', {}, picture('gifs/' + id), h('div', { c: 'cap' }, h('p', { c: 'grow dim small cut' }, u.length ? T('Auf ') + u.join(', ') : ''),
+        ico('plus', T('Aufs Deck legen'), (e) => menu(e, h('h3', {}, T('Aufs Deck legen')), lay.layouts.map((l) => mi('app', l.name, () => { go('deck'); switchTo(l.id); act((x) => x.gif(l.id, id)); }))), { 'aria-haspopup': 'true' }),
+        ico('trash', T('Löschen'), () => ask(T('Bild löschen?'), T('Es wird vom PC gelöscht. Liegt es noch auf einem Deck, bleibt es erhalten.'), T('Löschen'), () => run(() => api('gifs/delete', { id }), T('Gelöscht.'))))));
+    }))];
+}
+// Das Formular bleibt bestehen, damit beim Neuzeichnen nichts Getipptes verloren geht.
+const dcForm = h('form', { c: 'body', s: 'padding:4px 16px 18px;flex:none', onsubmit: (e) => { e.preventDefault(); const f = dcForm.elements; run(async () => { await api('admin/discord', { id: f.id.value, secret: f.secret.value }); dcForm.reset(); dcOpen = false; }); } },
+  h('p', {}, T('Discord verlangt dafür einmalig eine eigene kleine App von dir. Das ist kostenlos und dauert etwa fünf Minuten:')),
+  h('ol', { c: 'steps' }, h('li', {}, T('Öffne'), ' ', h('button', { type: 'button', c: 'link', onclick: () => api('admin/discord', { portal: true }).catch((e) => say(e.message)) }, 'discord.com/developers/applications'), ' ', T('und melde dich mit deinem Discord-Konto an.')),
+    h('li', {}, T('Klick auf „New Application“, nenn sie zum Beispiel „Mein Deck“ und bestätige mit „Create“.')), h('li', {}, T('Klick links auf „OAuth2“. Trag bei „Redirects“ genau'), ' ', h('b', {}, 'http://localhost'), ' ', T('ein und speichere.')),
+    h('li', {}, T('Kopier auf derselben Seite die „Client ID“ hier hinein. Klick dann auf „Reset Secret“ und kopier auch das „Client Secret“.')), h('li', {}, T('Klick hier auf „Verbinden“ und bestätige das Fenster, das in Discord aufgeht.'))),
+  h('div', { c: 'two' }, h('input', { type: 'text', name: 'id', placeholder: 'Client ID', 'aria-label': 'Client ID', inputMode: 'numeric', autocomplete: 'off', required: true }), h('input', { type: 'password', name: 'secret', placeholder: 'Client Secret', 'aria-label': 'Client Secret', autocomplete: 'off', required: true })),
+  h('p', { c: 'dim small' }, T('Beides bleibt verschlüsselt auf diesem PC und geht nur an Discord. Gib das Client Secret niemandem weiter.')), h('button', { c: 'btn pri' }, T('Verbinden')));
+function discordCard() {
+  const d = adm.discord, bad = ['login', 'error'].includes(d.status);
+  const text = { off: T('Mikro, Sound und Bildschirm-Stream per Taste schalten.'), closed: T('Discord ist nicht geöffnet. Sobald du es startest, verbindet sich AirDeck.'), wait: T('Verbindet sich mit Discord …'), on: T('Verbunden') + (d.user ? T(' als ') + d.user : '') + (d.share ? '.' : T('. Streamen erlaubt Discord gerade nicht.')) };
+  return h('div', { c: 'card' }, line('Discord', [d.known && h('i', { c: 'dot' + (d.status === 'on' ? '' : bad ? ' bad' : ' off'), s: 'display:inline-block;margin-right:7px' }), text[d.status] || d.note],
+    bad && d.known && btn(T('Verbinden'), '', () => run(() => api('admin/discord', { connect: true })), 'pri'), d.known && btn(T('Trennen'), '', () => run(() => api('admin/discord', { off: true }), T('Discord ist getrennt.'))),
+    (!d.known || bad) && btn(dcOpen ? T('Schließen') : T('Einrichten'), '', () => { dcOpen = !dcOpen; drawPage(true); }, !d.known && !dcOpen ? 'pri' : '')), (!d.known || bad) && dcOpen && dcForm);
+}
+function setPage() {
+  const u = adm.update, n = h('input', { type: 'text', value: adm.pc, maxLength: 24, 'aria-label': T('Name des PCs'), onkeydown: enterSaves, onchange: () => run(() => api('admin/name', { name: n.value }), n.value.trim() ? T('Name geändert.') : T('Wieder der Name aus Windows.')) });
+  return [head(T('Einstellungen'), T('Alles, was du selten brauchst.')),
+    h('div', { c: 'card' }, line(T('Name des PCs'), T('So heißt er auf dem Handy. Leer gilt der Name aus Windows.'), n),
+      line(T('Sprache'), T('Gilt für den PC und alle Geräte.'), seg([['de', 'Deutsch'], ['en', 'English']], EN ? 'en' : 'de', (lang) => api('lang', { lang }).then(() => location.reload(), (e) => say(e.message)), T('Sprache'))),
+      line(T('Mit Windows starten'), T('Schließt du das Fenster, läuft AirDeck neben der Uhr weiter. Beenden kannst du es dort mit einem Rechtsklick.'), sw(adm.autostart, (on) => run(() => api('admin/autostart', { on }), on ? T('Startet jetzt mit Windows.') : T('Startet nicht mehr mit Windows.')), T('Mit Windows starten')))),
+    discordCard(),
+    h('div', { c: 'card' }, line(T('Eigene Programme'), T('Für Programme, die AirDeck nicht selbst findet. Danach liegen sie in der Auswahl für Tasten.'), btn(T('Hinzufügen'), 'plus', () => dialog(T('Eigenes Programm'), h('div', { c: 'body' }, ownForm(() => $('dlg').close())), true)))),
+    h('div', { c: 'card' }, line(u.fresh ? 'Version ' + u.version + T(' ist da') : 'Version ' + adm.version, u.fresh ? T('Du benutzt Version ') + adm.version + '.' : T('Beim Öffnen sucht AirDeck selbst nach Updates.'), btn(T('Ältere Version …'), '', openOlder, '', { disabled: !!u.state }), u.fresh ? btn(T('Jetzt aktualisieren'), '', () => askVersion(u.version), 'pri', { disabled: !!u.state }) : btn(T('Nach Updates suchen'), '', searchUpdate, '', { disabled: !!u.state })),
+      line(T('Fragen?'), [T('Schreib auf Discord an '), h('b', {}, 'edaterhater66'), '.'], btn(T('Name kopieren'), '', () => navigator.clipboard.writeText('edaterhater66').then(() => say(T('Name kopiert.')), () => say(T('Kopieren hat nicht geklappt.')))), btn(T('Server öffnen'), '', () => api('admin/open', { what: 'discord' }).catch((e) => say(e.message)))))];
+}
+
+// ---- Koppeln ----
+// Der PC gibt den Code nur heraus, solange das Fenster offen ist. Nur dann lässt sich ein Handy koppeln.
+let pairing = false;
 async function showCode() {
-  const p = await api("admin/code", { open: true }), t = p.address + "#k=" + p.code;
-  if (t !== qrText) { qrText = t; $("qr").setAttribute("d", qrPath(t)); $("addr").textContent = p.address; $("code").textContent = p.code; }
+  const p = await api('admin/code', { open: true }), t = p.address + '#k=' + p.code;
+  if (!pairing) return api('admin/code', { open: false });
+  if (t !== qrText) { qrText = t; $('qr').setAttribute('d', qrPath(t)); $('addr').textContent = p.address; $('code').textContent = p.code; }
 }
-$("openPair").onclick = async () => {
-  try { await showCode(); } catch (e) { return say(T("AirDeck antwortet nicht.")); }
-  $("pairBox").append($("msg")); // Meldungen sollen über dem Pop-up liegen
-  $("pairBox").showModal();
-};
-$("closePair").onclick = () => $("pairBox").close();
-$("pairBox").onclick = (e) => { if (e.target === $("pairBox")) $("pairBox").close(); };
-$("pairBox").onclose = () => { document.body.append($("msg")); api("admin/code", { open: false }).catch(() => {}); };
-async function refresh(force) {
+async function openPair() {
+  const N = 'http://www.w3.org/2000/svg', s = document.createElementNS(N, 'svg'), p = document.createElementNS(N, 'path');
+  s.setAttribute('viewBox', '0 0 41 41'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', T('QR-Code zum Koppeln'));
+  p.id = 'qr'; p.setAttribute('fill', '#000'); p.setAttribute('shape-rendering', 'crispEdges'); s.append(p);
+  qrText = '';
+  dialog(T('Handy koppeln'), h('div', { c: 'body' }, h('div', { c: 'qr' }, s, h('div', { c: 'col', s: 'flex:1 1 230px' }, h('p', {}, T('Scanne den Code mit der Handy-Kamera. Handy und PC müssen im selben Netzwerk sein.')), h('p', { c: 'dim' }, T('Oder öffne am Handy'), ' ', h('b', { id: 'addr' }), ' ', T('und gib ein:')), h('p', { c: 'code', id: 'code' }))), h('p', { c: 'note' }, T('Koppeln geht nur, solange dieses Fenster offen ist.'))), false,
+    () => { pairing = false; api('admin/code', { open: false }).catch(() => {}); });
+  pairing = true;
+  try { await showCode(); } catch { $('dlg').close(); say(T('AirDeck antwortet nicht.')); }
+}
+$('openPair').replaceChildren(ic('qr'), h('span', {}, T('Handy koppeln')));
+$('openPair').title = T('Handy koppeln'); $('openPair').setAttribute('aria-label', T('Handy koppeln'));
+$('openPair').onclick = openPair;
+
+// ---- Updates und ältere Versionen ----
+const vno = (v) => v.split('.').reduce((a, x) => a * 10000 + +x, 0);
+const update = async (body) => { const u = await api('admin/update', body); turn++; adm.update = u; drawVer(); if (adm.update.state) setTimeout(refresh, 400); };
+const searchUpdate = () => update({ how: 'search' }).then(tellUpdate, (e) => say(e.message));
+let verSig = '';
+function drawVer() {
+  const u = adm.update, s = JSON.stringify([u.state, u.fresh, u.version, adm.version]);
+  if (s === verSig) return;
+  verSig = s;
+  const st = u.state === 'search' ? T('Wird gesucht …') : u.state ? T('Wird installiert …') : u.fresh ? T('Update verfügbar') : u.version ? T('Aktuell') : T('Nicht geprüft'), i = ic('sync');
+  if (u.state) i.classList.add('spin');
+  refill($('ver'), h('button', { type: 'button', c: 't', 'aria-haspopup': 'true', 'aria-label': 'AirDeck ' + adm.version + ', ' + st, onclick: verMenu }, h('b', {}, 'AirDeck ' + adm.version), h('span', { c: u.fresh && !u.state ? 'new' : '' }, st)),
+    h('button', { type: 'button', c: 'ico round', title: T('Nach Updates suchen'), 'aria-label': T('Nach Updates suchen'), disabled: !!u.state, onclick: searchUpdate }, i), h('button', { type: 'button', c: 'ico arrow', title: T('Versionen'), 'aria-label': T('Versionen'), 'aria-haspopup': 'true', onclick: verMenu }, ic('up')));
+}
+function verMenu(e) {
+  const u = adm.update, disabled = !!u.state;
+  menu(e, u.fresh && mi('load', T('Update auf ') + u.version + T(' installieren'), () => askVersion(u.version), { c: 'on', disabled }), mi('sync', T('Nach Updates suchen'), searchUpdate, { disabled }), mi('clock', T('Ältere Version …'), openOlder, { disabled }));
+}
+// Zeigt, was die Suche ergeben hat. Ein offenes Fenster wird dafür nicht verdrängt.
+function tellUpdate() {
+  const u = adm && adm.update;
+  if (!u || !u.tell || ($('dlg').open && !installing) || $('box').classList.contains('cover')) return;
+  const t = u.tell;
+  u.tell = ''; installing = false;
+  api('admin/update', { how: 'seen' }).catch(() => {});
+  if (t === 'found') askVersion(u.version, true);
+  else if (t === 'none') { if ($('dlg').open) $('dlg').close(); say(T('Du hast die neueste Version.')); }
+  else dialog('Update', h('div', { c: 'body' }, h('p', {}, u.error), btn('OK', '', () => $('dlg').close())), true);
+}
+function askVersion(v, found) {
+  const back = vno(v) < vno(adm.version), u = adm.update;
+  dialog(found ? 'Version ' + v + T(' ist verfügbar') : back ? T('Zu Version ') + v + T(' wechseln?') : T('Auf Version ') + v + T(' aktualisieren?'), h('div', { c: 'body' }, h('p', {}, h('b', {}, T('Du benutzt Version ') + adm.version + '.')),
+    !back && u.notes.length > 0 && h('div', { c: 'note' }, T('Das ist neu:'), h('ul', {}, u.notes.map((n) => h('li', {}, n)))),
+    h('p', { c: 'dim' }, T('AirDeck lädt das Setup von GitHub, vergleicht die Prüfsumme und startet kurz neu. Layouts, Geräte und Bilder bleiben.')),
+    back && h('p', { c: 'note' }, T('Neuere Funktionen fehlen dann. Das Update wird dir weiter angeboten, aber nicht von selbst installiert.')),
+    h('div', { c: 'two' }, btn(found ? T('Später') : T('Abbrechen'), '', () => $('dlg').close()), btn(back ? T('Wechseln') : T('Jetzt installieren'), '', () => install(v), 'pri'))), true);
+}
+async function openOlder() {
+  const box = h('div', { c: 'body' }, h('p', { c: 'dim' }, T('Lädt die Liste …')));
+  dialog(T('Ältere Version'), box, true);
   try {
-    const a = await api('admin');
-    const typing = document.activeElement && document.activeElement.matches('main input:not([type=checkbox]), main select, #devices input, #devices select');
-    if (a.lang !== document.documentElement.lang && !typing && !sorting && !$("pairBox").open) return location.reload(); // am Handy oder im Menü umgestellt
-    const fresh = await api("layouts"), list = (await api("gifs")).ids;
-    const sig = (x, l, g) => JSON.stringify([x.devices, x.auto, x.bar, x.rules, x.fallback, x.extraGames, l.rev, g]);
-    if (force || !lay || (!typing && !sorting && sig(a, fresh, list) !== sig(adm, lay, ids))) {
-      if (adm && $("pairBox").open && a.devices.length > adm.devices.length) say(T("Handy gekoppelt."));
-      adm = a; lay = fresh; ids = list; draw();
-      $('procs').replaceChildren(...[...new Set(a.processes)].map((p) => el('option', { value: p })));
-    }
-    drawDiscord(a.discord);
-    $("auto").checked = a.autostart; $("ver").textContent = "Version " + a.version + ".";
-    if ($("pairBox").open) await showCode();
-    const l = lay.layouts.find((x) => x.id === a.layout);
-    $("pcName").firstChild.textContent = a.pc; $("pcName").hidden = !$("pcEdit").hidden;
-    $('status').textContent = !a.auto ? T(' Auto ist aus, du wechselst selbst.') : T(' zeigt gerade ') + (l ? l.name : '–') + ': ' + a.why + '.';
-  } catch { $("pcName").hidden = true; $('status').textContent = T('AirDeck läuft nicht. Starte AirDeck.exe.'); }
+    const l = (await api('admin/update', { how: 'older' })).versions;
+    box.replaceChildren(l.length ? h('p', { c: 'note' }, T('Ältere Versionen kennen neuere Funktionen nicht. Du benutzt Version ') + adm.version + '.') : h('p', {}, T('Es gibt keine ältere Version zum Wechseln.')),
+      h('div', { c: 'olds' }, l.map((x) => h('button', { type: 'button', onclick: () => askVersion(x.version) }, 'Version ' + x.version, h('span', { c: 'dim small' }, x.date)))));
+  } catch (e) { box.replaceChildren(h('p', {}, e.message)); }
 }
-// Kontakt unter der Versionszeile
-$("askName").onclick = () => navigator.clipboard.writeText("edaterhater66").then(() => say(T("Name kopiert.")), () => say(T("Kopieren hat nicht geklappt.")));
-$("findUpdate").onclick = () => api("admin/update", {}).then(() => say(T("Sucht nach Updates …")), (e) => say(e.message));
-$("askInvite").onclick = () => api("admin/discord", { invite: true }).catch((e) => say(e.message));
-$("upload").onclick = () => $("file").click();
-$("file").addEventListener("cancel", () => { wallFor = null; });
-$("file").onchange = async () => { await upload([...$("file").files]); $("file").value = ""; };
-// Neben der Fläche fallen gelassene Dateien sollen die Seite nicht ersetzen.
-addEventListener("dragover", (e) => { e.preventDefault(); $("drop").classList.toggle("over", $("drop").contains(e.target)); });
-addEventListener("dragleave", () => $("drop").classList.remove("over"));
-addEventListener("drop", (e) => { e.preventDefault(); $("drop").classList.remove("over"); if (e.dataTransfer.files.length) upload([...e.dataTransfer.files]); });
-$("barSwitch").onchange = (e) => run(() => api("admin/bar", { on: e.target.checked }), e.target.checked ? T("Leiste wird angezeigt.") : T("Leiste ist ausgeblendet."));
-$("autoSwitch").onchange = (e) => run(() => api("admin/auto", { on: e.target.checked }), e.target.checked ? T("Auto ist an.") : T("Auto ist aus."));
-$('addRule').onclick = () => { adm.rules.push({ cond: 'running', value: '', layout: lay.layouts[0].id }); saveRules(); };
-$('extra').onchange = () => { adm.extraGames = $('extra').value.split(',').map((s) => s.trim()).filter(Boolean); saveRules(); };
-$("addLayout").onclick = () => addLayout({ id: "l" + Date.now(), name: T("Neu ") + (lay.layouts.length + 1), items: [] }, T("Layout angelegt. Gib ihm jetzt einen Namen."));
-$('prog').onsubmit = (e) => { e.preventDefault(); const f = e.target; run(async () => { await api('admin/program', { name: f.elements.name.value, path: f.elements.path.value }); f.reset(); $('frame').contentWindow.location.reload(); }, T('Programm hinzugefügt.')); };
-// Ruft das Deck auf, wenn es ein Fenster öffnet: Der Rahmen liegt dann durchsichtig über der ganzen Seite.
-window.coverPage = (on) => {
-  const b = $("box");
-  if (on) b.style.minHeight = b.offsetHeight + "px"; else b.style.minHeight = "";
-  b.classList.toggle("cover", on);
-  $("side").style.zIndex = on ? 5 : "";
-  document.documentElement.style.overflow = on ? "hidden" : "";
-};
-$("frame").addEventListener("load", () => coverPage(false));
-// Vorschau im Querformat: wird als Ganzes verkleinert, damit das Deck genauso aussieht wie am Handy.
-const FULL = 860, HIGH = 392, SMALL = 320;
-let wishW = +localStorage.getItem("preview") || FULL;
-function fitPreview() {
-  const on = $("side").classList.contains("wide"), w = Math.max(SMALL, Math.min(wishW, FULL, $("side").clientWidth));
-  $("box").style.width = on ? w + "px" : ""; $("box").style.height = on ? w * HIGH / FULL + "px" : "";
-  $("frame").style.transform = on ? `scale(${w / FULL})` : "";
-  return w;
+async function install(v) {
+  dialog(T('Version ') + v, h('div', { c: 'body' }, h('p', { c: 'dim', id: 'upText' }, T('Wird geladen …')), h('div', { c: 'prog' }, h('i', { id: 'upBar' }))), true, () => { installing = false; });
+  installing = true;
+  try { await update({ how: 'install', version: v }); } catch (e) { $('dlg').close(); say(e.message); }
 }
-function setPreview(w) { wishW = Math.max(SMALL, Math.min(FULL, w)); wishW = fitPreview(); localStorage.setItem("preview", Math.round(wishW)); }
-$("grip").onpointerdown = (d) => {
-  if (d.button) return;
-  const from = fitPreview(), g = $("grip");
-  g.setPointerCapture(d.pointerId); $("box").classList.add("sizing");
-  // Die Ecke folgt der Maus, egal ob man seitlich oder nach oben zieht.
-  g.onpointermove = (m) => { const x = m.clientX - d.clientX, y = (m.clientY - d.clientY) * FULL / HIGH; setPreview(from + (Math.abs(x) > Math.abs(y) ? x : y)); };
-  g.onpointerup = g.onpointercancel = () => { g.onpointermove = g.onpointerup = g.onpointercancel = null; $("box").classList.remove("sizing"); };
-};
-$("grip").ondblclick = () => setPreview(FULL);
-$("grip").onkeydown = (e) => { const s = { ArrowLeft: -40, ArrowUp: -40, ArrowRight: 40, ArrowDown: 40 }[e.key]; if (s) { e.preventDefault(); setPreview(fitPreview() + s); } };
-addEventListener("resize", fitPreview);
-const view = (w) => { $("side").classList.toggle("wide", w); $("wide").setAttribute("aria-pressed", w); $("tall").setAttribute("aria-pressed", !w); fitPreview(); };
-$("wide").onclick = () => view(true);
-$("tall").onclick = () => view(false);
-// PC-Namen direkt oben ändern. Enter oder Wegklicken speichert, Esc bricht ab.
-$("pcName").onclick = () => { const n = $("pcEdit"); n.value = $("pcName").textContent; $("pcName").hidden = true; n.hidden = false; n.focus(); n.select(); };
-$("pcEdit").onkeydown = (e) => { if (e.key === "Escape") e.target.value = $("pcName").textContent; if (e.key === "Enter" || e.key === "Escape") e.target.blur(); };
-$("pcEdit").onblur = () => {
-  const n = $("pcEdit"), v = n.value.trim(), old = $("pcName").textContent;
-  n.hidden = true; $("pcName").hidden = false;
-  if (v === old) return;
-  $("pcName").firstChild.textContent = v || old;
-  run(() => api("admin/name", { name: v }), v ? T("Name geändert.") : T("Wieder der Name aus Windows."));
-};
-$("auto").onchange = (e) => run(() => api("admin/autostart", { on: e.target.checked }), e.target.checked ? T("Startet jetzt mit Windows.") : T("Startet nicht mehr mit Windows."));
-// Sprache umschalten: gilt für dieses Fenster, das Deck, das Menü neben der Uhr und alle gekoppelten Geräte.
-$("langBtn").children[EN ? 1 : 0].className = "on";
-$("langBtn").title = EN ? "Auf Deutsch umstellen" : "Switch to English";
-$("langBtn").setAttribute("aria-label", $("langBtn").title);
-$("langBtn").onclick = () => api("lang", { lang: EN ? "de" : "en" }).then(() => location.reload(), () => say(T("AirDeck antwortet nicht.")));
-refresh(); setInterval(refresh, 3000);
+function showInstall() {
+  const u = adm.update;
+  if (!installing || !$('upBar') || !u.state) return;
+  $('upBar').style.width = (u.state === 'load' ? u.percent : 100) + '%';
+  $('upText').textContent = u.state === 'load' ? T('Wird geladen …') : u.state === 'check' ? T('Die Prüfsumme wird verglichen …') : T('AirDeck startet gleich neu …');
+}
+
+// ---- Stand vom PC holen ----
+let topSig = '', turn = 0;
+async function refresh(force) {
+  const mine = ++turn;
+  try {
+    const [a, l, g] = await Promise.all([api('admin'), api('layouts'), api('gifs')]);
+    if (mine !== turn && !force) return; // inzwischen läuft eine neuere Abfrage
+    if (a.lang !== document.documentElement.lang && !$('dlg').open && !typing(document.body) || adm && adm.version !== a.version) return location.reload(); // Sprache am Handy umgestellt oder neue Version
+    if (installing && adm.update.state && !a.update.state && !a.update.tell) return location.reload(); // neu gestartet, auch wenn die Version gleich blieb
+    if (adm && pairing && a.devices.length > adm.devices.length) say(T('Handy gekoppelt.'));
+    adm = a; lay = l; ids = g.ids;
+    $('app').style.visibility = '';
+    if (!lay.layouts.some((x) => x.id === cur)) { cur = lay.layouts.some((x) => x.id === a.layout) ? a.layout : lay.layouts[0].id; if (dk() && dk().now()) dk().show(cur); }
+    const s = JSON.stringify([l.rev, a.auto, a.layout, cur]);
+    if (force || s !== topSig) { topSig = s; drawTop(); }
+    drawPage(force); drawInsp(); drawVer(); showInstall(); tellUpdate();
+    if (!$('procs').childElementCount || page === 'auto') $('procs').replaceChildren(...[...new Set(a.processes)].map((p) => h('option', { value: p })));
+    const now = l.layouts.find((x) => x.id === a.layout);
+    $('state').replaceChildren(h('div', { c: 'row' }, h('i', { c: 'dot' }), h('b', { c: 'cut' }, a.pc)), h('p', {}, a.auto ? T('Zeigt ') + (now ? now.name : '–') + ': ' + a.why : T('Automatik ist aus')));
+    if (pairing) await showCode();
+    if (a.update.state && a.update.state !== 'start') setTimeout(refresh, 400);
+  } catch { $('state').replaceChildren(h('div', { c: 'row' }, h('i', { c: 'dot bad' }), h('b', {}, installing ? T('Startet neu …') : T('AirDeck läuft nicht')))); }
+}
+// Fallen gelassene Dateien sollen die Seite nicht ersetzen. Auf der Seite „Bilder“ werden sie hochgeladen.
+const files = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+addEventListener('dragover', (e) => { if (files(e)) { e.preventDefault(); $('page').classList.toggle('dropping', page === 'pics'); } });
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('page').classList.remove('dropping'); });
+addEventListener('drop', (e) => { if (!files(e)) return; e.preventDefault(); $('page').classList.remove('dropping'); if (page === 'pics' && e.dataTransfer.files.length) upload([...e.dataTransfer.files]); });
+// Das Deck zeigt beim ersten Zeichnen das aktive Layout, danach das oben gewählte.
+$('frame').addEventListener('load', () => { const wait = setInterval(() => { const d = dk(); if (d && d.now() && cur) { clearInterval(wait); d.show(cur); } }, 60); });
+$('app').style.visibility = 'hidden';
+drawNav(); drawViews(); fitPreview(); refresh(); setInterval(refresh, 3000);
 </script>
 </body>
 </html>

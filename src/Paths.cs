@@ -38,7 +38,7 @@ static class Paths
         if (Path.GetFileName(Exe).IndexOf("Setup", StringComparison.OrdinalIgnoreCase) < 0 && File.Exists(Path.Combine(here, "config.json"))) { Data = here; Cache = Path.Combine(here, "fenster"); }
     }
 
-    public static string TestArg { get { return Test == "" ? "" : " \"--test=" + Test + "\""; } }
+    public static string TestArg { get { return Test == "" ? "" : " \"--test=" + Test + "\"" + (Port == 8766 ? "" : " --port=" + Port); } }
     public static string UninstallKey { get { return Uninstalls + Name; } }
     public const string Uninstalls = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\";
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
