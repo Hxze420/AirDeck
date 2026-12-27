@@ -5,6 +5,7 @@ Ein Stream Deck auf dem Handy oder Tablet: Programme, Spiele und Webseiten am Wi
 - Mehrere Layouts und Profile, auf Wunsch mit automatischem Wechsel (zum Beispiel beim Spielen)
 - Widgets für Uhrzeit, Musik, PC-Leistung, Lautstärke und GIFs
 - Discord: Mikro, Sound und Bildschirm streamen
+- Sicherheitsfrage, bevor eine Taste ein Spiel oder einen Stream beendet
 - Eigene Farben, Bilder und GIFs als Hintergrund
 - Alles am PC und am Handy einstellbar
 

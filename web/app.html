@@ -292,6 +292,9 @@ dialog::backdrop{background:#000A}
 .pop dialog>*,.pop form>*{flex-shrink:0}
 .pop .list,.pop .gifs{flex:0 1 auto;min-height:150px}
 .pop dialog::backdrop{background:#000B}
+#sheet.ask{width:min(400px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 24px);margin:auto;padding:22px;border:1px solid #434A54;border-radius:26px;background:#16181B}
+.ask h1{font-size:22px}.ask p{color:#C3C8CE;overflow-wrap:anywhere}
+.ask .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}.ask .stop{background:#B3322F;color:#fff;font-weight:700}
 /* Größere Tasten bekommen ein größeres Symbol */
 .key.sv .tile{zoom:1.25}
 .key.sq .tile{zoom:1.7}
@@ -373,7 +376,7 @@ const store = { get: (k) => { try { return localStorage.getItem(k); } catch { re
 const params = new URLSearchParams(location.hash.slice(1));
 let token = store.get('token') || params.get('t') || '';
 let mode = LOCAL ? 'auto' : store.get('mode') || 'auto';
-let rev = -1, layouts = [], state = null, edit = false, sel = [], moving = -1, library = null, live = [], shown = '', confirmId = '', busy = false;
+let rev = -1, layouts = [], state = null, edit = false, sel = [], moving = -1, library = null, live = [], shown = '', busy = false;
 
 function el(tag, props, ...kids) {
   const e = document.createElement(tag);
@@ -880,15 +883,24 @@ function holdable(b) {
 }
 function press(it) {
   if (navigator.vibrate) navigator.vibrate(15);
-  if (it.action.type === 'cmd' && it.action.id === 'closegame' && confirmId !== it.id) {
-    confirmId = it.id; say('Zum Beenden des Spiels nochmal tippen.');
-    setTimeout(() => { confirmId = ''; }, 4000);
-    return;
-  }
-  confirmId = '';
+  const steps = it.action.type === 'macro' ? it.action.steps : [it.action], has = (id) => steps.some((a) => a.type === 'cmd' && a.id === id);
+  const live = !!(state && state.sw && state.sw.dcstream === 1), game = (state && state.game) || '', run = () => { say(it.name + ' …'); send('press', { id: it.id }); };
   if (isStream(it) && !(state && state.sw && state.sw.dcstream === 1)) return openShare();
-  say(it.name + ' …');
-  send('press', { id: it.id });
+  if (it.action.type === 'cmd' && has('closegame') && !game) return say('Es läuft kein erkanntes Spiel.');
+  const ends = [has('closegame') && game, has('dcstream') && live && 'deinen Discord-Stream'].filter(Boolean);
+  if (!ends.length) return run();
+  // „stop“ statt umschalten: Ist der Stream inzwischen aus, soll das Ja keinen neuen starten.
+  if (isStream(it)) return ask('Stream beenden?', 'Willst du deinen Discord-Stream wirklich beenden?', () => { say('Beendet den Stream …'); send('share', { how: 'stop' }); });
+  ask(it.action.type === 'macro' ? '„' + it.name + '“ ausführen?' : 'Spiel beenden?', it.action.type === 'macro' ? 'Damit beendest du ' + ends.join(' und ') + '.' : 'Willst du ' + game + ' wirklich beenden? Nicht Gespeichertes kann verloren gehen.', run);
+}
+// Rückfrage vor allem, was etwas beendet. „Abbrechen“ steht vorne und ist vorausgewählt.
+function ask(title, text, yes) {
+  const d = $('sheet');
+  d.replaceChildren(el('h1', { id: 'sheetTitle' }, title), el('p', {}, text), el('div', { className: 'two' },
+    el('button', { type: 'button', className: 'btn', onclick: () => d.close() }, 'Abbrechen'),
+    el('button', { type: 'button', className: 'btn stop', onclick: () => { d.close(); yes(); } }, 'Ja, beenden')));
+  d.classList.add('ask');
+  openBox(d);
 }
 
 // ---- Stream-Auswahl ----
@@ -960,8 +972,8 @@ async function fullscreen() {
 }
 document.addEventListener("fullscreenchange", () => { if (layouts.length) draw(); });
 // Wurde das Handy bei offenem Fenster gedreht, passt die Anordnung erst nach dem Schließen wieder.
-$("sheet").close = function (v) { HTMLDialogElement.prototype.close.call(this, v); shrinkBack(); };
-$("sheet").addEventListener("close", shrinkBack); // auch bei Esc
+$("sheet").close = function (v) { HTMLDialogElement.prototype.close.call(this, v); this.classList.remove('ask'); shrinkBack(); };
+$("sheet").addEventListener("close", () => { if (!$("sheet").open) $("sheet").classList.remove('ask'); shrinkBack(); }); // auch bei Esc
 $("sheet").addEventListener("close", () => { if (!edit) sel = []; if (layouts.length) draw(); });
 
 // ---- Bearbeiten ----

@@ -93,7 +93,8 @@ static class Actions
             case "closegame":
                 int pid = Watcher.Now.GamePid;
                 if (pid == 0) throw new Bad("Es läuft kein erkanntes Spiel.");
-                using (var p = Process.GetProcessById(pid)) p.CloseMainWindow(); // höflich schließen, nie hart beenden
+                using (var p = Process.GetProcessById(pid)) // höflich schließen, nie hart beenden
+                    if (!p.CloseMainWindow()) throw new Bad("Das Spiel lässt sich von hier nicht schließen. Beende es am PC.");
                 return "Spiel wird geschlossen";
         }
         throw new Bad("Unbekannter Befehl.");
@@ -422,7 +423,7 @@ static class Program
                 return J.New("v", WebVersion(), "pc", Config.PcName(), "rev", Config.Rev(), "layout", own == "" ? n.Layout : own, "why", own == "" ? n.Why : "am PC für dieses Gerät eingestellt", "own", own, "auto", Config.Auto, "bar", Config.Bar, "running", Config.Running(n), "cpu", n.Cpu, "ram", n.Ram,
                     "gpu", n.Gpu, "gpuTemp", n.GpuTemp, "volume", sw["volume"], "title", n.Title, "artist", n.Artist, "playing", n.Playing,
                     // 1 = an, 0 = aus, -1 = unbekannt
-                    "sw", sw);
+                    "game", n.GamePid != 0 ? n.GameName : "", "sw", sw);
             }
             return null;
         }
