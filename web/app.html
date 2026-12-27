@@ -706,7 +706,7 @@ function widget(it) {
       const img = el("img", { alt: "GIF", draggable: false });
       img.style.objectFit = it.show === "all" ? "contain" : "cover";
       box.append(img);
-      gif(it.media).then((u) => { img.src = u; }, () => box.replaceChildren(el("span", { className: "sml" }, T("GIF fehlt"))));
+      gif(it.media).then((u) => { img.onload = () => cropGif(box, it); img.src = u; }, () => box.replaceChildren(el("span", { className: "sml" }, T("GIF fehlt"))));
     } else box.append(el("span", { className: "sml" }, T("Noch kein GIF")));
   } else if (it.widget === 'music') {
     const t = el('span', { className: 'ttl' }), a = el('span', { className: 'sml' }), play = ctl('play', 'start', T('Wiedergabe oder Pause'));
@@ -777,6 +777,92 @@ const light = (h) => { const [r, g, b] = rgbOf(h); return (r * .299 + g * .587 +
 const shade = (p) => (p.dim ? `linear-gradient(rgb(0 0 0/${p.dim / 100}),rgb(0 0 0/${p.dim / 100})) border-box,` : '');
 const dims = {};
 const dimsOf = (id) => dims[id] || (dims[id] = gif(id).then(async (u) => { const x = new Image(); x.src = u; await x.decode(); return [u, x.naturalWidth || 1, x.naturalHeight || 1]; }).catch((e) => { delete dims[id]; throw e; }));
+// ---- Ausschnitt von Bildern ----
+// Hoch- und Querformat haben je einen eigenen: Lage in Promille, 500 ist die Mitte, und Zoom in Prozent, bei 100 füllt das Bild die Fläche genau.
+const CROP = [500, 500, 100];
+const cropKey = () => (isWide() ? 'wide' : 'tall');
+const cropOf = (p) => (p.crop && p.crop[cropKey()]) || CROP;
+const cropped = (p) => p.fit !== 'fill' && p.show !== 'all' && cropOf(p).join() !== CROP.join();
+// Bild w x h in einer Fläche W x H: links, oben, Breite, Höhe
+function fitPic(w, h, W, H, [x, y, z]) {
+  const k = Math.max(W / w, H / h) * z / 100;
+  return [(W - w * k) * x / 1000, (H - h * k) * y / 1000, w * k, h * k];
+}
+function cropGif(box, it) {
+  const img = box.querySelector('img'), W = box.clientWidth, H = box.clientHeight;
+  if (!img || !img.naturalWidth) return;
+  if (!cropped(it) || !W) return Object.assign(img.style, { left: '', top: '', right: '', bottom: '', width: '', height: '', maxWidth: '', objectFit: it.show === 'all' ? 'contain' : 'cover' });
+  const [l, t, w, h] = fitPic(img.naturalWidth, img.naturalHeight, W, H, cropOf(it));
+  Object.assign(img.style, { left: l + 'px', top: t + 'px', right: 'auto', bottom: 'auto', width: w + 'px', height: h + 'px', maxWidth: 'none', objectFit: 'fill' });
+}
+// Zum Einstellen: ziehen verschiebt, Regler, Mausrad oder zwei Finger zoomen. p.crop wird ersetzt, change(false) zeigt nur, change(true) speichert.
+// it ist das Element mit dem Bild, ohne Angabe gilt es für alle Tasten: wall über das ganze Raster, sonst in jeder Taste.
+function cropper(p, media, it, wall, change) {
+  const g = geo(), grid = $('grid'), gap = parseFloat(getComputedStyle(grid).columnGap) || 0, key = cropKey(), s = it ? it[g.span] : '1';
+  const cw = (grid.clientWidth - gap * (g.cols - 1)) / g.cols, ch = (grid.clientHeight - gap * (g.rows - 1)) / g.rows;
+  const W = Math.max(1, wall ? grid.clientWidth : 'hq'.includes(s) ? cw * 2 + gap : cw), H = Math.max(1, wall ? grid.clientHeight : 'vq'.includes(s) ? ch * 2 + gap : ch);
+  let c = [...cropOf(p)], w = 0, h = 0, frame = 0, later = 0;
+  const img = el('img', { alt: '', draggable: false, style: 'position:absolute;max-width:none;pointer-events:none' });
+  const view = el('div', { tabIndex: 0, style: `position:relative;overflow:hidden;box-sizing:border-box;width:min(100%,${Math.round(210 * W / H)}px);aspect-ratio:${W}/${H};margin:0 auto;border-radius:12px;background:#1D2024;cursor:grab;touch-action:none;user-select:none` }, img);
+  view.setAttribute('role', 'group'); view.setAttribute('aria-label', T('Bildausschnitt, mit den Pfeiltasten verschieben'));
+  const pct = el('span', {}), zoom = el('input', { type: 'range', min: 20, max: 400, step: 5, ariaLabel: 'Zoom' });
+  const show = () => {
+    pct.textContent = c[2] + ' %'; zoom.value = c[2];
+    if (!w) return;
+    const [l, t, sw, sh] = fitPic(w, h, W, H, c);
+    Object.assign(img.style, { left: l / W * 100 + '%', top: t / H * 100 + '%', width: sw / W * 100 + '%', height: sh / H * 100 + '%' });
+  };
+  const put = (save) => {
+    p.crop = { ...p.crop, [key]: [...c] };
+    show(); clearTimeout(later); cancelAnimationFrame(frame);
+    if (save) change(true); else frame = requestAnimationFrame(() => change(false));
+  };
+  const soon = () => { put(false); later = setTimeout(() => put(true), 500); };
+  const part = (l, room) => (Math.abs(room) < .5 ? 500 : Math.max(0, Math.min(1000, Math.round(l / room * 1000))));
+  // Neue Lage, und beim Zoomen bleibt der Punkt fx, fy an seiner Stelle.
+  const shift = (dx, dy, z = c[2], fx = W / 2, fy = H / 2) => {
+    if (!w) return;
+    const [l, t, sw] = fitPic(w, h, W, H, c);
+    z = Math.max(20, Math.min(400, Math.round(z)));
+    const q = z / c[2], sw2 = sw * q, sh2 = sw2 * h / w;
+    c = [part(fx - (fx - l) * q + dx, W - sw2), part(fy - (fy - t) * q + dy, H - sh2), z];
+  };
+  const at = (e) => { const r = view.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
+  const fingers = new Map();
+  let moved = false, from = null; // from: Lage bei Beginn, damit beim Ziehen nichts verloren geht
+  const start = () => { const a = [...fingers.values()]; from = a.length ? { c: [...c], a: a.map((x) => [...x]) } : null; };
+  view.onpointerdown = (e) => { if (e.button) return; view.setPointerCapture(e.pointerId); fingers.set(e.pointerId, at(e)); view.style.cursor = 'grabbing'; start(); };
+  view.onpointermove = (e) => {
+    if (!fingers.has(e.pointerId) || !from) return;
+    fingers.set(e.pointerId, at(e)); moved = true;
+    const b = [...fingers.values()], a = from.a, mid = (v) => (v.length > 1 ? [(v[0][0] + v[1][0]) / 2, (v[0][1] + v[1][1]) / 2] : v[0]), m = mid(a), n = mid(b);
+    const far = (v) => Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]) || 1;
+    c = [...from.c];
+    shift(n[0] - m[0], n[1] - m[1], c[2] * (a.length > 1 ? far(b) / far(a) : 1), m[0], m[1]);
+    put(false);
+  };
+  view.onpointerup = view.onpointercancel = (e) => {
+    if (!fingers.delete(e.pointerId)) return;
+    start();
+    if (fingers.size) return;
+    view.style.cursor = 'grab';
+    if (moved) { moved = false; put(true); }
+  };
+  view.addEventListener('wheel', (e) => { if (e.ctrlKey || !e.deltaY) return; e.preventDefault(); shift(0, 0, c[2] * (e.deltaY < 0 ? 1.1 : 1 / 1.1), ...at(e)); soon(); }, { passive: false });
+  view.onkeydown = (e) => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!d) return;
+    e.preventDefault(); shift(d[0] * W * .03, d[1] * H * .03); soon();
+  };
+  zoom.oninput = () => { shift(0, 0, +zoom.value); put(false); };
+  zoom.onchange = () => put(true);
+  dimsOf(media).then(([u, x, y]) => { w = x; h = y; img.src = u; show(); }, () => {});
+  show();
+  return el('div', { style: 'display:flex;flex-direction:column;gap:10px' }, view,
+    el('p', { className: 'dim small' }, key === 'wide' ? T('Zieh das Bild zurecht. Gilt nur für das Querformat.') : T('Zieh das Bild zurecht. Gilt nur für das Hochformat.')),
+    el('label', {}, el('span', { className: 'val dim small', style: 'display:flex;justify-content:space-between' }, 'Zoom', pct), zoom),
+    el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => { c = [...CROP]; put(true); } }, T('Ausschnitt zurücksetzen')));
+}
 // Bei „wall“ zeigt jeder Knopf seinen Ausschnitt aus einem Bild, das so groß ist wie das ganze Raster.
 function setBack(e, p, box, own) {
   const tint = own ? (h) => h : glass; // eine eigens gewählte Farbe bleibt kräftig, auch bei durchsichtigen Knöpfen
@@ -790,17 +876,25 @@ function setBack(e, p, box, own) {
     return;
   }
   const done = (f) => (x) => { if (e.backNow !== p) return; e.classList.add('bg', 'pic'); e.style.background = shade(p) + f(x); };
+  const less = cropOf(p)[2] < 100 && p.fit !== 'fill' ? ' ' + tint('#1D2024') : ''; // neben einem verkleinerten Bild bleibt die Taste zu sehen
+  if ((p.mode === 'media' || !box) && cropped(p)) return dimsOf(p.media).then(done(([u, w, h]) => {
+    const W = e.offsetWidth, H = e.offsetHeight;
+    if (!W) return `url("${u}") center/cover no-repeat border-box`;
+    const [l, t, sw, sh] = fitPic(w, h, W, H, cropOf(p));
+    return `url("${u}") ${l}px ${t}px/${sw}px ${sh}px no-repeat border-box${less}`;
+  }), () => {});
   if (p.mode === 'media' || !box) return gif(p.media).then(done((u) => `url("${u}") center/${p.fit === 'fill' ? '100% 100%' : 'cover'} no-repeat border-box`), () => {});
   dimsOf(p.media).then(done(([u, w, h]) => {
-    const W = box.clientWidth, H = box.clientHeight, k = Math.max(W / w, H / h), sw = p.fit === 'fill' ? W : w * k, sh = p.fit === 'fill' ? H : h * k;
-    return `url("${u}") ${(W - sw) / 2 - e.offsetLeft}px ${(H - sh) / 2 - e.offsetTop}px/${sw}px ${sh}px no-repeat border-box`;
+    const W = box.clientWidth, H = box.clientHeight, [l, t, sw, sh] = p.fit === 'fill' ? [0, 0, W, H] : fitPic(w, h, W, H, cropOf(p));
+    return `url("${u}") ${l - e.offsetLeft}px ${t - e.offsetTop}px/${sw}px ${sh}px no-repeat border-box${less}`;
   }), () => {});
 }
 function paintBacks() {
   const l = current(), all = l && l.look && l.look.keys;
   for (const e of $('grid').children) {
     if (!e.item) setBack(e, all, $('grid')); // freier Platz: der Hintergrund läuft einfach durch
-    else if (e.item.widget !== 'gif') setBack(e, e.item.bg || all, $('grid'), !!e.item.bg);
+    else if (e.item.widget === 'gif') cropGif(e, e.item);
+    else setBack(e, e.item.bg || all, $('grid'), !!e.item.bg);
   }
 }
 // Beim Drehen melden iPad und iPhone die neue Größe oft zu früh. Deshalb zählt, wie groß das Raster wirklich ist.
@@ -809,8 +903,7 @@ function relayout() {
   if (held !== null || busy || !layouts.length || $('sheet').open) return;
   if (drawnWide !== isWide()) { sel = BARE ? sameItem(drawnWide) : []; moving = -1; return draw(); }
   fitSize();
-  const l = current();
-  if (l.look && l.look.keys && l.look.keys.mode === 'wall') paintBacks();
+  if ($('grid').querySelector('.pic,.gif')) paintBacks();
 }
 new ResizeObserver(relayout).observe($('grid'));
 wideQuery.addEventListener('change', relayout);
@@ -826,7 +919,7 @@ function draw() {
   shown = l.id + rev;
   lastId = l.id;
   drawLook();
-  const g = geo(), kids = [];
+  const g = geo(), kids = [], turned = drawnWide !== null && drawnWide !== isWide();
   drawnWide = isWide();
   const place = (e, it) => {
     const p = it[g.pos], s = it[g.span], h = s === "h" || s === "q" ? 2 : 1, v = s === "v" || s === "q" ? 2 : 1;
@@ -858,6 +951,8 @@ function draw() {
   grid.className = edit ? "edit" : "";
   grid.style.gridTemplate = `repeat(${g.rows},minmax(0,1fr)) / repeat(${g.cols},minmax(0,1fr))`;
   grid.replaceChildren(...kids);
+  // Nach dem Drehen blendet das Raster in die neue Anordnung über. Im PC-Fenster dreht sich dafür die ganze Vorschau.
+  if (turned && !BARE && !matchMedia('(prefers-reduced-motion:reduce)').matches) grid.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' });
   if (state) live.forEach((f) => f(state));
   $('title').textContent = edit ? T('Bearbeiten') : T('Mein Deck');
   drawFoot();
@@ -1171,7 +1266,7 @@ function act(f) {
 }
 const full = () => { say(T('Dafür ist nicht genug Platz. Entferne zuerst ein Widget.'), true); return null; };
 if (BARE) Object.assign(deck, {
-  kit: { ICONS, COLORS, SITES, FOLDERS, CMDS, WIDGETS, TYPE_ICON, tile, isSwitch, sizeOf, name: stockName },
+  kit: { ICONS, COLORS, SITES, FOLDERS, CMDS, WIDGETS, TYPE_ICON, tile, cropper, isSwitch, sizeOf, name: stockName },
   now() {
     const l = current(), it = l && sel.length ? at(sel[0]) : null;
     return l ? { layout: l, item: it || null, span: it ? it[geo().span] || '1' : '', moving: moving >= 0, state } : null;
@@ -1271,7 +1366,7 @@ function openBack(it) {
     const f = file.files[0];
     if (!f) return;
     err.textContent = T('Wird hochgeladen …'); up.disabled = true;
-    try { p.media = await sendPic(f); ids = (await api('gifs')).ids; err.textContent = ''; paint(); } catch (e) { err.textContent = e.known ? e.message : T('Hochladen hat nicht geklappt.'); }
+    try { p.media = await sendPic(f); delete p.crop; ids = (await api('gifs')).ids; err.textContent = ''; paint(); } catch (e) { err.textContent = e.known ? e.message : T('Hochladen hat nicht geklappt.'); }
     up.disabled = false; file.value = '';
   } });
   const up = el('button', { type: 'button', className: 'btn', onclick: () => file.click() }, T('Hochladen'));
@@ -1287,9 +1382,10 @@ function openBack(it) {
       const box = el('div', { className: 'gifs' }, ...(ids === null ? [el('p', {}, T('Lädt …'))] : ids.length ? ids.map((id) => {
         const img = el('img', { alt: '', draggable: false });
         gif(id).then((u) => { img.src = u; }, () => {});
-        return el('div', {}, el('button', { type: 'button', ariaLabel: T('Dieses Bild nehmen'), ariaPressed: String(id === p.media), onclick: () => { p.media = id; err.textContent = ''; const t = box.scrollTop; paint(); body.querySelector('.gifs').scrollTop = t; } }, img));
+        return el('div', {}, el('button', { type: 'button', ariaLabel: T('Dieses Bild nehmen'), ariaPressed: String(id === p.media), onclick: () => { if (p.media !== id) delete p.crop; p.media = id; err.textContent = ''; const t = box.scrollTop; paint(); body.querySelector('.gifs').scrollTop = t; } }, img));
       }) : [el('p', {}, T('Noch nichts hochgeladen.'))]));
       body.replaceChildren(el('p', {}, p.mode === 'wall' ? T('Ein Bild oder GIF zieht sich über alle Knöpfe.') : it ? T('Bild oder GIF hinter dem Symbol.') : T('Jeder Knopf zeigt dasselbe Bild oder GIF.')), box, seg('fit', [['cover', T('Füllen')], ['fill', T('Strecken')]]),
+        ...(p.media && p.fit !== 'fill' ? [cropper(p, p.media, it, p.mode === 'wall', show)] : []),
         el('label', {}, el('span', {}, T('Abdunkeln: '), pct), el('input', { type: 'range', min: 0, max: 70, step: 5, value: p.dim, oninput: (e) => { p.dim = +e.target.value; pct.textContent = p.dim + ' %'; show(); } })));
     }
     show();
@@ -1305,9 +1401,16 @@ function openBack(it) {
   api('gifs').then((j) => { ids = j.ids; if (p.mode === 'media' || p.mode === 'wall') paint(); }, () => { err.textContent = T('Der PC antwortet nicht.'); });
 }
 
+// Ausschnitt eines GIF-Elements am Handy einstellen
+function openCrop(it) {
+  const d = $('sheet'), p = { crop: it.crop };
+  d.replaceChildren(el('header', {}, el('h1', { id: 'sheetTitle' }, T('Ausschnitt')), el('button', { type: 'button', className: 'btn', style: 'flex:none', onclick: () => d.close() }, T('Abbrechen'))),
+    cropper(p, it.media, it, false, () => {}), el('div', { className: 'bar' }, el('button', { type: 'button', className: 'btn pri', onclick: () => { it.crop = p.crop; d.close(); save(); } }, T('Speichern'))));
+  openBox(d);
+}
 async function openGifs() {
   const d = $("sheet"), it = at(sel[0]), err = el("p", { role: "status" }), box = el("div", { className: "gifs" });
-  const choose = (id) => { it.media = id; d.close(); save(); };
+  const choose = (id) => { if (it.media !== id) delete it.crop; it.media = id; d.close(); save(); };
   const file = el("input", { type: "file", accept: "image/gif,image/webp,image/png,image/jpeg", hidden: true, onchange: async () => {
     const f = file.files[0];
     if (!f) return;
@@ -1363,7 +1466,7 @@ function drawFoot() {
   f.style.flexWrap = 'wrap';
   const sizeBtns = () => Object.entries(GIF_SIZES).filter(([k]) => k !== sizeOf(it)).map(([k, t]) => b(T("Größe ") + t, () => resizeGif(k)));
   if (wid && it.widget === "gif") {
-    const n = [b(it.media ? T("Anderes GIF") : T("GIF wählen"), openGifs, true), ...sizeBtns(), b(it.show === "all" ? T("Fläche füllen") : T("Ganz zeigen"), () => { it.show = it.show === "all" ? "fill" : "all"; save(); }), b(T("Verschieben"), () => { moving = it[geo().pos]; draw(); say(hint()); }), b(it.under && it.under.some(Boolean) ? T("Tasten zurückholen") : T("Entfernen"), removeSel)];
+    const n = [b(it.media ? T("Anderes GIF") : T("GIF wählen"), openGifs, true), ...(it.media && it.show !== 'all' ? [b(T('Ausschnitt'), () => openCrop(it))] : []), ...sizeBtns(), b(it.show === "all" ? T("Fläche füllen") : T("Ganz zeigen"), () => { it.show = it.show === "all" ? "fill" : "all"; save(); }), b(T("Verschieben"), () => { moving = it[geo().pos]; draw(); say(hint()); }), b(it.under && it.under.some(Boolean) ? T("Tasten zurückholen") : T("Entfernen"), removeSel)];
     n.forEach((x) => { x.style.flexBasis = "40%"; });
     return f.replaceChildren(...n);
   }

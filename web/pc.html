@@ -407,8 +407,19 @@ function fitPreview() {
   f.style.width = w + 'px'; f.style.height = t + 'px'; f.style.transform = `scale(${k})`;
 }
 new ResizeObserver(fitPreview).observe($('box'));
+// Dreht die Vorschau wie ein echtes Handy: Quer gelegt hat sie anfangs genau die alte Form.
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+function turn90(v) {
+  const s = $('shell'), high = s.offsetHeight;
+  wide = v;
+  if (dk() && dk().now() && dk().now().moving) dk().clear();
+  drawViews(); fitPreview();
+  if (calm.matches || !high || !s.offsetWidth) return;
+  s.getAnimations().forEach((a) => a.cancel());
+  s.animate([{ transform: `rotate(${v ? -90 : 90}deg) scale(${high / s.offsetWidth})`, opacity: .35 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' });
+}
 function drawViews() {
-  $('views').replaceChildren(...seg([[false, T('Hochformat')], [true, T('Querformat')]], wide, (v) => { wide = v; if (dk() && dk().now() && dk().now().moving) dk().clear(); drawViews(); fitPreview(); }, '').children);
+  $('views').replaceChildren(...seg([[false, T('Hochformat')], [true, T('Querformat')]], wide, (v) => { if (v !== wide) turn90(v); }, '').children);
 }
 // Ruft das Deck auf, wenn es ein Fenster öffnet: Der Rahmen liegt dann durchsichtig über der ganzen Seite.
 window.coverPage = (on) => { $('box').classList.toggle('cover', on); fitPreview(); };
@@ -549,7 +560,7 @@ function drawInsp(force) {
   const d = dk(), n = d && d.now();
   if (!n || !adm) return;
   if (n.layout.id !== cur) return; // die Vorschau zieht gleich nach
-  const s = JSON.stringify([n.layout.id, n.layout.name, n.layout.profile, n.layout.cols, n.layout.rows, n.layout.look, n.item, n.span, n.moving, n.layout.items.filter((x) => x.bg).length, draft, ids]);
+  const s = JSON.stringify([n.layout.id, n.layout.name, n.layout.profile, n.layout.cols, n.layout.rows, n.layout.look, n.item, wide, n.span, n.moving, n.layout.items.filter((x) => x.bg).length, draft, ids]);
   $('tip').textContent = n.moving ? T('Klick auf den neuen Platz. Esc bricht ab.') : T('Anklicken zum Ändern, ziehen zum Verschieben, + zum Hinzufügen.');
   if (!force && (s === inspSig || typing($('insp')))) return;
   if (JSON.stringify([n.item && [n.item.slot, n.item.kind], n.layout.id]) !== $('insp').dataset.of) { $('insp').scrollTop = 0; $('insp').dataset.of = JSON.stringify([n.item && [n.item.slot, n.item.kind], n.layout.id]); }
@@ -557,7 +568,7 @@ function drawInsp(force) {
   refill($('insp'), n.item ? itemForm(d, n) : lookForm(d, n));
 }
 // Hintergrund einstellen. on(false) zeigt nur, on(true) speichert.
-function ground(key, title, b, modes, on) {
+function ground(key, title, b, modes, on, item) {
   const mode = draft[key] || b.mode, set = (k, v) => { b[k] = v; on(true); };
   const color = (k, name) => h('input', { type: 'color', value: b[k], 'aria-label': title + ', ' + name, oninput: (e) => { b[k] = e.target.value; on(false); }, onchange: (e) => set(k, e.target.value) });
   const pct = h('span', {}, b.dim + ' %'), pic = mode === 'media' || mode === 'wall';
@@ -568,8 +579,9 @@ function ground(key, title, b, modes, on) {
   }, title),
   mode === 'solid' && color('a', T('Farbe')),
   mode === 'grad' && [h('div', { c: 'row' }, color('a', T('Von')), ico('swap', T('Farben tauschen'), () => { [b.a, b.b] = [b.b, b.a]; on(true); }), color('b', T('Nach'))), seg([['br', '↘'], ['r', '→'], ['b', '↓'], ['bl', '↙']], b.dir, (v) => set('dir', v), T('Richtung'))],
-  pic && [chooser(draft[key] ? '' : b.media, (id) => { delete draft[key]; b.media = id; set('mode', mode); }),
+  pic && [chooser(draft[key] ? '' : b.media, (id) => { delete draft[key]; if (b.media !== id) delete b.crop; b.media = id; set('mode', mode); }),
     !draft[key] && [seg([['cover', T('Füllen')], ['fill', T('Strecken')]], b.fit, (v) => set('fit', v), T('Darstellung')),
+      b.fit !== 'fill' && dk().kit.cropper(b, b.media, item, mode === 'wall', on),
       h('label', {}, h('span', { c: 'val dim small' }, T('Abdunkeln'), pct), h('input', { type: 'range', min: 0, max: 70, step: 5, value: b.dim, oninput: (e) => { b.dim = +e.target.value; pct.textContent = b.dim + ' %'; on(false); }, onchange: () => on(true) }))]]);
 }
 // Nichts ausgewählt: Aussehen des ganzen Layouts
@@ -596,18 +608,18 @@ const catOf = (a) => (a.type === 'cmd' && a.id.startsWith('dc') ? 'dc' : a.type)
 const what = (a) => { const k = dk().kit; return a.type === 'url' ? a.id : a.type === 'folder' ? k.FOLDERS[a.id] : a.type === 'cmd' ? (k.CMDS[a.id] || [a.id])[0] : a.type === 'macro' ? a.steps.map(what).join(', ') : a.label || a.id; };
 // Taste oder Widget ausgewählt
 function itemForm(d, { item: i, span, layout: l }) {
-  const k = d.kit, key = i.kind === 'key', b = { ...NONE(), ...i.bg }, title = key ? k.name(i) : k.WIDGETS[i.widget], set = (x) => act((y) => y.set(x));
+  const k = d.kit, key = i.kind === 'key', b = { ...NONE(), ...i.bg }, pic = { crop: i.crop }, title = key ? k.name(i) : k.WIDGETS[i.widget], set = (x) => act((y) => y.set(x));
   const name = key && h('input', { type: 'text', value: title, maxLength: 24, 'aria-label': T('Name der Taste'), onkeydown: enterSaves, onchange: () => { const v = name.value.trim(); if (!v) { name.value = title; return say(T('Die Taste braucht einen Namen.')); } set({ name: v }); } });
   const under = (i.under || []).filter(Boolean);
   return h('div', { c: 'form' },
     h('div', { c: 'who' }, key ? k.tile(i) : h('span', { c: 'tile', s: 'background:#434A54' }, ic(WICON[i.widget])), h('div', { c: 'grow' }, h('h2', {}, title), h('p', { c: 'dim small' }, key ? CAT[catOf(i.action)][1] : 'Widget')), ico('stop', T('Auswahl aufheben'), () => d.clear())),
     key && group('Name', name),
     group(key ? T('Das passiert beim Tippen') : T('Inhalt'), h('div', { c: 'act' }, h('span', { c: 'grow cut', title: key ? what(i.action) : '' }, key ? what(i.action) : title), btn(T('Ändern'), '', () => openPicker(i)))),
-    i.widget === 'gif' && group(T('Bild'), chooser(i.media, (id) => set({ media: id })), seg([['fill', T('Füllen')], ['all', T('Ganz zeigen')]], i.show === 'all' ? 'all' : 'fill', (v) => set({ show: v }), T('Darstellung'))),
+    i.widget === 'gif' && group(T('Bild'), chooser(i.media, (id) => set({ media: id, ...(id !== i.media && { crop: undefined }) })), seg([['fill', T('Füllen')], ['all', T('Ganz zeigen')]], i.show === 'all' ? 'all' : 'fill', (v) => set({ show: v }), T('Darstellung')), i.media && i.show !== 'all' && k.cropper(pic, i.media, i, false, (save) => { const x = { crop: pic.crop }; if (save) set(x); else peek((y) => y.peek(x)); })),
     i.widget === 'clock' && h('div', { c: 'row' }, h('span', { c: 'grow' }, T('Sekunden anzeigen')), sw(i.secs, (v) => set({ secs: v }), T('Sekunden anzeigen'))),
     group(T('Größe'), seg([['1', '1×1'], ['h', T('2 breit')], ['v', T('2 hoch')], ['q', '2×2']].filter(([x]) => key || i.widget === 'gif' || x === 'h' || x === 'v'), span, (v) => act((x) => x.size(v)), T('Größe'))),
     key && group(T('Farbe'), k.isSwitch(i.action) ? h('p', { c: 'note' }, T('Zeigt grün für an und rot für aus.')) : h('div', { c: 'sws' }, Object.entries(k.COLORS).map(([n, c]) => h('button', { type: 'button', title: T(n), 'aria-label': T(n), 'aria-pressed': String(c === i.color), s: 'background:' + c, onclick: () => set({ color: c }) })))),
-    i.widget !== 'gif' && ground('item', T('Hintergrund'), b, [['none', T('Wie alle Tasten')], ['solid', T('Eine Farbe')], ['grad', T('Farbverlauf')], ['media', T('Bild oder GIF')]], (save) => { const x = { bg: b.mode === 'none' ? undefined : { ...b } }; if (save) set(x); else peek((y) => y.peek(x)); }),
+    i.widget !== 'gif' && ground('item', T('Hintergrund'), b, [['none', T('Wie alle Tasten')], ['solid', T('Eine Farbe')], ['grad', T('Farbverlauf')], ['media', T('Bild oder GIF')]], (save) => { const x = { bg: b.mode === 'none' ? undefined : { ...b } }; if (save) set(x); else peek((y) => y.peek(x)); }, i),
     under.length > 0 && h('p', { c: 'note' }, T('Verdeckt: ') + under.map((x) => k.name(x)).join(', ') + T('. Kommt zurück, sobald du das hier verkleinerst oder vom Deck nimmst.')),
     h('div', { c: 'foot' }, key && btn(T('Testen'), 'start', () => d.test()), btn(T('Verschieben'), 'move', () => d.move()), ico('trash', T('Vom Deck nehmen'), () => act((x) => x.remove()))));
 }
@@ -665,7 +677,7 @@ async function openPicker(old) {
     }
     const note = (t) => h('p', { c: 'extra dim small' }, t), all = LIB[st.cat];
     list.replaceChildren(...(st.cat === 'url' ? [address()] : []), ...all.map((x) => opt(st.cat, x)),
-      ...(st.cat === 'app' ? [ownForm(() => openPicker(old))] : st.cat === 'game' ? [note(T('Spiele aus Steam und Epic Games findet AirDeck selbst.'))] : st.cat === 'dc' && adm.discord.status !== 'on' ? [note(T('Discord ist gerade nicht verbunden. Einrichten kannst du es links unter „Discord“.'))] : []));
+      ...(st.cat === 'app' ? [ownForm(() => openPicker(old))] : st.cat === 'game' ? [note(T('AirDeck findet Spiele selbst: Steam, Epic Games, Riot, Roblox, Battle.net, Ubisoft, EA, Rockstar, GOG und Minecraft.'))] : st.cat === 'dc' && adm.discord.status !== 'on' ? [note(T('Discord ist gerade nicht verbunden. Einrichten kannst du es links unter „Discord“.'))] : []));
   }
   fill();
   dialog(old ? T('Wodurch ersetzen?') : T('Was soll hierhin?'), h('div', { c: 'picker' }, h('div', { c: 'find' }, ic('search'), search), h('div', { c: 'pick' }, cats, list)), false, () => { if (!done && !old && dk()) dk().clear(); });
@@ -720,7 +732,7 @@ function autoPage() {
       h('div', { c: 'card' }, h('div', { c: 'title' }, h('h2', {}, T('Regeln')), h('p', { c: 'dim small' }, T('Die oberste Regel, die zutrifft, gewinnt.'))), adm.rules.map(rule),
         h('div', { c: 'line rule' }, h('span', { c: 'grow' }, T('In allen anderen Fällen')), h('span', {}, ic('right')), last),
         h('div', { c: 'line' }, btn(T('Regel hinzufügen'), 'plus', () => { adm.rules.push({ cond: 'running', value: '', layout: lay.layouts[0].id }); saveRules(); }))),
-      h('div', { c: 'card' }, line(T('Auch als Spiel zählen'), adm.games + T(' installierte Spiele aus Steam und Epic erkennt AirDeck selbst. Andere trägst du hier mit ihrem Programmnamen ein.'), x)))];
+      h('div', { c: 'card' }, line(T('Auch als Spiel zählen'), adm.games + T(' installierte Spiele erkennt AirDeck selbst. Fehlt eins, trag es hier mit seinem Programmnamen ein.'), x)))];
 }
 function devPage() {
   const put = (d, x, ok) => run(() => api('admin/device', { id: d.id, name: d.name, layout: d.layout, ...x }), ok);

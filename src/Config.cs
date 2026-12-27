@@ -361,8 +361,24 @@ static class Config
             r["mode"] = mode; r["media"] = media;
             r["fit"] = J.S(p, "fit") == "fill" ? "fill" : "cover";
             r["dim"] = Math.Max(0, Math.Min(70, J.I(p, "dim")));
+            Crop(r, p);
         }
         return r;
+    }
+
+    // Ausschnitt eines Bildes, für Hoch- und Querformat getrennt: Lage in Promille (500 = Mitte) und Zoom in Prozent (100 = füllt genau).
+    static void Crop(D to, D from)
+    {
+        var c = J.O(from, "crop");
+        var r = new D();
+        foreach (string k in new[] { "tall", "wide" })
+        {
+            var a = J.A(c, k);
+            int x, y, z;
+            if (a.Length != 3 || !int.TryParse("" + a[0], out x) || !int.TryParse("" + a[1], out y) || !int.TryParse("" + a[2], out z)) continue;
+            r[k] = new object[] { Math.Max(0, Math.Min(1000, x)), Math.Max(0, Math.Min(1000, y)), Math.Max(20, Math.Min(400, z)) };
+        }
+        if (r.Count > 0) to["crop"] = r;
     }
 
     // Eigener Hintergrund eines Elements, ohne Angabe gilt der für alle Knöpfe.
@@ -430,6 +446,7 @@ static class Config
                         {
                             c["media"] = Gifs.Has(J.S(it, "media")) ? J.S(it, "media") : "";
                             c["show"] = J.S(it, "show") == "all" ? "all" : "fill";
+                            Crop(c, it);
                         }
                         else OwnBack(c, it);
                         if (J.S(it, "widget") == "clock" && J.S(it, "secs") == "True") c["secs"] = true;
@@ -606,12 +623,13 @@ static class Config
     }
 
     // ---- Letztes Spiel ----
-    public static void RememberGame(string name, string launch)
+    public static void RememberGame(string name, string launch, string args)
     {
         lock (gate)
         {
-            if (J.S(J.O(data, "lastGame"), "launch") == launch) return;
-            data["lastGame"] = J.New("name", name, "launch", launch);
+            var last = J.O(data, "lastGame");
+            if (J.S(last, "launch") == launch && J.S(last, "args") == args) return;
+            data["lastGame"] = J.New("name", name, "launch", launch, "args", args);
             Save();
         }
     }

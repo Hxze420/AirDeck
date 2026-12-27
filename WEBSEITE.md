@@ -15,6 +15,24 @@ Hier steht, was auf https://airdeck.nilszh.de noch fehlt. Die Webseite liegt in 
 - **Text Englisch:** Click a button on the PC and change it right next to it: name, color, size, and what it does.
 - **Bild:** `bilder/pc.jpg` und `bilder/pc-en.jpg` (neu). Logo: `bilder/logo.svg`
 
+### Nächste Version: mehr Spiele
+
+- **Art:** geändert
+- **Was ist anders:** AirDeck findet nicht mehr nur Spiele aus Steam und Epic Games, sondern auch von Riot (League of Legends, Valorant, Teamfight Tactics), Roblox, Battle.net, Ubisoft, EA, Rockstar, GOG und Minecraft.
+- **Stelle auf der Webseite:** Funktionen
+- **Text Deutsch:** AirDeck findet deine Spiele selbst: Steam, Epic Games, Riot, Roblox, Battle.net, Ubisoft, EA, Rockstar, GOG und Minecraft.
+- **Text Englisch:** AirDeck finds your games by itself: Steam, Epic Games, Riot, Roblox, Battle.net, Ubisoft, EA, Rockstar, GOG, and Minecraft.
+- **Bild:** keins
+
+### Nächste Version: Bilder und GIFs verschieben und zoomen
+
+- **Art:** neu
+- **Was ist anders:** Bilder und GIFs lassen sich verschieben und zoomen, am PC und am Handy, für Hoch- und Querformat getrennt.
+- **Stelle auf der Webseite:** Funktionen
+- **Text Deutsch:** Verschieb und zoom Bilder und GIFs, bis der Ausschnitt passt, im Hoch- und im Querformat.
+- **Text Englisch:** Move and zoom pictures and GIFs until the crop fits, in portrait and in landscape.
+- **Bild:** keins
+
 ### Nächste Version: Handy und Tablet nur zum Drücken
 
 - **Art:** neu

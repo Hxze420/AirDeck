@@ -46,7 +46,7 @@ static class Actions
             case "game":
                 var g = Library.Games.Find(delegate(Game x) { return x.Id == id; });
                 if (g == null) throw new Bad(name + Lang.T(" ist am PC nicht mehr installiert."));
-                Open(g.Launch, null, null);
+                Open(g.Launch, g.Args, null);
                 return name + Lang.T(" wird gestartet");
             case "url": Open(id, null, null); return name + Lang.T(" geöffnet");
             case "folder": Open(Folder(id), null, null); return name + Lang.T(" geöffnet");
@@ -88,7 +88,7 @@ static class Actions
             case "lastgame":
                 var g = Config.LastGame();
                 if (g == null) throw new Bad(Lang.T("Es wurde noch kein Spiel erkannt."));
-                Open(J.S(g, "launch"), null, null);
+                Open(J.S(g, "launch"), J.S(g, "args"), null);
                 return J.S(g, "name") + Lang.T(" wird gestartet");
             case "closegame":
                 int pid = Watcher.Now.GamePid;
@@ -431,7 +431,7 @@ static class Program
                 var apps = new List<App>(Library.Apps.Values);
                 apps.Sort(delegate(App x, App y) { return string.Compare(x.Name, y.Name, StringComparison.CurrentCultureIgnoreCase); });
                 return J.New("apps", apps.ConvertAll<object>(delegate(App a) { return J.New("id", a.Id, "name", a.Name); }),
-                    "games", Library.Games.ConvertAll<object>(delegate(Game g) { return J.New("id", g.Id, "name", g.Name); }));
+                    "games", Library.Games.FindAll(delegate(Game g) { return !string.IsNullOrEmpty(g.Launch); }).ConvertAll<object>(delegate(Game g) { return J.New("id", g.Id, "name", g.Name); }));
             }
             if (path.StartsWith("/api/icon/"))
             {

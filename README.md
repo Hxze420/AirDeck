@@ -40,12 +40,12 @@ If you close the window, AirDeck keeps running next to the clock. To quit, right
 
 ## Features
 
-- **Buttons:** programs, Steam and Epic Games titles, websites, folders, and commands such as locking the PC. AirDeck finds programs and games by itself. If a program is already running, the button brings it to the front.
+- **Buttons:** programs, games (Steam, Epic Games, Riot, Roblox, Battle.net, Ubisoft, EA, Rockstar, GOG, and Minecraft), websites, folders, and commands such as locking the PC. AirDeck finds programs and games by itself. If a program is already running, the button brings it to the front.
 - **Sequences:** one button runs up to ten steps in a row.
 - **Layouts:** up to eight, each with several profiles. On request, they switch automatically, for example when a game is running or a certain program is in front.
 - **Widgets:** time, music, PC load, volume, and GIFs. Graphics card values are only available with NVIDIA.
 - **Discord:** toggle microphone and sound, and stream your screen. This needs your own free Discord app once, and AirDeck guides you through it.
-- **Appearance:** your own colors, pictures, and GIFs, for the whole deck or single buttons. Portrait and landscape each have their own arrangement.
+- **Appearance:** your own colors, pictures, and GIFs, for the whole deck or single buttons. Move and zoom them until they fit. Portrait and landscape each have their own arrangement and crop.
 - **Safety prompt:** AirDeck asks before a button ends a game or a stream.
 - **Editing:** click a button in the preview on the PC and change it next to it, or edit right on the phone.
 - **Only for pressing:** turn off editing on phones and tablets under **Devices**. Without the layout bar, the buttons fill the whole display. Swipe up or down to show the bar for a moment.

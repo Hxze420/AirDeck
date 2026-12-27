@@ -40,12 +40,12 @@ Schließt du das Fenster, läuft AirDeck neben der Uhr weiter. Beenden kannst du
 
 ## Funktionen
 
-- **Tasten:** Programme, Spiele von Steam und Epic Games, Webseiten, Ordner und Befehle wie „PC sperren“. Programme und Spiele findet AirDeck selbst. Läuft ein Programm schon, holt die Taste es nach vorne.
+- **Tasten:** Programme, Spiele (Steam, Epic Games, Riot, Roblox, Battle.net, Ubisoft, EA, Rockstar, GOG und Minecraft), Webseiten, Ordner und Befehle wie „PC sperren“. Programme und Spiele findet AirDeck selbst. Läuft ein Programm schon, holt die Taste es nach vorne.
 - **Abläufe:** Eine Taste führt bis zu zehn Schritte nacheinander aus.
 - **Layouts:** bis zu acht, jedes mit mehreren Profilen. Auf Wunsch wechseln sie automatisch, zum Beispiel wenn ein Spiel läuft oder ein bestimmtes Programm vorne ist.
 - **Widgets:** Uhrzeit, Musik, PC-Leistung, Lautstärke und GIFs. Werte zur Grafikkarte gibt es nur bei NVIDIA.
 - **Discord:** Mikro und Sound umschalten und den Bildschirm streamen. Einmalig brauchst du dafür eine eigene kostenlose Discord-App, AirDeck führt dich durch.
-- **Aussehen:** eigene Farben, Bilder und GIFs, für das ganze Deck oder einzelne Tasten. Hoch- und Querformat haben ihre eigene Anordnung.
+- **Aussehen:** eigene Farben, Bilder und GIFs, für das ganze Deck oder einzelne Tasten. Verschieb und zoom sie, bis sie passen. Hoch- und Querformat haben ihre eigene Anordnung und ihren eigenen Ausschnitt.
 - **Sicherheitsfrage:** AirDeck fragt nach, bevor eine Taste ein Spiel oder einen Stream beendet.
 - **Bearbeiten:** am PC eine Taste in der Vorschau anklicken und daneben ändern oder direkt am Handy.
 - **Nur zum Drücken:** unter **Geräte** das Bearbeiten am Handy und Tablet abschalten. Ohne Layout-Leiste füllen die Tasten das ganze Display. Wischen nach oben oder unten zeigt die Leiste kurz.
