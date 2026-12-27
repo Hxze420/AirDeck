@@ -14,7 +14,6 @@ Macht dein Handy oder Tablet zum Tastenfeld für den Windows-PC, ähnlich wie ei
 [![Lizenz: alle Rechte vorbehalten](https://img.shields.io/badge/license-all%20rights%20reserved-64748b)](https://choosealicense.com/no-permission/)
 [![Windows 11](https://img.shields.io/badge/Windows-11-0078d4)](#starten)
 [![C#](https://img.shields.io/badge/C%23-.NET%20Framework%204.8-512bd4)](src)
-[![Handy: nur Browser](https://img.shields.io/badge/Handy-nur%20Browser-f2c14e)](#starten)
 
 [English](README.md) | **Deutsch**
 
