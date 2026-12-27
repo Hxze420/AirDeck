@@ -12,18 +12,18 @@ Gelten für alle, die hier mitarbeiten, und für ihr Claude. An diesem Repo arbe
 
 ## Neue Version veröffentlichen
 
-Die Update-Suche im Programm liest `version.json` und lädt `AirDeck-Setup.exe` von `main`. Beide müssen deshalb immer zusammenpassen.
+Die Update-Suche im Programm liest `version.json` und lädt `AirDeck-Setup.exe` aus dem neuesten Release. Versionen bis 1.19.1 holen beide noch aus dem Hauptordner von `main`. Beide Dateien müssen deshalb immer zusammenpassen.
 
 1. Neue Nummer `X.Y.Z` an allen Stellen eintragen: `src/Paths.cs` (`Version`), `src/Info.cs` und `setup/Setup.cs` (jeweils `AssemblyVersion`, als `X.Y.Z.0`).
 2. `.\build.cmd` ausführen und das Ergebnis testen, siehe unten.
 3. `fertig\AirDeck-Setup.exe` nach `AirDeck-Setup.exe` im Hauptordner kopieren.
 4. `version.json` anpassen: `version`, `sha256`, `notes` (kurze Sätze auf Deutsch, was für Nutzer neu ist) und `notes_en` (dieselben Sätze auf Englisch, für die Update-Frage). Die Prüfsumme liefert `(Get-FileHash AirDeck-Setup.exe -Algorithm SHA256).Hash.ToLower()`. Nach jedem neuen Bauen neu berechnen.
 5. Prüfen, ob die Änderung in `WEBSEITE.md` gehört, siehe „README und Webseite“. Dann Code, Setup und `version.json` in einem gemeinsamen Commit hochladen.
-6. Prüfen, ob die GitHub Actions `Build` und `release` grün sind und das Release `vX.Y.Z` das Setup enthält.
+6. Prüfen, ob die GitHub Actions `Build` und `release` grün sind und das Release `vX.Y.Z` das Setup und `version.json` enthält.
 
 - Das Release legt `.github/workflows/release.yml` selbst an, nicht von Hand. Passt die Prüfsumme nicht, bricht die Action ab.
 - Eine veröffentlichte Nummer nie noch einmal verwenden. Auch eine kleine Korrektur am Programm bekommt eine neue.
-- Name und Ort von `AirDeck-Setup.exe` und `version.json` nicht ändern. Installierte Versionen, die README und die Webseite greifen darauf zu.
+- Name und Ort von `AirDeck-Setup.exe` und `version.json` nicht ändern und beide nicht aus dem Hauptordner löschen. Das Release wird daraus erstellt, und Versionen bis 1.19.1 laden ihre Updates von dort.
 - Änderungen nur an README oder Bildern brauchen keine neue Version.
 - Das Repo hieß früher `Handy-Desk`. Versionen bis 1.19.0 suchen Updates noch unter der alten Adresse, GitHub leitet sie weiter. Unter dem alten Namen deshalb nie ein neues Repo anlegen.
 

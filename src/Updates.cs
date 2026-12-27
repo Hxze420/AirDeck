@@ -7,11 +7,11 @@ using System.Security.Cryptography;
 using System.Threading;
 using System.Windows.Forms;
 
-// Sucht auf GitHub nach einer neuen Version. Geladen und installiert wird nur nach einem Ja.
+// Sucht im neuesten GitHub-Release nach einer neuen Version. Geladen und installiert wird nur nach einem Ja.
 static class Updates
 {
-    // version.json: { "version": "1.18.0", "sha256": "…", "notes": ["…"], "notes_en": ["…"] }, daneben liegt das Setup.
-    static string Feed = "https://github.com/Hxze420/AirDeck/raw/main/";
+    // version.json: { "version": "1.18.0", "sha256": "…", "notes": ["…"], "notes_en": ["…"] }, beides hängt am Release, siehe .github/workflows/release.yml.
+    static string Feed = "https://github.com/Hxze420/AirDeck/releases/latest/download/";
     const string File1 = "AirDeck-Setup.exe", Prefix = "AirDeck-Update-";
     const int MaxBytes = 60 * 1024 * 1024;
     static int busy;

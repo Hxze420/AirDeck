@@ -10,7 +10,7 @@ Macht dein Handy oder Tablet zum Tastenfeld für den Windows-PC, ähnlich wie ei
 
 [![Build](https://github.com/Hxze420/AirDeck/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Hxze420/AirDeck/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/Hxze420/AirDeck?label=release&color=0d9488)](https://github.com/Hxze420/AirDeck/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Hxze420/AirDeck/total?label=downloads&color=8b5cf6)](https://github.com/Hxze420/AirDeck/releases)
+[![Downloads](https://img.shields.io/github/downloads/Hxze420/AirDeck/AirDeck-Setup.exe?label=downloads&color=8b5cf6)](https://github.com/Hxze420/AirDeck/releases)
 [![Lizenz: alle Rechte vorbehalten](https://img.shields.io/badge/license-all%20rights%20reserved-64748b)](LICENSE)
 [![Windows 11](https://img.shields.io/badge/Windows-11-0078d4)](#starten)
 [![C#](https://img.shields.io/badge/C%23-.NET%20Framework%204.8-512bd4)](src)

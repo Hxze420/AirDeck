@@ -1,4 +1,5 @@
-# Veröffentlicht zu jeder neuen Version in version.json ein Release mit dem Setup aus dem Repo.
+# Veröffentlicht zu jeder neuen Version in version.json ein Release mit dem Setup und version.json aus dem Repo.
+# AirDeck sucht Updates ab 1.19.2 in diesem Release, beide Dateien müssen deshalb immer daran hängen.
 # Gibt es das Release schon, passiert nichts. Passt die Prüfsumme nicht zum Setup, bricht der Lauf ab.
 name: release
 
@@ -33,4 +34,4 @@ jobs:
             jq -r '"## Neu", "", (.notes[]? | "- " + .)' version.json
             printf '\n## Installieren\n\n`AirDeck-Setup.exe` laden und starten. Vorhandene Einstellungen bleiben. Das Setup ist nicht signiert, deshalb kann Windows SmartScreen warnen.\n\nSHA256: `%s`\n' "$sha"
           } > notes.md
-          gh release create "v$version" AirDeck-Setup.exe --target "$GITHUB_SHA" --title "AirDeck $version" --notes-file notes.md --latest
+          gh release create "v$version" AirDeck-Setup.exe version.json --target "$GITHUB_SHA" --title "AirDeck $version" --notes-file notes.md --latest
