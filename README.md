@@ -48,7 +48,7 @@ If you close the window, AirDeck keeps running next to the clock. To quit, right
 - **Editing:** on the PC with the mouse or right on the phone.
 - **Language:** English or German. Switch with **DE EN** at the top of the window, on the phone under **Edit**, or by right-clicking the icon next to the clock. New installations follow the language of Windows.
 
-![AirDeck on the PC: layouts and profiles on the left, a preview of the deck on the right](bilder/pc.jpg)
+![AirDeck on the PC: layouts and profiles on the left, a preview of the deck on the right](bilder/pc-en.jpg)
 
 ## Security
 
