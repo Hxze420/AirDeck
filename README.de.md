@@ -6,7 +6,7 @@
 [![C#](https://img.shields.io/badge/C%23-.NET%20Framework%204.8-512bd4)](src)
 [![Handy: nur Browser](https://img.shields.io/badge/Handy-nur%20Browser-f2c14e)](#starten)
 
-[**Download**](https://github.com/Hxze420/Handy-Desk/raw/main/AirDeck-Setup.exe) · [**Webseite**](https://airdeck.nilszh.de/de) · [Fehler melden oder Idee vorschlagen](https://github.com/Hxze420/Handy-Desk/issues/new)
+[**Download**](https://github.com/Hxze420/Handy-Desk/releases/latest/download/AirDeck-Setup.exe) · [Alle Versionen](https://github.com/Hxze420/Handy-Desk/releases) · [**Webseite**](https://airdeck.nilszh.de/de) · [Fehler melden oder Idee vorschlagen](https://github.com/Hxze420/Handy-Desk/issues/new)
 
 Macht dein Handy oder Tablet zum Tastenfeld für den Windows-PC, ähnlich wie ein Stream Deck: Programme, Spiele und Webseiten per Tipp starten. Kostenlos und ohne Konto.
 
@@ -14,7 +14,7 @@ Macht dein Handy oder Tablet zum Tastenfeld für den Windows-PC, ähnlich wie ei
 
 ## Starten
 
-1. [`AirDeck-Setup.exe`](https://github.com/Hxze420/Handy-Desk/raw/main/AirDeck-Setup.exe) laden und starten. Es installiert AirDeck für dein Benutzerkonto und braucht keine Administratorrechte.
+1. [`AirDeck-Setup.exe`](https://github.com/Hxze420/Handy-Desk/releases/latest/download/AirDeck-Setup.exe) laden und starten. Es installiert AirDeck für dein Benutzerkonto und braucht keine Administratorrechte.
 2. Fragt Windows beim ersten Start nach der Firewall, klick auf „Zulassen“. Sonst erreicht das Handy den PC nicht.
 3. Klick in AirDeck oben rechts auf **Handy koppeln** und scanne den QR-Code mit der Handy-Kamera. Handy und PC müssen im selben Netzwerk sein.
 4. Am iPhone im Browser **Teilen → Zum Home-Bildschirm** wählen. So startet das Deck wie eine App.
