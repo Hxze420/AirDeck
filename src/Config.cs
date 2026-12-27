@@ -388,7 +388,7 @@ static class Config
         return r;
     }
 
-    // Ausschnitt eines Bildes, für Hoch- und Querformat getrennt: Lage in Promille (500 = Mitte) und Zoom in Prozent (100 = füllt genau).
+    // Ausschnitt eines Bildes, für Hoch- und Querformat getrennt: Lage in Promille (500 = Mitte), Zoom in Prozent (100 = füllt genau) und, wenn das Bild gedreht ist, der Winkel in Grad.
     static void Crop(D to, D from)
     {
         var c = J.O(from, "crop");
@@ -396,9 +396,12 @@ static class Config
         foreach (string k in new[] { "tall", "wide" })
         {
             var a = J.A(c, k);
-            int x, y, z;
-            if (a.Length != 3 || !int.TryParse("" + a[0], out x) || !int.TryParse("" + a[1], out y) || !int.TryParse("" + a[2], out z)) continue;
-            r[k] = new object[] { Math.Max(0, Math.Min(1000, x)), Math.Max(0, Math.Min(1000, y)), Math.Max(20, Math.Min(400, z)) };
+            int x, y, z, turn = 0;
+            if (a.Length < 3 || a.Length > 4 || !int.TryParse("" + a[0], out x) || !int.TryParse("" + a[1], out y) || !int.TryParse("" + a[2], out z) || a.Length == 4 && !int.TryParse("" + a[3], out turn)) continue;
+            var c4 = new List<object> { Math.Max(0, Math.Min(1000, x)), Math.Max(0, Math.Min(1000, y)), Math.Max(20, Math.Min(400, z)) };
+            turn = (turn % 360 + 360) % 360;
+            if (turn != 0) c4.Add(turn);
+            r[k] = c4.ToArray();
         }
         if (r.Count > 0) to["crop"] = r;
     }

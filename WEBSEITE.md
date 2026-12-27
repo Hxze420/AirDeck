@@ -24,13 +24,13 @@ Hier steht, was auf https://airdeck.nilszh.de noch fehlt. Die Webseite liegt in 
 - **Text Englisch:** AirDeck finds your games by itself: Steam, Epic Games, Riot, Roblox, Battle.net, Ubisoft, EA, Rockstar, GOG, and Minecraft.
 - **Bild:** keins
 
-### Nächste Version: Bilder und GIFs verschieben und zoomen
+### Nächste Version: Bilder und GIFs verschieben, zoomen und drehen
 
 - **Art:** neu
-- **Was ist anders:** Bilder und GIFs lassen sich verschieben und zoomen, am PC und am Handy, für Hoch- und Querformat getrennt.
+- **Was ist anders:** Bilder und GIFs lassen sich verschieben, zoomen und drehen, am PC und am Handy, für Hoch- und Querformat getrennt.
 - **Stelle auf der Webseite:** Funktionen
-- **Text Deutsch:** Verschieb und zoom Bilder und GIFs, bis der Ausschnitt passt, im Hoch- und im Querformat.
-- **Text Englisch:** Move and zoom pictures and GIFs until the crop fits, in portrait and in landscape.
+- **Text Deutsch:** Verschieb, zoom und dreh Bilder und GIFs, bis der Ausschnitt passt, im Hoch- und im Querformat.
+- **Text Englisch:** Move, zoom, and rotate pictures and GIFs until the crop fits, in portrait and in landscape.
 - **Bild:** keins
 
 ### Nächste Version: Handy und Tablet nur zum Drücken
